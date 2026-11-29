@@ -36,9 +36,18 @@ Use `--app /path/to/Tern.app` before `status` to inspect a specific bundle. An a
 
 ## Settings and ownership
 
-In this dotfiles configuration, Home Manager links the shared `home/.config/tern/settings.json` preferences file, not the Tern app or its daemon, account and agent state. If the live preferences file has replaced its link, compare it with the repository source first and preserve the latest portable preferences. Machine-specific paths, dimensions and secrets are not blindly copied. Preserve existing backups, including collisions under unique timestamped names, and do not force a link or run an unrelated rebuild.
+In this dotfiles configuration the live `~/Library/Application Support/Tern/settings.json` is a regular file on each Mac, and `home/.config/tern/settings.json` is the shared source. Home Manager does not link them, and it does not manage the Tern app or its daemon, account and agent state. Settings move only when someone runs the sync command:
 
-See [Tern settings](../../../../../docs/terminals.md#tern-설정) for the local Home Manager arrangement. The product's official pages are [Stencil Tern](https://stencil.so/tern), its [documentation](https://docs.stencil.so/tern), and its [build page](https://build.stencil.so/tern). Same-name products are not interchangeable sources.
+```sh
+tern-config-sync            # preview; changes nothing
+tern-config-sync --apply    # apply when there is no conflict
+```
+
+During an update the agent checks sync status with the preview instead of recreating a link. It applies only in execution mode after showing the plan, and it asks you which side to keep for every conflict rather than choosing. Only an allowlist of portable keys is synced; dimensions, machine paths, secrets and unknown fields stay on the machine. The command never commits, pushes, rebuilds or restarts Tern. Existing `settings.json.before-home-manager.*` backups are left alone.
+
+If this Mac still has the old settings symlink, the sync must be applied before the first rebuild that removes it.
+
+See [Tern settings](../../../../../docs/terminals.md#tern-설정) for the allowlist, conflict flags, first run and migration. The product's official pages are [Stencil Tern](https://stencil.so/tern), its [documentation](https://docs.stencil.so/tern), and its [build page](https://build.stencil.so/tern). Same-name products are not interchangeable sources.
 
 ## Install outside dotfiles
 

@@ -31,7 +31,7 @@
               home-manager.useUserPackages = true;
               # Move a file that blocks a managed link to a unique timestamped
               # name. A fixed extension stops activation as soon as one backup
-              # exists, which Tern triggers by replacing its settings link.
+              # exists, so repeated collisions must not reuse an earlier backup.
               home-manager.backupCommand = pkgs.writeShellScript "home-manager-backup" ''
                 set -eu
                 # Home Manager's link check also runs this with no argument

@@ -347,10 +347,9 @@ in
   home.file."Library/Application Support/iTerm2/DynamicProfiles/hotkey-window.json".source =
     config.lib.file.mkOutOfStoreSymlink
       "${dotfiles}/home/.config/iterm2/hotkey-window.json";
-  # Share Tern preferences and the Spine stylesheet; runtime state stays local.
-  home.file."Library/Application Support/Tern/settings.json".source =
-    config.lib.file.mkOutOfStoreSymlink
-      "${dotfiles}/home/.config/tern/settings.json";
+  # Tern replaces settings.json when saving. Sync it explicitly as a local file.
+  home.file.".local/bin/tern-config-sync".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/bin/tern-config-sync.py";
   home.file."Library/Application Support/Tern/themes/monokai-chat.css".source =
     config.lib.file.mkOutOfStoreSymlink
       "${dotfiles}/home/.config/tern/themes/monokai-chat.css";

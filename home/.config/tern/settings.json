@@ -39,6 +39,7 @@
       "id": "status"
     }
   ],
+  "surface_chat": "Reader",
   "surface_tab_width": 4,
   "prefs_width": 890,
   "file_tree": {

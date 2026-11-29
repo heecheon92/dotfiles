@@ -11,6 +11,24 @@
   needs to change with an explicitly requested behavior change.
 - Do not treat comment removal or formatting churn as automatic cleanup.
 
+## Tern settings sync
+
+Tern's live `~/Library/Application Support/Tern/settings.json` is a per-machine
+regular file; `home/.config/tern/settings.json` is the shared source. Move
+settings between them only with `tern-config-sync` (preview) and
+`tern-config-sync --apply`, following
+[the sync guide](docs/terminals.md#설정-동기화) for flags, exit codes, the
+allowlist, and migration.
+
+- Never re-link, copy, or hand-merge the live file, or edit the sync baseline.
+- On a conflict (exit `1`), ask the user which side wins; never guess.
+- On exit `2`, stop, report the diagnostic, and preview again. A failure during
+  `--apply` may have replaced some files; never retry or roll back over them.
+- Where the live file is still the old Home Manager symlink, apply before the
+  first `./rebuild.sh` with this change.
+- The tool runs no Git, rebuild, or Tern restart; neither should you unasked.
+- After a Tern update, check sync status with a preview; do not recreate a link.
+
 ## Neovim foreground visibility
 
 Use this procedure for hard-to-read text or guides over transparent, blurred

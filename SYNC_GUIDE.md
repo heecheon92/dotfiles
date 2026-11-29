@@ -52,6 +52,8 @@ remote-desktop software.
 - `rebuild.sh`: selects the current host and applies its configuration.
 - `home/bin/sync-herdr-config.py`: merges shared Herdr keys into the active
   machine-local configuration during activation.
+- `home/bin/tern-config-sync.py`: explicit two-way sync between the shared Tern
+  settings and this Mac's live file. Nothing runs it automatically.
 - `SYNC_GUIDE.md`: this runbook.
 
 ## Safety rules
@@ -271,6 +273,12 @@ The rebuild regenerates WezTerm's local `host.lua` and runs the Herdr key merge.
 Editing either generated/local active file is not a substitute for changing the
 portable source and rebuilding.
 
+Tern settings are the exception: neither `git pull` nor the rebuild moves them.
+Run `tern-config-sync` to preview and `tern-config-sync --apply` to apply, in
+both directions, then review and commit `home/.config/tern/settings.json`
+yourself if it changed. See
+[Tern 설정](docs/terminals.md#설정-동기화) for conflicts and the first run.
+
 After successful validation and activation:
 
 ```bash
@@ -298,6 +306,21 @@ Run the normal `./rebuild.sh`. Activation creates the one-time mode-`0600`
 backup `~/.config/herdr/config.toml.before-dotfiles-sync` before rewriting an
 existing file, and records the managed baseline in
 `~/.config/herdr/config.toml.dotfiles-keys.json`. Keep both files machine-local.
+
+Tern's live `settings.json` used to be a Home Manager symlink. On a host where
+it still is one, convert it **before** the first rebuild that includes this
+change, because that rebuild removes the old link:
+
+```bash
+ls -l "$HOME/Library/Application Support/Tern/settings.json"
+python3 home/bin/tern-config-sync.py          # preview, changes nothing
+python3 home/bin/tern-config-sync.py --apply  # replaces the link with a regular file
+./rebuild.sh
+```
+
+A live file that is already a regular file survives the rebuild untouched. Do
+not roll back to the earlier Home Manager generation afterwards. Details:
+[예전 symlink 방식에서 옮기기](docs/terminals.md#예전-symlink-방식에서-옮기기).
 
 ## Machine-local shell configuration
 
