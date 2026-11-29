@@ -9,7 +9,7 @@
     "trail": "blaze",
     "pulse": "ripple"
   },
-  "font_family": "Berkeley Mono, Herdr Agent Icons Max",
+  "font_family": "Berkeley Mono",
   "pane_headers": "Always",
   "widgets": [
     {

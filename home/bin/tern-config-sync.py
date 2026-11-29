@@ -46,7 +46,7 @@ MODAL_ACTIONS = frozenset((
     "move_pane focus_pane resize_split pip_dock pip_corner".split()
 ))
 VISIBLE_NAMES = frozenset((
-    "monokai-chat", "Berkeley Mono, Herdr Agent Icons Max", "block", "blaze", "ripple",
+    "monokai-chat", "Berkeley Mono", "block", "blaze", "ripple",
     "Always", "Reader", "Spine", "Console", "nvim", "vim", "new_session", "unbind",
     "new_tab", "new_window", "split_right", "split_down",
 ))

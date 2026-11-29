@@ -8,7 +8,7 @@ description: Run a live, bidirectional HTML questionnaire review with PMs or oth
 ## Boundaries and prerequisites
 
 - Read and complement the installed upstream `lavish` skill; do not modify it.
-  This workflow has no OMP, Claude, Herdr, plugin, or agent-client dependency.
+  This workflow has no OMP, Claude, plugin, or agent-client dependency.
 - Require **preinstalled system `lavish-axi`**. Resolve its executable first;
   if the agent PATH omits a known installation, use its absolute path (for
   example `$HOME/.local/bin/lavish-axi`). Never use `npx`, npm auto-install,

@@ -59,7 +59,7 @@ they conflict with these defaults.
 
 - Every agent MUST begin every message sent to another agent through a terminal
   multiplexer or its API with `Model (Harness): `, followed by the message.
-  This applies to tmux, cmux, Herdr, Tern, and similar tools, including prompts,
+  This applies to tmux, cmux, Tern, and similar tools, including prompts,
   replies, follow-ups, and handoffs sent through pane input or messaging APIs.
 - The transport determines the requirement, not whether the agents use the
   same harness. OMP-to-OMP communication through a multiplexer MUST carry the
@@ -78,29 +78,6 @@ they conflict with these defaults.
   surrounding commentary or a tool description, so the human can identify its
   sender. This requirement does not authorize sending messages or controlling
   other panes beyond the user's approved scope.
-
-## Herdr-aware Runtime
-
-- These are user-global runtime instructions, not repository-specific project
-  guidance. Apply them only when `HERDR_ENV=1`.
-- When running inside Herdr, recognize the current process as a
-  Herdr-managed pane and treat the `herdr` CLI and official `herdr` skill as
-  available.
-- Before the first Herdr control command in a task, load the official `herdr`
-  skill and follow its current CLI and safety guidance. The installed binary
-  remains authoritative for exact command syntax.
-- When the task involves neighboring agents, panes, terminal processes,
-  background commands, or workspace coordination, prefer scoped Herdr CLI
-  primitives over tmux commands or improvised terminal control.
-- Read-only Herdr inspection MAY be used proactively when it materially
-  improves correctness, including agent lists, the current pane, explicit
-  agent state, and scoped pane output.
-- Herdr availability alone does not justify delegation, background work, or
-  layout changes. Create, split, focus, move, close, or send input to panes
-  only when the user's task requires it, and prefer `--current`, explicit IDs,
-  and `--no-focus`.
-- NEVER launch bare `herdr` from inside Herdr; it opens or attaches the TUI.
-  Use a specific CLI subcommand.
 
 ## Scope and Safety
 

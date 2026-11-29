@@ -47,11 +47,8 @@ remote-desktop software.
 - `flake.lock`: pins the exact dependency revisions. Commit this file.
 - `configuration.nix`: shared macOS, Nix, and Homebrew configuration.
 - `home.nix`: shared Home Manager packages and user configuration.
-- `home/`: portable application configuration; Home Manager either links the
-  authored file or merges the portable subset into writable local state.
+- `home/`: portable application configuration and scripts.
 - `rebuild.sh`: selects the current host and applies its configuration.
-- `home/bin/sync-herdr-config.py`: merges shared Herdr keys into the active
-  machine-local configuration during activation.
 - `home/bin/tern-config-sync.py`: explicit two-way sync between the shared Tern
   settings and this Mac's live file. Nothing runs it automatically.
 - `SYNC_GUIDE.md`: this runbook.
@@ -209,12 +206,6 @@ Do not edit the generated host file. It reports `aerospace = true` only for the
 AeroSpace host, which makes the shared Lua disable WezTerm's `Alt+Enter` default
 assignment there.
 
-Herdr is being retired, but its configuration is still present. Its active
-`~/.config/herdr/config.toml` remains a writable local regular file. If it does
-not exist, first activation seeds it from the portable configuration. If it
-already exists, activation merges the shared keys into it instead of replacing
-it; see [Herdr (being retired)](#herdr-being-retired).
-
 Official reference:
 [nix-darwin getting started](https://github.com/nix-darwin/nix-darwin#flakes)
 
@@ -269,9 +260,8 @@ Apply the configuration:
 ./rebuild.sh
 ```
 
-The rebuild regenerates WezTerm's local `host.lua` and runs the Herdr key merge.
-Editing either generated/local active file is not a substitute for changing the
-portable source and rebuilding.
+The rebuild regenerates WezTerm's local `host.lua`. Change its source desktop
+profile in `flake.nix` rather than editing the generated file.
 
 Tern settings are the exception: neither `git pull` nor the rebuild moves them.
 Run `tern-config-sync` to preview and `tern-config-sync --apply` to apply, in
@@ -293,19 +283,6 @@ Prefer explicit file names instead of `git add .` so unrelated or sensitive
 files are not accidentally published.
 
 ### First rebuild on an existing host
-
-Herdr is being retired, but the rebuild still merges shared keys into the
-writable `~/.config/herdr/config.toml`. Before the first rebuild on a host that
-already has that file, review it without copying it into the repository:
-
-```bash
-ls -l ~/.config/herdr/config.toml
-```
-
-Run the normal `./rebuild.sh`. Activation creates the one-time mode-`0600`
-backup `~/.config/herdr/config.toml.before-dotfiles-sync` before rewriting an
-existing file, and records the managed baseline in
-`~/.config/herdr/config.toml.dotfiles-keys.json`. Keep both files machine-local.
 
 Tern's live `settings.json` used to be a Home Manager symlink. On a host where
 it still is one, convert it **before** the first rebuild that includes this
@@ -395,13 +372,11 @@ If two Codex plugins provide the same frontmatter `name`, Pi reports a
 collision and keeps the first one in the configured order. User and shared
 skills take precedence over plugin copies.
 
-The repository also tracks the Rose Pine Moon theme and a reviewed skill registry
-of 45 sources: 12 handmade and 33 externally imported. Dotfiles owns the registry;
-the explicit `selectedAgentSkills` name-to-relative-source-path map in `home.nix`
-owns the default Home Manager installation policy. Its eleven defaults are `chatgpt-review`,
-`lantern`, `integration-review`, `lavish-shared-review`, `documentation-lifecycle`, `omp-update`,
-`tern-update`, `herdr-update`, `mermaid`, `termaid`, and `create-readme`. The remaining 34 skills
-are available for deliberate standalone or project installation, but are not
+The repository also tracks the Rose Pine Moon theme and a reviewed
+[skill registry](home/.agents/skills/README.md). The explicit
+`selectedAgentSkills` name-to-relative-source-path map in `home.nix` owns the
+default Home Manager installation policy. Skills outside the allowlist are
+available for deliberate standalone or project installation, but are not
 globally linked.
 
 The registry includes the curated `create-readme` skill from GitHub's
@@ -500,41 +475,6 @@ associated files.
 
 Reference:
 [nix-homebrew](https://github.com/zhaofengli/nix-homebrew)
-
-## Herdr (being retired)
-
-Herdr is being retired, but its configuration is still present in this
-repository. Until it is removed, `configuration.nix` installs the `herdr`
-Homebrew package and every rebuild does the following:
-
-- Runs `home/bin/sync-herdr-config.py`, which merges the shared key bindings
-  from `home/.config/herdr/config.toml` and the style overrides from
-  `home/.config/herdr/sidebar-overrides.toml` into the machine-local
-  `~/.config/herdr/config.toml`. The active file is a regular file, not a link;
-  a missing file is seeded from the portable config. Local key edits and local
-  deletions win. Incomplete or overlapping Radar markers in the active file
-  stop the sync before any write.
-- Backs up the original active file once as
-  `~/.config/herdr/config.toml.before-dotfiles-sync` and records the managed
-  bindings in `~/.config/herdr/config.toml.dotfiles-keys.json`. The active,
-  backup, and state files are written with mode `0600`; keep them out of the
-  repository.
-- Links `~/.config/herdr/plugin-sources.txt` to the repository file. It never
-  installs or removes plugins.
-- If a `herdr` binary is found, reloads the configuration with
-  `herdr server reload-config` when the running server is compatible, then
-  installs or refreshes the integrations declared in `home.nix` (`claude`,
-  `codex`, `omp`, `opencode`, `pi`) and records them in
-  `~/.config/herdr/nix-managed-integrations`. An integration removed from that
-  list is uninstalled only if it was previously recorded there. If Herdr is not
-  installed, activation prints a warning and continues.
-
-The rebuild never stops Herdr: stopping its server ends all pane processes. If
-activation warns that the running server is incompatible and skips the reload,
-save your work and restart Herdr yourself.
-
-Before uninstalling the Radar plugin, follow
-[Radar 제거](docs/terminals.md#radar-제거).
 
 ## Rollback
 

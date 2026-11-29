@@ -164,7 +164,7 @@ explicitly requested identity omission.
 - In the Codex app, use the in-app browser when available. From a terminal,
   use the supported Chrome extension bridge when it is available so the user
   can keep a normal, signed-in browser session.
-- Do not silently fall back to Herdr, headless Chromium, cookie extraction, or
+- Do not silently fall back to headless Chromium, cookie extraction, or
   profile-file inspection.
 - Open `https://chatgpt.com/`. Let the user complete login, CAPTCHA, account
   selection, or other authentication steps. Never bypass them.

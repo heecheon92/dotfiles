@@ -68,7 +68,7 @@ ln -sfn "$(pwd -P)" "$HOME/.dotfiles"
 ## 주요 관리 영역
 
 - **시스템**: Nix 패키지, nix-darwin의 macOS 설정, Homebrew formula/cask
-- **셸**: Home Manager 기반 Zsh·Starship, FNM/NVM/Conda 지연 로딩, FZF 기록 검색
+- **셸**: Home Manager 기반 Zsh·Starship, FNM/Conda 지연 로딩, FZF 기록 검색
 - **편집기**: LazyVim, Mason 언어 도구, Blink·Conform, Jupyter 노트북
 - **터미널**: WezTerm, iTerm2 Dynamic Profile, 호스트별 전역 단축키
 - **에이전트**: Pi·OMP 설정, 공유 스킬

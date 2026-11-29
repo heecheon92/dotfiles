@@ -69,9 +69,7 @@ lib.mkMerge [
     # Keep existing packages while this configuration is being built out.
     onActivation.cleanup = "none";
     onActivation.autoUpdate = true;
-    brews = [
-      "herdr"
-    ] ++ lib.optionals isAerospace [
+    brews = lib.optionals isAerospace [
       "felixkratz/formulae/borders"
       "felixkratz/formulae/sketchybar"
       # Required by neovide-app, but the Nix-managed Neovim remains primary.

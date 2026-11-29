@@ -35,14 +35,5 @@ home/.pi/agent/extensions/**/node_modules/
 home/.pi/agent/extensions/**/.cache/
 home/.pi/agent/extensions/**/dist/
 
-# Herdr machine-local runtime state. Track only the portable configuration and
-# intentional helper scripts from this otherwise live, generated directory.
-home/.config/herdr/*
-!home/.config/herdr/config.toml
-!home/.config/herdr/plugin-sources.txt
-!home/.config/herdr/sidebar-overrides.toml
-!home/.config/herdr/scripts/
-!home/.config/herdr/scripts/**
-
 # Python helper and regression-test bytecode
 __pycache__/

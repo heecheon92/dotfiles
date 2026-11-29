@@ -16,7 +16,7 @@ For a read-only assessment, ask:
 Audit Tern updates and local settings; do not make changes.
 ```
 
-An audit writes no checkpoint. Installing this skill does not perform a review or update. OMP and Herdr updates, plugins, a different release channel, unrelated Home Manager activation, and Git publication are separate decisions.
+An audit writes no checkpoint. Installing this skill does not perform a review or update. OMP updates, plugin changes, a different release channel, unrelated Home Manager activation, and Git publication are separate decisions.
 
 ## What to expect
 

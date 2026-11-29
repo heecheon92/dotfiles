@@ -10,7 +10,6 @@ let
     lavish-shared-review = "handmade/lavish-shared-review";
     documentation-lifecycle = "handmade/documentation-lifecycle";
     omp-update = "handmade/omp-update";
-    herdr-update = "handmade/herdr-update";
     tern-update = "handmade/tern-update";
     mermaid = "handmade/mermaid";
     termaid = "handmade/termaid";
@@ -19,20 +18,6 @@ let
   };
   aerospaceEnabled = desktopProfile == "aerospace";
   neovideScratchCenter = pkgs.callPackage ./packages/neovide-scratch-center.nix { };
-  herdrPython = pkgs.python3.withPackages (ps: [ ps.tomlkit ]);
-  # These existing Herdr integrations are now owned by Home Manager. The local
-  # marker lets a later rebuild uninstall an integration only after it has been
-  # removed from this Nix-managed list.
-  herdrIntegrations = [
-    "claude"
-    "codex"
-    "omp"
-    "opencode"
-    "pi"
-  ];
-  herdrIntegrationsFile = pkgs.writeText "herdr-managed-integrations" ''
-    ${lib.concatStringsSep "\n" herdrIntegrations}
-  '';
 in
 {
   imports = [
@@ -353,27 +338,12 @@ in
   home.file."Library/Application Support/Tern/themes/monokai-chat.css".source =
     config.lib.file.mkOutOfStoreSymlink
       "${dotfiles}/home/.config/tern/themes/monokai-chat.css";
-  # Use FNM for the normal shell while retaining NVM for the scratch reference.
   home.file.".config/zsh/fnm-lazy.zsh".source =
     config.lib.file.mkOutOfStoreSymlink
       "${dotfiles}/home/.config/zsh/fnm-lazy.zsh";
-  home.file.".config/zsh/nvm-lazy.zsh".source =
-    config.lib.file.mkOutOfStoreSymlink
-      "${dotfiles}/home/.config/zsh/nvm-lazy.zsh";
-  # Share the on-demand Conda loader between full and scratch Zsh profiles.
   home.file.".config/zsh/conda-lazy.zsh".source =
     config.lib.file.mkOutOfStoreSymlink
       "${dotfiles}/home/.config/zsh/conda-lazy.zsh";
-  # Give Herdr scratch terminals a separate, lightweight Zsh profile without
-  # changing the full interactive shell used by ordinary terminal windows.
-  home.file.".config/zsh/scratch".source =
-    config.lib.file.mkOutOfStoreSymlink
-      "${dotfiles}/home/.config/zsh/scratch";
-  # Keep active configuration writable for Radar; activation merges shared
-  # keybindings without replacing local settings or generated plugin sections.
-  home.file.".config/herdr/plugin-sources.txt".source =
-    config.lib.file.mkOutOfStoreSymlink
-      "${dotfiles}/home/.config/herdr/plugin-sources.txt";
   # Expose the personal AeroSpace helper through the shared user command path
   # only on hosts that use the AeroSpace desktop profile.
   home.file.".local/bin/aerospace-cycle-layout" = lib.mkIf aerospaceEnabled {
@@ -403,9 +373,8 @@ in
   home.file.".agents/skills/README.md".source =
     config.lib.file.mkOutOfStoreSymlink
       "${dotfiles}/home/.agents/skills/README.md";
-  # Keep OMP credentials, databases, sessions, logs, and Herdr's generated
-  # integration local. Link only portable authored configuration and the
-  # sibling runtime-context extension.
+  # Keep OMP credentials, databases, sessions, and logs local. Link only
+  # portable authored configuration and extensions.
   home.file.".omp/agent/AGENTS.md".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
   home.file.".omp/agent/APPEND_SYSTEM.md".source =
@@ -459,15 +428,11 @@ in
   home.file.".omp/agent/agents/ui-ux-implementer.md".source =
     config.lib.file.mkOutOfStoreSymlink
       "${dotfiles}/home/.omp/agent/agents/ui-ux-implementer.md";
-  home.file.".omp/agent/extensions/herdr-runtime-context.ts".source =
-    config.lib.file.mkOutOfStoreSymlink
-      "${dotfiles}/home/.omp/agent/extensions/herdr-runtime-context.ts";
   home.file.".omp/agent/extensions/model-service-tier.ts".source =
     config.lib.file.mkOutOfStoreSymlink
       "${dotfiles}/home/.omp/agent/extensions/model-service-tier.ts";
   # The previous generation linked this whole directory into the repository.
-  # Replace only that known symlink before Home Manager creates child links, so
-  # Herdr can keep its generated Pi integration machine-local.
+  # Replace only that known symlink before Home Manager creates child links.
   home.activation.preparePiExtensions =
     lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ] ''
       piExtensionsRepoDir="${dotfiles}/home/.pi/agent/extensions"
@@ -502,73 +467,6 @@ in
         && [[ "$(realpath "$weztermDir")" == "$(realpath "${dotfiles}/home/.config/wezterm")" ]]; then
         run rm "$weztermDir"
         run mkdir -p "$weztermDir"
-      fi
-    '';
-
-  home.activation.syncHerdrConfig =
-    lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ] ''
-      run mkdir -p "${config.home.homeDirectory}/.config/herdr"
-      run ${herdrPython}/bin/python ${./home/bin/sync-herdr-config.py} \
-        "${dotfiles}/home/.config/herdr/config.toml" \
-        "${config.home.homeDirectory}/.config/herdr/config.toml" \
-        "${dotfiles}/home/.config/herdr/sidebar-overrides.toml"
-    '';
-
-  # Reload Herdr's machine-local config after links are ready, then synchronize
-  # the existing Nix-managed integrations. Agent-local settings stay local.
-  home.activation.syncHerdrIntegrations =
-    lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-      herdrBin=""
-      for candidate in \
-        "${config.home.homeDirectory}/.nix-profile/bin/herdr" \
-        "/opt/homebrew/bin/herdr" \
-        "/usr/local/bin/herdr"; do
-        if [[ -x "$candidate" ]]; then
-          herdrBin="$candidate"
-          break
-        fi
-      done
-
-      if [[ -z "$herdrBin" ]]; then
-        echo "warning: Herdr is not installed yet; run rebuild again to sync its integrations" >&2
-      else
-        if serverStatus="$("$herdrBin" status server --json 2>/dev/null)" \
-          && ${pkgs.jq}/bin/jq -e '.running == true' <<< "$serverStatus" >/dev/null; then
-          if ${pkgs.jq}/bin/jq -e '.compatible == true' <<< "$serverStatus" >/dev/null; then
-            run "$herdrBin" server reload-config
-          else
-            echo "warning: Herdr config saved but the running server is incompatible; restart Herdr after closing its panes, then rebuild to reload integrations" >&2
-          fi
-        fi
-
-        managedFile="${config.home.homeDirectory}/.config/herdr/nix-managed-integrations"
-        integrationStatus="$("$herdrBin" integration status)"
-
-        if [[ -f "$managedFile" ]]; then
-          while IFS= read -r integration; do
-            [[ -n "$integration" ]] || continue
-            case " ${lib.concatStringsSep " " herdrIntegrations} " in
-              *" $integration "*)
-                ;;
-              *)
-                if ! ${pkgs.gnugrep}/bin/grep -q "^$integration: not installed" \
-                  <<< "$integrationStatus"; then
-                  run "$herdrBin" integration uninstall "$integration"
-                fi
-                ;;
-            esac
-          done < "$managedFile"
-        fi
-
-        ${lib.concatMapStringsSep "\n" (integration: ''
-          if ! ${pkgs.gnugrep}/bin/grep -q '^${integration}: current' \
-            <<< "$integrationStatus"; then
-            run "$herdrBin" integration install "${integration}"
-          fi
-        '') herdrIntegrations}
-
-        run ${pkgs.coreutils}/bin/install -D -m 0600 \
-          ${herdrIntegrationsFile} "$managedFile"
       fi
     '';
 }

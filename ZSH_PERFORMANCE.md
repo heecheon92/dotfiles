@@ -1,9 +1,9 @@
 # Maintaining fast and stable Zsh startup
 
 This document is the operational reference for agents changing Zsh in this
-dotfiles repository. Optimize the normal shell against the scratch profile,
-but preserve first-prompt correctness, first-use command behavior, completion
-security, and cross-machine portability.
+dotfiles repository. Reduce startup time without sacrificing first-prompt
+correctness, first-use command behavior, completion security, or cross-machine
+portability.
 
 ## Sources of truth
 
@@ -12,14 +12,11 @@ security, and cross-machine portability.
 | Normal portable Zsh configuration | `home.nix`, under `programs.zsh` and `programs.starship` |
 | Normal machine-local environment | `~/.config/zsh/local.zsh` on each Mac; never commit credentials |
 | Normal FNM lazy loader | `home/.config/zsh/fnm-lazy.zsh` |
-| Scratch NVM lazy loader | `home/.config/zsh/nvm-lazy.zsh` |
 | Conda lazy loader | `home/.config/zsh/conda-lazy.zsh` |
-| Scratch reference profile | `home/.config/zsh/scratch/.zprofile` and `.zshrc` |
 | Generated active files | `~/.zprofile` and `~/.zshrc`; inspect but do not hand-edit |
 
 Apply portable changes through `home.nix` or the shared loaders, then run
-`./rebuild.sh`. The scratch profile is a known-light reference and should remain
-independent unless a task explicitly changes it.
+`./rebuild.sh`.
 
 ## Performance contract
 
@@ -36,15 +33,13 @@ all applicable behavior remains correct:
   fresh deferred shell.
 - Missing optional tools fail clearly instead of leaving recursive wrappers.
 - The normal profile remains reproducible through Home Manager.
-- The scratch profile remains usable as an unchanged control.
 
 On the current Apple Silicon Mac after the FNM migration, the established
-warm-cache reference is approximately 35.4 ms for normal `zsh -lic exit`,
-30.8 ms for scratch, and 52.4 ms for a fresh normal shell's first
-`node --version`. Treat these as dated comparison values, not universal
-thresholds. Hardware, Nix store state, filesystem caches, and package versions
-affect absolute timing. Compare normal and scratch on the same machine and
-report medians, not one sample.
+warm-cache reference is approximately 35.4 ms for `zsh -lic exit` and 52.4 ms
+for a fresh shell's first `node --version`. Treat these as dated comparison
+values, not universal thresholds. Hardware, Nix store state, filesystem
+caches, and package versions affect absolute timing. Measure medians before
+and after the change on the same machine.
 
 ## Current eager and deferred boundaries
 
@@ -66,7 +61,6 @@ report medians, not one sample.
 - Zoxide integration: first `z`, `zi`, or aliased `cd`.
 - FNM in the normal shell: first `fnm`, Node/package-manager command, or a
   managed global Node CLI such as `pi` or `repo-codex-mcp`.
-- NVM in the scratch reference: its existing Node-related command triggers.
 - Conda integration: first `conda` command.
 - OMP completion regeneration: first `omp` execution after its cache becomes
   stale.
@@ -135,8 +129,9 @@ using Homebrew Node. FNM's generated `chpwd` hook calls the real binary through
 `command fnm` after the one-time environment initialization.
 
 Persistent terminal applications may pass activated runtime variables and PATH
-entries into new shells. The FNM, NVM, and Conda loaders first remove inherited
-activation state so the new shell remains genuinely deferred.
+entries into new shells. The FNM and Conda loaders first remove inherited
+activation state, including inherited NVM state in the FNM loader, so the
+new shell remains genuinely deferred.
 
 ### FNM bootstrap on each Mac
 
@@ -162,8 +157,6 @@ Do not enable FNM's experimental `--corepack-enabled` globally. Corepack is no
 longer bundled with Node 25 and newer, so manage it as an explicit pinned global
 until project-level package-manager policy replaces it.
 
-The scratch reference still uses the existing NVM installation and
-`~/.nvm` versions. Do not delete that state during a normal-shell FNM migration.
 Inventory global packages before changing the pinned Node baseline; FNM does not
 copy npm globals between installed Node versions.
 
@@ -213,19 +206,17 @@ invalidates the completion dump.
 
 ```bash
 python3 - <<'PY'
-import os
 import statistics
 import subprocess
 import time
 
 
-def benchmark(env, runs=20):
+def benchmark(runs=20):
     samples = []
     for _ in range(runs):
         started = time.perf_counter()
         subprocess.run(
             ["/bin/zsh", "-lic", "exit"],
-            env=env,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             check=True,
@@ -233,23 +224,16 @@ def benchmark(env, runs=20):
         samples.append((time.perf_counter() - started) * 1000)
     return statistics.median(samples), min(samples), max(samples)
 
-normal_env = os.environ.copy()
-scratch_env = normal_env | {
-    "ZDOTDIR": os.path.expanduser("~/.config/zsh/scratch")
-}
-
 # Warm the normal completion dump after a rebuild.
 subprocess.run(
     ["/bin/zsh", "-lic", "exit"],
-    env=normal_env,
     stdout=subprocess.DEVNULL,
     stderr=subprocess.DEVNULL,
     check=True,
 )
 
-for name, env in (("normal", normal_env), ("scratch", scratch_env)):
-    median, minimum, maximum = benchmark(env)
-    print(f"{name}: median={median:.1f} ms min={minimum:.1f} ms max={maximum:.1f} ms")
+median, minimum, maximum = benchmark()
+print(f"median={median:.1f} ms min={minimum:.1f} ms max={maximum:.1f} ms")
 PY
 ```
 
@@ -270,8 +254,6 @@ Common regression signals:
   confirm subsequent samples are stable.
 - Every sample is slower: inspect `.zprofile`, external `eval "$(...)"` calls,
   plugin sources, and generated completions.
-- Normal is much slower than scratch: compare the normal-only integrations and
-  machine-local file.
 - A fast `zsh -ic exit` but slow `zsh -lic exit`: investigate `.zprofile` and
   global login initialization.
 
@@ -287,10 +269,7 @@ nix flake check
 /bin/zsh -n ~/.zprofile
 /bin/zsh -n ~/.zshrc
 /bin/zsh -n ~/.config/zsh/fnm-lazy.zsh
-/bin/zsh -n ~/.config/zsh/nvm-lazy.zsh
 /bin/zsh -n ~/.config/zsh/conda-lazy.zsh
-/bin/zsh -n ~/.config/zsh/scratch/.zprofile
-/bin/zsh -n ~/.config/zsh/scratch/.zshrc
 ```
 
 Then use a fresh login shell to exercise the affected behavior, not just syntax:
@@ -298,12 +277,13 @@ Then use a fresh login shell to exercise the affected behavior, not just syntax:
 - Confirm the first prompt renders correctly.
 - Press Tab for any changed completion integration before running its command.
 - Trigger each changed lazy command once and verify its arguments and result.
-- For FNM, NVM, and Conda, verify inherited activation is absent before first
-  use and present afterward. Confirm the normal shell never falls through to a
-  system Node when no FNM-managed version is active.
+- For FNM and Conda, verify inherited activation is absent before first use
+  and the new shell activates the intended environment afterward. Confirm
+  the shell never falls through to a system Node when no FNM-managed version
+  is active.
 - If OMP inputs changed, verify the first `omp` refreshes the stale cache and a
   subsequent shell sees the refreshed completion file.
-- Run the normal-versus-scratch median benchmark.
+- Compare the median startup time against the pre-change measurement.
 
 Do not claim interactive stability from `zsh -n` or `zsh -lic exit` alone. When
 widget, prompt, or completion behavior changes, exercise a real pseudo-terminal
@@ -318,7 +298,7 @@ rebuild, inspect the new generated ordering if merge priority changed.
 If normal startup or first-use behavior regresses:
 
 1. Preserve the failing command, timing samples, and relevant error output.
-2. Compare against the unchanged scratch profile.
+2. Compare against the pre-change measurements on the same machine.
 3. Revert the smallest integration boundary rather than disabling completion,
    security checks, history, or the prompt globally.
 4. Move only the unstable integration back to eager loading.
