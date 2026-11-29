@@ -31,11 +31,18 @@ iTerm의 기존 Hotkey Window 프로필은
 ## Tern 설정
 
 `home/.config/tern/settings.json`은 Tern의 공유 환경설정입니다. Home Manager는
-`~/Library/Application Support/Tern/settings.json`만 쓰기 가능한
-out-of-store symlink로 연결합니다. Tern 설치 자체는 관리하지 않으며,
+`~/Library/Application Support/Tern/` 아래의 `settings.json`과
+`themes/monokai-chat.css`를 out-of-store symlink로 연결합니다. Tern 설치 자체는 관리하지 않으며,
 같은 디렉터리의 daemon 상태, 계정 정보, 잠금 파일과 agent runtime은 로컬에
 남깁니다. 다른 Mac에서도 `./rebuild.sh`로 링크를 적용합니다. 기존 일반
 `settings.json`이 있으면 먼저 비교하고 백업해 두세요.
+
+어두운 테마 `monokai-chat`은 OMP의 `monokai-custom`을 가져오고, Spine과 Reader 채팅
+레이아웃에 같은 Monokai 색상(답변의 제목·굵은 글씨·인라인 코드, 입력창 상태 줄)을
+입힙니다. 각 레이아웃의 배치와 크기는 Tern 기본값 그대로이며 Console 레이아웃은
+건드리지 않습니다. 세부 색상은 `home/.config/tern/composer-styling.md`에 정리되어
+있습니다. `theme_dark`를 제거하고 **Reload settings**를 실행하면 다시 OMP 테마를
+직접 따릅니다.
 
 터미널 글꼴은 `Berkeley Mono, Herdr Agent Icons Max` 순서로 지정합니다.
 Tern의 기본 Berkeley Mono를 일반 텍스트에 유지하고, 뒤의 fallback은 Herdr 전용

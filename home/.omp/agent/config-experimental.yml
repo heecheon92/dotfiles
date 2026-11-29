@@ -102,7 +102,7 @@ retry:
 dev:
   autoqaConsent: granted
 display:
-  hideToolActivity: false
+  toolActivity: detailed
 memory:
   backend: local
 autolearn:

@@ -1,5 +1,5 @@
 {
-  "theme_dark": "dark-celestial",
+  "theme_dark": "monokai-chat",
   "copy_on_select": true,
   "cursor": {
     "shape": "block",
@@ -11,6 +11,9 @@
   "font_family": "Berkeley Mono, Herdr Agent Icons Max",
   "pane_headers": "Always",
   "widgets": [
+    {
+      "id": "agents"
+    },
     {
       "id": "cwd"
     },
@@ -37,7 +40,6 @@
     }
   ],
   "surface_tab_width": 4,
-  "surface_chat": "Spine",
   "prefs_width": 890,
   "file_tree": {
     "open": true,

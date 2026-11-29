@@ -1,0 +1,65 @@
+@import "monokai-custom";
+
+/* One palette for the Spine and Reader layouts; each keeps its own layout rules. Console is not styled here. */
+
+:is(.sf-chat-spine, .sf-chat-reader).sf-main .sf-md .md :not(pre) > code {
+  color: #ae81ff;
+}
+
+:is(.sf-chat-spine, .sf-chat-reader).sf-main .sf-md .md :is(h1, h2, h3, h4, h5, h6) {
+  color: #fd971f;
+}
+
+/* Assistant prose only; tools and the composer keep their own styling. */
+:is(.sf-chat-spine, .sf-chat-reader).sf-main [data-role='omp.assistant'] > .sf-md .md :is(h3, h4, h5, h6) {
+  color: #a6e22e;
+}
+
+:is(.sf-chat-spine, .sf-chat-reader).sf-main [data-role='omp.assistant'] > .sf-md .md :is(strong, th) {
+  color: #66d9ef;
+}
+
+/* Bold keeps its weight but takes the surrounding color in headings and table cells. */
+:is(.sf-chat-spine, .sf-chat-reader).sf-main [data-role='omp.assistant'] > .sf-md .md :is(h1, h2, h3, h4, h5, h6, td) strong {
+  color: inherit;
+}
+
+/* The native composer uses its own controls, not OMP's terminal status line. */
+:is(.sf-chat-spine, .sf-chat-reader).sf-dock [data-role='omp.composer.bar'] [data-role='omp.composer.model'] :is(.sf-icon, .sf-text, .sf-t-accent, .sf-t-icon) {
+  color: #fd971f !important;
+}
+
+:is(.sf-chat-spine, .sf-chat-reader).sf-dock [data-role='omp.composer.context'] {
+  color: #ae81ff !important;
+}
+
+/* The effort control renders its icon immediately before the label. */
+:is(.sf-chat-spine, .sf-chat-reader).sf-dock .sf-effort[data-level='off'] + .sf-text { color: var(--omp-thinkingOff, var(--t3)); }
+:is(.sf-chat-spine, .sf-chat-reader).sf-dock .sf-effort[data-level='minimal'] + .sf-text { color: var(--omp-thinkingMinimal, var(--t3)); }
+:is(.sf-chat-spine, .sf-chat-reader).sf-dock .sf-effort[data-level='low'] + .sf-text { color: var(--omp-thinkingLow, var(--accent)); }
+:is(.sf-chat-spine, .sf-chat-reader).sf-dock .sf-effort[data-level='medium'] + .sf-text { color: var(--omp-thinkingMedium, var(--accent)); }
+:is(.sf-chat-spine, .sf-chat-reader).sf-dock .sf-effort[data-level='high'] + .sf-text { color: var(--omp-thinkingHigh, var(--accent)); }
+:is(.sf-chat-spine, .sf-chat-reader).sf-dock .sf-effort[data-level='xhigh'] + .sf-text { color: var(--omp-thinkingXhigh, var(--accent)); }
+:is(.sf-chat-spine, .sf-chat-reader).sf-dock .sf-effort[data-level='max'] + .sf-text { color: color-mix(in srgb, var(--omp-thinkingMax, var(--bad)) 45%, #ff5a1f); }
+
+:is(.sf-chat-spine, .sf-chat-reader).sf-dock [data-role='omp.composer.bar'] .sf-elapsed {
+  color: var(--t4);
+}
+
+:is(.sf-chat-spine, .sf-chat-reader).sf-dock [data-role='omp.composer.rate'],
+:is(.sf-chat-spine, .sf-chat-reader).sf-dock [data-role='omp.composer.extras'] .sf-rate {
+  color: #999999 !important;
+}
+
+:is(.sf-chat-spine, .sf-chat-reader).sf-dock .sf-git-br {
+  color: var(--t4);
+}
+
+:is(.sf-chat-spine, .sf-chat-reader).sf-dock .sf-git-c.new {
+  color: #a6e22e;
+}
+
+:is(.sf-chat-spine, .sf-chat-reader).sf-dock .sf-git-c.mod,
+:is(.sf-chat-spine, .sf-chat-reader).sf-dock [data-role='omp.composer.usage'] {
+  color: #e6db74;
+}

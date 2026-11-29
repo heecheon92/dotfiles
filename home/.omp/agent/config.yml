@@ -175,7 +175,7 @@ retry:
 dev:
   autoqaConsent: granted
 display:
-  hideToolActivity: false
+  toolActivity: detailed
   subagentLivePreview: true
   showTokenUsage: true
   cacheMissMarker: true
@@ -235,6 +235,7 @@ computer:
 power:
   sleepPrevention: system
 tui:
+  colorfulMarkdown: true
   codexResetFireworks: true
   vimMode: false
 codexResets:
