@@ -248,6 +248,7 @@ in
       cc = "claude --permission-mode auto";
       cc-api = ''"${dotfiles}/home/bin/claude-api"'';
       cx = "codex --yolo";
+      cx-api = ''CODEX_HOME="$HOME/.codex-api" codex'';
       omp-anthropic = "omp --profile anthropic-api --config ~/.omp/agent/config.yml";
       omp-openai = "omp --profile openai-api";
       ob = "omp --config ~/.omp/agent/config-budget.yml";

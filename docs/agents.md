@@ -51,6 +51,31 @@ OMP 18.20.2의 [설정 저장 경로](https://github.com/can1357/oh-my-pi/blob/v
 현재 디렉터리의 **API 프로필** 대화를 이어가세요. 기존 `claude-api` 실험과 같은
 프로필 경로이므로 이 Mac에서는 기록을 옮길 필요가 없습니다.
 
+## Codex CLI API 프로필 (`cx-api`)
+
+`cx-api`는 해당 실행에만 `CODEX_HOME=~/.codex-api`를 지정하는 Zsh 별칭입니다.
+기본 `codex`의 ChatGPT 로그인과 대화 기록은 그대로 두며, `cx`의 `--yolo`도 적용하지 않습니다.
+각 Mac에서 재빌드한 뒤 새 Zsh를 열고, `OPENAI_API_KEY`를 내보낸 상태에서 한 번 로그인하세요.
+
+```zsh
+mkdir -p -m 700 "$HOME/.codex-api"
+printenv OPENAI_API_KEY | cx-api login --with-api-key
+cx-api login status
+```
+
+이후 `cx-api`는 저장된 API 키로 실행됩니다. 기본 로그인은 `codex login status`로
+따로 확인할 수 있습니다. 키와 프로필 디렉터리는 dotfiles에 넣지 않습니다.
+
+## 데스크톱 앱에서 API 크레딧 사용하기
+
+| 데스크톱 앱 | API KEY 지원 여부 | 개인 API 키를 쓰는 방법 | 결제와 제약 |
+|---|:---:|---|---|
+| Claude Desktop의 Code 탭 | X | 일반 로그인은 Claude 계정의 OAuth를 사용하며, 셸의 `ANTHROPIC_API_KEY`를 읽지 않습니다. 별도 [게이트웨이 구성](https://code.claude.com/docs/en/llm-gateway-connect#desktop-app)은 게이트웨이 자격 증명을 사용하는 방식이지 개인 키 로그인 메뉴가 아닙니다. | 구독 한도를 소진해도 개인 API 키로 자동 전환되지 않습니다. 개인 Anthropic API 크레딧을 쓰려면 터미널에서 `cc-api`를 실행하세요. [Anthropic 인증 문서](https://code.claude.com/docs/en/authentication) |
+| ChatGPT 데스크톱 앱의 Codex | O | 로그아웃 상태의 첫 화면에서 **Sign in another way** → OpenAI API 키 입력 → **Continue**를 선택합니다. 게이트웨이는 필요 없습니다. | 로컬 Codex 작업은 ChatGPT 플랜 크레딧 대신 OpenAI Platform 계정에 표준 API 요율로 청구됩니다. ChatGPT 워크스페이스나 클라우드에 의존하는 일부 기능은 제한됩니다. [OpenAI 인증 문서](https://learn.chatgpt.com/docs/auth#sign-in-with-an-api-key) |
+
+`cc-api`와 `cx-api`는 CLI 프로필만 선택합니다. 데스크톱 앱의 구독 로그인을 유지하면서
+API를 쓰려면 앱에서 로그아웃하지 말고 해당 터미널 별칭을 사용하세요. 키는 dotfiles에 저장하지 않습니다.
+
 ## Claude Code 개인 설정
 
 Home Manager는 `~/.claude/settings.json`을 `home/.claude/settings.json`에 연결합니다.
