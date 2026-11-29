@@ -66,15 +66,21 @@ cx-api login status
 이후 `cx-api`는 저장된 API 키로 실행됩니다. 기본 로그인은 `codex login status`로
 따로 확인할 수 있습니다. 키와 프로필 디렉터리는 dotfiles에 넣지 않습니다.
 
+`cx-api login status`가 API 키를 표시해도 Codex 사용 자격까지 확인된 것은 아닙니다.
+ChatGPT 구독의 [월간 API 크레딧 혜택](https://developers.openai.com/api/docs/guides/chatgpt-api-credits/)에
+등록된 조직에서는 실제 요청이 HTTP 400 `codex_byok_restricted_by_api_credit_promo`로 거절됩니다.
+같은 조직에서 새 키를 만들어도 해결되지 않습니다. 혜택을 유지하려면 Codex는 기존 ChatGPT
+로그인(`codex`)으로 쓰거나, 혜택에 등록되지 않은 별도 유료 조직의 키를 `cx-api`에 사용하세요.
+
 ## 데스크톱 앱에서 API 크레딧 사용하기
 
 | 데스크톱 앱 | API KEY 지원 여부 | 개인 API 키를 쓰는 방법 | 결제와 제약 |
 |---|:---:|---|---|
 | Claude Desktop의 Code 탭 | X | 일반 로그인은 Claude 계정의 OAuth를 사용하며, 셸의 `ANTHROPIC_API_KEY`를 읽지 않습니다. 별도 [게이트웨이 구성](https://code.claude.com/docs/en/llm-gateway-connect#desktop-app)은 게이트웨이 자격 증명을 사용하는 방식이지 개인 키 로그인 메뉴가 아닙니다. | 구독 한도를 소진해도 개인 API 키로 자동 전환되지 않습니다. 개인 Anthropic API 크레딧을 쓰려면 터미널에서 `cc-api`를 실행하세요. [Anthropic 인증 문서](https://code.claude.com/docs/en/authentication) |
-| ChatGPT 데스크톱 앱의 Codex | O | 로그아웃 상태의 첫 화면에서 **Sign in another way** → OpenAI API 키 입력 → **Continue**를 선택합니다. 게이트웨이는 필요 없습니다. | 로컬 Codex 작업은 ChatGPT 플랜 크레딧 대신 OpenAI Platform 계정에 표준 API 요율로 청구됩니다. ChatGPT 워크스페이스나 클라우드에 의존하는 일부 기능은 제한됩니다. [OpenAI 인증 문서](https://learn.chatgpt.com/docs/auth#sign-in-with-an-api-key) |
+| ChatGPT 데스크톱 앱의 Codex | - | 로그아웃 상태에서 **Sign in another way** → OpenAI API 키 입력 → **Continue**를 선택합니다. | **ChatGPT 구독의 월간 API 크레딧 혜택에 등록된 조직의 키는 Codex에 사용할 수 없습니다.** CLI 대신 데스크톱에서 로그인해도 이 조직 제한은 그대로입니다. 사용 가능한 키로 실행하면 OpenAI Platform의 표준 API 요율이 적용되며, 일부 워크스페이스·클라우드 기능은 제한됩니다. [로그인 방법](https://learn.chatgpt.com/docs/auth#sign-in-with-an-api-key) · [크레딧 혜택 범위](https://developers.openai.com/api/docs/guides/chatgpt-api-credits/) |
 
 `cc-api`와 `cx-api`는 CLI 프로필만 선택합니다. 데스크톱 앱의 구독 로그인을 유지하면서
-API를 쓰려면 앱에서 로그아웃하지 말고 해당 터미널 별칭을 사용하세요. 키는 dotfiles에 저장하지 않습니다.
+API를 쓰려면 앱에서 로그아웃하지 말고 해당 터미널 별칭을 사용하세요. 단, `cx-api`에도 같은 조직 제한이 적용됩니다. 키는 dotfiles에 저장하지 않습니다.
 
 ## Claude Code 개인 설정
 
@@ -648,6 +654,12 @@ API 키는 각 Mac의 `ANTHROPIC_API_KEY`로 제공하고 저장소에 넣지 �
 예를 들어 `task`는 같은 Sol 모델과 추론 수준을 유지하되 `OPENAI_API_KEY`로
 일반 API를 사용합니다. 기본 대화 모델은 여전히 Fable이고, 이미 `openai/`인 이미지
 모델과 다른 제공자의 모델도 그대로입니다. 인증과 세션은 프로필별로 분리됩니다.
+
+`omp-openai`에서 `openai/...` 모델에 보내는 요청은 Codex 사용이 아니라 일반 OpenAI API
+호출입니다. 따라서 같은 조직의 키로 `cx-api`가 거절되어도 이 경로는 사용할 수 있습니다.
+일반 API 요청이 성공했다는 사실만으로 월간 크레딧 차감까지 확인되지는 않습니다.
+실제 사용량과 잔액은 해당 조직의 [Usage](https://platform.openai.com/usage)와
+[Billing](https://platform.openai.com/settings/organization/billing/overview)에서 확인하세요.
 
 역할뿐 아니라 fallback, 호출 허용 목록, 모델별 프롬프트 템플릿 키에도 같은 변환을
 적용합니다. 모델 ID가 같아도 Codex 구독의 Ultrafast나 Daybreak 권한이 API 키로
