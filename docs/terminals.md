@@ -48,8 +48,10 @@ daemon 상태, 계정 정보, 잠금 파일과 agent runtime은 로컬에 남깁
 레이아웃에 같은 Monokai 색상(답변의 제목·굵은 글씨·인라인 코드, 입력창 상태 줄)을
 입힙니다. 각 레이아웃의 배치와 크기는 Tern 기본값 그대로이며 Console 레이아웃은
 건드리지 않습니다. 세부 색상은 `home/.config/tern/composer-styling.md`에 정리되어
-있습니다. `theme_dark`를 제거하고 **Reload settings**를 실행하면 다시 OMP 테마를
-직접 따릅니다.
+있습니다. 시스템의 밝은 모드에서도 같은 채팅 색상을 쓰도록 `theme_light`와
+`theme_dark`를 모두 `monokai-chat`으로 지정합니다. 화면이 어둡게 보여도 밝은 모드용
+설정을 사용 중일 수 있습니다. OMP 테마를 다시 직접 따르려면 두 값을 제거하고
+Tern의 **Reload settings**를 실행합니다.
 
 터미널 글꼴은 `Berkeley Mono, Herdr Agent Icons Max` 순서로 지정합니다.
 Tern의 기본 Berkeley Mono를 일반 텍스트에 유지하고, 뒤의 fallback은 Herdr 전용
