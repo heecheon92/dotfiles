@@ -112,19 +112,16 @@ Control, Claude in Chrome, computer use는 쓸 수 없습니다. 끄려면 값�
 ## OMP 모델 역할과 위임
 
 기본 대화 역할 `default`는 `anthropic/claude-fable-5-2:medium`입니다.
-위임은 Sol이 구현하고(2026-11-22부터 몇 주간 시험), Fable이 계획하고, Astra가 리뷰하도록 나눕니다.
+위임은 Astra가 구현하고, Fable이 계획하고, Astra가 리뷰하도록 나눕니다.
 이 분리는 사용자가 정한 출발점이며 모델의 우열이나 벤치마크 결과를 뜻하지
 않습니다. 메인 에이전트가 작업 범위와 위험도를 보고 위임 유형을 선택합니다.
 
-- `task`: `@task`, `openai-codex/gpt-6.2-sol:high`. 일반 구현과 디버깅의
-  기본 위임입니다. 시험 기간 동안 Sol을 쓰며, 이전 값인
-  `anthropic/claude-opus-5-5:high`는 `task` fallback 체인의 첫 항목입니다.
-- `fast-task`: `@fast_task`, `openai-codex/gpt-6.2-sol:high`. 접근 방법과
-  범위가 명확한 구현에 씁니다. 이 계정에서 GPT-6.2 Sol의 Ultrafast를 쓸 수 있어
-  사용자가 기본 모델로 선택했습니다. `high`는 추론 수준이고, Ultrafast는
-  `model-service-tier.ts` 훅이 모델 ID를 보고 요청하는 서비스 티어입니다.
-  새 모델이 나왔다는 이유만으로 교체하지 마세요. 변경을 제안하기 전에 이 계정에서
-  후보 모델이 Ultrafast를 제공하는지, 훅이 해당 ID에 그 티어를 요청하는지 확인하세요.
+- `task`: `@task`, `openai-codex/gpt-6.2-astra:medium`. 일반 구현과 디버깅에
+  사용하며, 첫 fallback은 Fable `high`입니다.
+- `fast-task`: `@fast_task`, `anthropic/claude-opus-5-5:high`. 접근 방법과
+  범위가 명확한 구현에 씁니다. Codex 요금제를 낮추면서 Sol의 Ultrafast를 쓸 수 없게 되어
+  Sol 대신 Opus를 선택했습니다. `model-service-tier.ts` 훅은 `config.yml`의
+  `disabledExtensions`로 꺼 두었으며, Ultrafast를 다시 쓸 수 있게 되면 그 항목을 지워 켭니다.
   속도를 이유로 정확성이나 필요한 검증을 생략하지 않습니다.
 - `reviewer`: 번들 정의의 `@slow`, `openai-codex/gpt-6.2-astra:xhigh`.
   코드 리뷰의 기본 경로이며 읽기 전용 범위는 그대로입니다.
@@ -163,7 +160,7 @@ Fable `medium`, `advisor`는 Fable `high`, `docs`는 Astra `medium`으로
 OpenRouter DeepSeek 순으로 시도합니다. OpenRouter 요청은 API 크레딧을 사용합니다.
 `docs`와 빈 `image` 체인에도 이 경로를 추가하지 않았습니다.
 OpenRouter `judge`(`openrouter/~typesafe/jev-latest`)
-역할은 유지합니다. opt-in prewalk는 `@task`(시험 기간에는 Sol `high`)로 인계합니다. 이 설정은 인증이나 계정 선택을 바꾸지 않으며,
+역할은 유지합니다. opt-in prewalk는 `@task`(Astra `medium`)로 인계합니다. 이 설정은 인증이나 계정 선택을 바꾸지 않으며,
 각 모델의 계정 권한이나 과금 여부는 이 문서에서 확인하지 않았습니다.
 
 `task.eager: preferred`는 메인 에이전트가 위임을 선호하도록 지시합니다.
@@ -238,13 +235,13 @@ Anthropic 로그인으로 `claude-mythos-5-2`와 `claude-mythos-5-1`이 응답�
 다음과 같습니다.
 
 - 확신이 없으면 선택한 에이전트의 기본 역할을 쓰고 `model`을 생략합니다.
-  구현·디버깅은 `task`(시험 기간에는 Sol `high`), 범위가 명확한 구현은 `fast-task`
-  (Sol `high`, Ultrafast 요청), 코드 리뷰는 `reviewer`(Astra `xhigh`)입니다.
+  구현·디버깅은 `task`(Astra `medium`), 범위가 명확한 구현은 `fast-task`
+  (Opus `high`), 코드 리뷰는 `reviewer`(Astra `xhigh`)입니다.
 - 계획은 `@plan`(Fable `high`)을 씁니다. `task`에 위임하는 계획 작업에는
   `anthropic/claude-fable-5-2:high`를 명시합니다.
-- Opus(`anthropic/claude-opus-5-5:high`)는 코딩 작업이나 독립적인 두 번째
-  접근이 필요하고 작업별 근거가 있을 때만 명시적으로 선택하는 대안입니다.
-  Sol·Fable·Astra 기본값을 자동으로 대체하지 않습니다.
+- Sol(`openai-codex/gpt-6.2-sol:high`)과 `fast-task` 이외의 Opus(`anthropic/claude-opus-5-5:high`)는
+  코딩 작업이나 독립적인 두 번째 접근이 필요하고 작업별 근거가 있을 때만 명시적으로 선택하는 대안입니다.
+  Astra·Opus·Fable 기본값을 자동으로 대체하지 않습니다.
 - Deploy DeepSeek는 사용자의 명시적 요청이나 구체적인 작업별 이유가 있을 때
   선택하며, 낮은 우선순위의 자동 fallback에도 유지합니다. 기본 구현·리뷰 경로가 아닙니다.
 - Terra는 시각 추론과 컴퓨터 사용 작업에, Luna는 `scout`와 `sonic`에 유지합니다.
@@ -264,7 +261,7 @@ Anthropic 로그인으로 `claude-mythos-5-2`와 `claude-mythos-5-1`이 응답�
 오버레이가 선택을 제한하면 권한을 넓히지 않고 기존 경로를 따릅니다.
 
 `@deepseek`는 기존 `high` 매핑을 유지합니다. opt-in prewalk의 인계 대상은
-`@task`(시험 기간에는 Sol `high`)이며, `/prewalk restart`의 계획 역할은 `@plan`(Fable `high`)입니다.
+`@task`(Astra `medium`)이며, `/prewalk restart`의 계획 역할은 `@plan`(Fable `high`)입니다.
 이 기본값은 사용자가 선호하는 역할 분담이며 벤치마크 순위나 측정한 속도를
 근거로 하지 않습니다. 모델 카탈로그 가격은 공급자별 추정치이며 Codex 구독의
 실제 청구액이 아닙니다.
@@ -651,7 +648,7 @@ API 키는 각 Mac의 `ANTHROPIC_API_KEY`로 제공하고 저장소에 넣지 �
 
 `omp-openai`는 `omp --profile openai-api`를 실행합니다. Home Manager는 기본 `config.yml`에서
 `openai-codex/` 모델 접두사만 `openai/`로 바꾸어 이 프로필의 설정을 생성합니다.
-예를 들어 `task`는 같은 Sol 모델과 추론 수준을 유지하되 `OPENAI_API_KEY`로
+예를 들어 `task`는 같은 Astra 모델과 추론 수준을 유지하되 `OPENAI_API_KEY`로
 일반 API를 사용합니다. 기본 대화 모델은 여전히 Fable이고, 이미 `openai/`인 이미지
 모델과 다른 제공자의 모델도 그대로입니다. 인증과 세션은 프로필별로 분리됩니다.
 

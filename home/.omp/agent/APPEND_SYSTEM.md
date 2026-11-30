@@ -48,26 +48,25 @@ for its own conversation. Keep the shared AGENTS.md harness-neutral.
   the product has; without one it reviews for intuitiveness. Use both agents
   when a change needs both judgements.
 
-- **Sol (task trial):** use the normal `task` route (`@task`, GPT-6.2 Sol high)
-  for general implementation and debugging. The user is trialling Sol as the main
-  task implementer; Opus is its first fallback. Omit `model` unless the assignment
-  has a concrete reason to use another model.
-- **Opus:** retain `anthropic/claude-opus-5-5:high` as an explicit per-call
-  alternative for a coding assignment or independent second approach when
-  task-specific evidence favors it. Do not automatically replace the Sol default.
+- **Astra (task):** use the normal `task` route (`@task`, Astra medium) for
+  general implementation and debugging. Omit `model` unless the assignment has a
+  concrete reason to use another model.
 - **Fable:** use `@plan` (Fable high) for planning. The `plan` role is not a
   bundled agent named `planner`; for a planning assignment delegated to `task`,
   explicitly select `anthropic/claude-fable-5-2:high`.
 - **Bounded implementation:** dispatch `fast-task` without a model override by default.
-  Its `@fast_task` primary is GPT-6.2 Sol with high reasoning effort because
-  the user's Codex account offers Ultrafast for it. Do not replace this primary
-  as part of a routine model upgrade. Before proposing a change, verify the
-  replacement's account-specific tier support and check the model-service-tier hook.
-- **Astra:** use the normal `reviewer` route (`@slow`, Astra xhigh) for code
-  review. Omit `model` for that default; an explicit selection uses
+  Its `@fast_task` primary is Opus high (`anthropic/claude-opus-5-5:high`). Sol
+  held this role while the Codex account offered Ultrafast for it; the
+  model-service-tier hook is disabled until that access returns.
+- **Opus elsewhere:** an explicit Opus selection uses
+  `anthropic/claude-opus-5-5:high`, for a coding assignment or independent second
+  approach when task-specific evidence favors it.
+- **Astra (review):** use the normal `reviewer` route (`@slow`, Astra xhigh) for
+  code review. Omit `model` for that default; an explicit selection uses
   `openai-codex/gpt-6.2-astra:xhigh`. The reviewer's read-only scope still applies.
-- **Sol elsewhere:** an explicit Sol selection uses `openai-codex/gpt-6.2-sol:high`.
-  Do not automatically replace the Fable/Astra defaults with it.
+- **Sol:** use `openai-codex/gpt-6.2-sol:high` only as an explicit selection for
+  a coding assignment or independent second approach when task-specific evidence
+  favors it. Do not automatically replace the Astra/Opus/Fable defaults with it.
 - **Deploy DeepSeek:** retain for explicit user requests, concrete task-specific
   reasons, and lower-priority automatic fallbacks, not as the default implementation
   or review route. Use `deploy/deepseek-ai/deepseek-v4.1-flash-1017:high` unless the
