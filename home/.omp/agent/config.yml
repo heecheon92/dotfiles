@@ -1,7 +1,7 @@
 setupVersion: 3
 modelRoles:
   # Astra implements, Fable plans, and Astra reviews; defaults remain overridable.
-  default: anthropic/claude-fable-5-2:medium
+  default: anthropic/claude-opus-5-5:medium
   smol: openai-codex/gpt-6-luna:high
   spark: openai-codex/gpt-6-luna:medium
   slow: openai-codex/gpt-6.2-astra:xhigh

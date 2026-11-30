@@ -111,7 +111,7 @@ Control, Claude in Chrome, computer use는 쓸 수 없습니다. 끄려면 값�
 
 ## OMP 모델 역할과 위임
 
-기본 대화 역할 `default`는 `anthropic/claude-fable-5-2:medium`입니다.
+기본 대화 역할 `default`는 `anthropic/claude-opus-5-5:medium`입니다.
 위임은 Astra가 구현하고, Fable이 계획하고, Astra가 리뷰하도록 나눕니다.
 이 분리는 사용자가 정한 출발점이며 모델의 우열이나 벤치마크 결과를 뜻하지
 않습니다. 메인 에이전트가 작업 범위와 위험도를 보고 위임 유형을 선택합니다.
@@ -445,7 +445,7 @@ daybreak_blue`를 요청합니다. OpenAI는 Daybreak Blue 세션 내용을 모�
 
 이 설정은 역할별 허용 목록이 아니라 공급자 단위 설정입니다. GPT-6 Sol과
 GPT-6 Luna뿐 아니라 해당 프로세스의 다른 적격 Codex 모델 및 보조 요청에도
-적용될 수 있습니다. 기본 대화 모델은 Fable이고 기존 Luna 역할 배정은 유지합니다.
+적용될 수 있습니다. 기본 대화 모델은 Opus이고 기존 Luna 역할 배정은 유지합니다.
 
 `modelRoles.daybreak`는 폐기된 `gpt-daybreak-blue-latest` 대신
 `openai-codex/gpt-6-sol:max`를 사용합니다. 추론 수준은 `max`이며 모델 순환 목록의
@@ -489,7 +489,7 @@ OMP 18.18.7부터 `codexResets.autoRedeem5h`와 `autoRedeemWeekly`를 각각
 ## OMP 이미지 분석
 
 기본 설정의 `modelRoles.vision`은 `openai-codex/gpt-6.1-terra:medium`입니다.
-별도 이미지 분석 호출에 Terra를 사용하며, 기본 대화 모델 Fable과 이미지 생성 모델
+별도 이미지 분석 호출에 Terra를 사용하며, 기본 대화 모델 Opus와 이미지 생성 모델
 Sunburst는 별도 역할입니다. 이 역할 변경은 컴퓨터 조작을 수행하는 주 에이전트나
 위임 에이전트의 모델을 바꾸지 않습니다.
 
@@ -649,7 +649,7 @@ API 키는 각 Mac의 `ANTHROPIC_API_KEY`로 제공하고 저장소에 넣지 �
 `omp-openai`는 `omp --profile openai-api`를 실행합니다. Home Manager는 기본 `config.yml`에서
 `openai-codex/` 모델 접두사만 `openai/`로 바꾸어 이 프로필의 설정을 생성합니다.
 예를 들어 `task`는 같은 Astra 모델과 추론 수준을 유지하되 `OPENAI_API_KEY`로
-일반 API를 사용합니다. 기본 대화 모델은 여전히 Fable이고, 이미 `openai/`인 이미지
+일반 API를 사용합니다. 기본 대화 모델은 여전히 Opus이고, 이미 `openai/`인 이미지
 모델과 다른 제공자의 모델도 그대로입니다. 인증과 세션은 프로필별로 분리됩니다.
 
 `omp-openai`에서 `openai/...` 모델에 보내는 요청은 Codex 사용이 아니라 일반 OpenAI API
