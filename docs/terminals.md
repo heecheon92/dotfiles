@@ -256,6 +256,81 @@ Tern 업데이트 뒤에는 설정 링크를 다시 만들지 않고 `tern-confi
 보기로 동기화 상태만 확인합니다. 경로·크기·비밀값 등 머신별 데이터는 동기화
 대상이 아닙니다.
 
+### 전체 패인 새로 고침
+
+Tern이나 OMP를 업데이트해도 이미 열린 패인의 셸과 프로그램은 예전 상태로 계속
+실행됩니다. `tern restart`도 기존 프로세스를 그대로 넘겨받습니다.
+`tern-refresh`는 세션 daemon을 완전히 멈췄다가 다시 시작해 모든 패인을 새
+로그인 셸로 바꾸고, 에이전트는 같은 세션으로 되돌립니다.
+
+```sh
+tern-refresh            # 미리 보기: 모든 창의 패인마다 재시작 뒤 동작을 표시
+tern-refresh --apply    # 확인 후 daemon 재시작 (--yes: 확인 생략)
+```
+
+`--apply`는 확인을 받은 뒤 백그라운드에서 `tern daemon stop`, 기존 daemon 종료
+대기(최대 20초), `open -a Tern`을 차례로 실행합니다. 명령을 실행한 패인도 함께
+닫히므로 결과는 `${XDG_STATE_HOME:-~/.local/state}/tern-refresh/last.log`에서
+확인합니다. Tern이 실행 중이 아니면 아무것도 하지 않고 종료 코드 `2`로 끝납니다.
+
+| 패인 | 재시작 뒤 |
+| --- | --- |
+| 셸 | 새 로그인 셸 |
+| OMP | Tern이 `omp --restore`로 같은 세션을 복원 (설치된 `omp`로 실행) |
+| Claude Code, Codex | 기록된 세션 id로 재개 |
+| 편집기·모니터·pager (`nvim`, `htop`, `less` 등) | Tern이 같은 명령줄을 다시 실행 |
+| 그 밖의 프로그램 (빌드, 서버, 스크립트) | 종료되고 다시 실행되지 않음 |
+
+Tern은 Claude Code와 Codex 패인에 원래 명령줄(예: `claude`)만 다시 입력하므로
+그대로 두면 새 세션이 시작됩니다. 그래서 두 에이전트의 SessionStart hook이
+`agent-session-record`로 패인(`TERN_PANE`)별 세션 id를 같은 상태 디렉터리의
+`sessions/`에 기록합니다. `--apply`는 패인마다 일회용 재개 표시를 `pending/`에
+남기고, Zsh의 `claude`·`codex` 함수(`home/.config/zsh/agent-resume.zsh`)가 복원된
+셸에서 이를 읽어 `claude … --resume ID` 또는 `codex … resume ID`로 실행한 뒤
+표시를 지웁니다. 패인 id가 바뀌었으면 현재 디렉터리의 표시가 하나뿐일 때만
+씁니다. 표시는 6시간이 지나면 무시되고 삭제됩니다. 원래 명령줄이 스스로 세션을
+고르는 경우(`--session-id`, `--fork-session`, `-p`, 프롬프트 인수, 다른
+subcommand)는 손대지 않습니다.
+
+세션 id는 hook 기록, 실행 인수의 `--resume ID`·`resume ID`, 같은 디렉터리에서
+프로세스 시작 뒤 갱신된 가장 최근 transcript(그 디렉터리의 같은 에이전트 패인이
+하나일 때만) 순서로 찾습니다. 미리 보기의 `source:`가 어느 경로인지 보여 주고,
+못 찾으면 `starts NEW session`으로 표시합니다.
+
+#### 이 Mac에서 처음 쓸 때
+
+1. `./rebuild.sh`로 `tern-refresh`, `agent-session-record` 명령과
+   `agent-resume.zsh` 링크를 만듭니다. 그 전에는 저장소 루트에서
+   `python3 home/bin/tern-refresh.py`로 미리 보기만 실행할 수 있고, hook은
+   아무것도 기록하지 않습니다.
+2. Claude Code hook은 `home/.claude/settings.json`에 있어 rebuild 뒤 새로 시작하거나
+   재개한 세션부터 기록됩니다.
+3. Codex hook은 Mac마다 로컬 파일인 `~/.codex/hooks.json`에 둡니다. 다른 Mac에서는
+   `SessionStart` 배열에 아래 항목을 추가합니다. 다음에 Codex를 시작할 때 새 hook을
+   한 번 신뢰해야 기록이 시작됩니다.
+
+   ```json
+   {
+     "hooks": [
+       {
+         "command": "[ -x \"$HOME/.local/bin/agent-session-record\" ] && \"$HOME/.local/bin/agent-session-record\" codex; exit 0",
+         "timeout": 10,
+         "type": "command"
+       }
+     ]
+   }
+   ```
+
+4. hook을 넣기 전에 시작한 세션은 기록이 없어 실행 인수나 transcript 추정으로만
+   찾습니다. 미리 보기에 `starts NEW session`이 보이면 재시작 전에 그 세션을 한 번
+   종료하고 `claude --resume`·`codex resume`으로 다시 열어 기록을 남깁니다.
+
+#### 제한
+
+- 응답 중인 Claude Code·Codex 턴은 끊깁니다. 대화는 재개되지만 끊긴 턴은 다시
+  요청해야 합니다. 미리 보기로 확인하고 에이전트가 쉬고 있을 때 적용합니다.
+- 실행 중이던 빌드, 서버, 스크립트는 다시 시작되지 않습니다.
+
 ## Zsh 시작 동작
 
 Zsh는 `fnm`, Node 패키지 명령 또는 관리되는 전역 CLI를 처음 실행할 때
