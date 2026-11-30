@@ -308,14 +308,20 @@ and GPT‑6.2 Astra requests Fast (`priority`). It reapplies the rule at prompt
 start and on retry fallback, overriding inherited tiers and manual `/fast`
 choices for these two models. OMP still omits tiers the selected model doesn't
 advertise. This does not change reasoning effort or advisor tier settings.
+The extension is currently disabled through `disabledExtensions` in
+`config.yml` because the Codex plan no longer includes Sol Ultrafast; delete
+that entry to turn it back on.
 
 ### Writing style for Codex GPT-6.2 Sol and Astra
 
 Both selectors use [one system prompt template](system-templates/gpt-6.2.md).
-It is the [OMP 19.0.0 baseline](https://github.com/can1357/oh-my-pi/blob/v19.0.0/packages/coding-agent/src/prompts/system/system-prompt.md)
-with one added section, **Writing for the user**. When updating OMP, compare
-the new bundled template and carry that section forward so these models also
-receive upstream prompt fixes. Other models keep using OMP's bundled prompt.
+It is the [OMP 19.4.0 baseline](https://github.com/can1357/oh-my-pi/blob/v19.4.0/packages/coding-agent/src/prompts/system/system-prompt.md)
+with one added section, **Writing for the user**, placed just before `⁂ Runtime`.
+When updating OMP, start again from the new bundled template and carry that
+section forward so these models also receive upstream prompt fixes. Since
+19.4.0 templates use Jinja-style syntax (`{% if %}`, `{{ value ?? "" }}`);
+Handlebars blocks such as `{{#if}}` no longer work. Other models keep using
+OMP's bundled prompt.
 
 ## Background execution and context
 
@@ -341,7 +347,7 @@ In this version, headless child sessions use `tools.approvalMode: yolo` because 
 
 ### Cost and concurrency
 
-`task.maxConcurrency` limits simultaneous workers, not total spend. The built-in default is 32; zero means unlimited. `task.maxRecursionDepth` defaults to 2 and limits nested delegation. These are runtime limits, not targets the main agent should try to fill.
+`task.maxConcurrency` limits simultaneous workers, not total spend. The built-in default is 32; zero means unlimited. `task.maxRecursionDepth` limits nested delegation; the built-in default became 1 in OMP 19.4.0, and `config.yml` sets 2 so subagents can still delegate once. These are runtime limits, not targets the main agent should try to fill.
 
 A batch of ten workers is ten contexts, not one discounted call. Large shared context is repeated for each child. Advisors, retries, model fallbacks, and one-shot helper calls add their own inference work. Pool reuse saves repeated setup but accumulates context. Naming a role `smol` is not a cost guarantee.
 
