@@ -234,8 +234,15 @@ in
       cc-api = ''"${dotfiles}/home/bin/claude-api"'';
       cx = "codex --yolo";
       cx-api = ''CODEX_HOME="$HOME/.codex-api" codex'';
-      omp-anthropic = "omp --profile anthropic-api --config ~/.omp/agent/config.yml";
-      omp-openai = "omp --profile openai-api";
+      # OMP by billing route (docs/agents.md, "OMP 결제 경로별 실행 명령").
+      # A saved login beats an API key: never /login to a provider a command bills by key.
+      # Claude by API key, OpenAI on the Codex plan (log in to Codex only).
+      omp-anthropic-api = "omp --profile anthropic-api --config ~/.omp/agent/config.yml";
+      # OpenAI by API key, Claude on the subscription (log in to Anthropic only).
+      # Without the Claude key, a missing login fails instead of billing the key.
+      omp-openai-api = "env -u ANTHROPIC_API_KEY omp --profile openai-api";
+      # Both by API key (never log in).
+      omp-api = "omp --profile api";
       ob = "omp --config ~/.omp/agent/config-budget.yml";
       oe = "omp --config ~/.omp/agent/config-experimental.yml";
     };
@@ -390,9 +397,12 @@ in
     config.lib.file.mkOutOfStoreSymlink
       "${dotfiles}/home/.omp/profiles/anthropic-api/agent/config.yml";
   # One source of truth: translate model selectors, not provider-specific settings.
+  # Both profiles send OpenAI requests to the API; they differ only in their logins.
   home.file.".omp/profiles/openai-api/agent/config.yml".text =
     builtins.replaceStrings [ "openai-codex/" ] [ "openai/" ]
       (builtins.readFile ./home/.omp/agent/config.yml);
+  home.file.".omp/profiles/api/agent/config.yml".text =
+    config.home.file.".omp/profiles/openai-api/agent/config.yml".text;
   home.file.".omp/agent/MODEL-ROUTING.md".source =
     config.lib.file.mkOutOfStoreSymlink
       "${dotfiles}/home/.omp/agent/MODEL-ROUTING.md";
@@ -404,6 +414,8 @@ in
   home.file.".omp/profiles/anthropic-api/agent/models.yml".source =
     config.home.file.".omp/agent/models.yml".source;
   home.file.".omp/profiles/openai-api/agent/models.yml".source =
+    config.home.file.".omp/agent/models.yml".source;
+  home.file.".omp/profiles/api/agent/models.yml".source =
     config.home.file.".omp/agent/models.yml".source;
   home.file.".omp/agent/config-budget.yml".source =
     config.lib.file.mkOutOfStoreSymlink

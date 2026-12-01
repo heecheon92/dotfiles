@@ -622,46 +622,55 @@ API 경로에서는 **해당 요청에 적용되는 조직의 월간 API 크레�
 데서 생깁니다. OpenAI는 모델 접두사로 두 경로를 선택할 수 있지만, Anthropic은
 모델 이름만 보고 어느 잔액을 쓸지 알 수 없습니다. OMP 19.2.1에서는 저장된
 Anthropic OAuth가 환경 변수의 `ANTHROPIC_API_KEY`보다 우선하므로, 키를 내보내는
-것만으로는 Fable 구독 한도 소진 시 API 결제로 전환되지 않습니다. 아래 `omp-anthropic`
-프로필은 같은 모델 설정을 쓰되 저장된 구독 로그인을 분리하기 위한 것입니다.
+것만으로는 Fable 구독 한도 소진 시 API 결제로 전환되지 않습니다. 아래 실행 명령은
+같은 모델 설정을 쓰되 저장된 로그인을 프로필별로 분리해 결제 경로를 고정합니다.
 
 확인할 곳: OMP의 `omp://providers.md`(인증 우선순위), `omp://provider-quirks.md`(백엔드),
 OpenAI의 [사용 크레딧](https://help.openai.com/en/articles/12642688)과 [API 크레딧](https://help.openai.com/en/articles/20001626),
 Anthropic의 [사용 크레딧](https://support.claude.com/en/articles/12429409)과 [API 크레딧](https://support.claude.com/en/articles/17154008).
 
-## OMP Anthropic API 프로필
+## OMP 결제 경로별 실행 명령
 
-`omp-anthropic`은 `omp --profile anthropic-api --config ~/.omp/agent/config.yml`의 Zsh 별칭입니다.
-인증과 세션은 `anthropic-api` 프로필에 분리하고, 모델 역할과 fallback은 평소 `omp`와
-같은 YAML에서 읽습니다. `--config`는 마지막에 적용되므로 같은 키는 기본 프로필의
-YAML 값이 우선합니다. `omp --profile anthropic-api`만 실행하면 이 오버레이 없이
-프로필 자체 설정(기본 모델 Opus)을 씁니다.
+제공자마다 구독(OAuth 로그인)과 API 키 중 하나로 결제합니다. 네 조합을 별도 명령과
+프로필로 나누며, 인증·세션은 프로필(`~/.omp/profiles/<이름>/`)마다 분리됩니다.
 
-Home Manager는 이 프로필의 `config.yml`을 연결합니다. 두 API 프로필 모두 기본 프로필과
-같은 `home/.omp/agent/models.yml`을 연결하므로 Deploy fallback과 이미지 모델 정의를
-찾을 수 있습니다. 모델 목록을 공유해도 저장된 로그인이나 세션은 공유하지 않습니다.
-API 키는 각 Mac의 `ANTHROPIC_API_KEY`로 제공하고 저장소에 넣지 않습니다. API 키로
-사용하려면 이 프로필에서 Anthropic OAuth에 로그인하지 마세요. `omp-anthropic`은 기본 프로필의
-에이전트 정의나 확장을 복사하지 않으며, 다른 제공자 모델에 필요한 인증도 공유하지 않습니다.
+| | **Claude: 구독** | **Claude: API 키** |
+|---|---|---|
+| **OpenAI: Codex 플랜** | `omp` | `omp-anthropic-api` |
+| **OpenAI: API 키** | `omp-openai-api` | `omp-api` |
 
-## OMP OpenAI API 프로필
+| 명령 | 실행 내용 | 한 번 로그인할 제공자 | 로그인하면 안 되는 제공자 |
+|---|---|---|---|
+| `omp` | 기본 프로필 | Anthropic, Codex | — |
+| `omp-anthropic-api` | `omp --profile anthropic-api --config ~/.omp/agent/config.yml` | Codex | Anthropic |
+| `omp-openai-api` | `env -u ANTHROPIC_API_KEY omp --profile openai-api` | Anthropic | Codex |
+| `omp-api` | `omp --profile api` | 없음 | Anthropic, Codex |
 
-`omp-openai`는 `omp --profile openai-api`를 실행합니다. Home Manager는 기본 `config.yml`에서
-`openai-codex/` 모델 접두사만 `openai/`로 바꾸어 이 프로필의 설정을 생성합니다.
-예를 들어 `task`는 같은 Astra 모델과 추론 수준을 유지하되 `OPENAI_API_KEY`로
-일반 API를 사용합니다. 기본 대화 모델은 여전히 Opus이고, 이미 `openai/`인 이미지
-모델과 다른 제공자의 모델도 그대로입니다. 인증과 세션은 프로필별로 분리됩니다.
+저장된 로그인은 환경 변수의 API 키보다 우선하므로, API 키로 결제할 제공자에는 그
+프로필에서 로그인하지 마세요. 반대로 구독으로 결제할 `omp-openai-api`는
+`ANTHROPIC_API_KEY`를 지운 채 실행하므로, 로그인이 없으면 개인 API 키로 몰래 결제되지
+않고 요청이 실패합니다. API 키는 각 Mac의 `ANTHROPIC_API_KEY`·`OPENAI_API_KEY`로
+제공하고 저장소에 넣지 않습니다. 각 프로필은 기본 프로필의 에이전트 정의나 확장을
+복사하지 않습니다.
 
-`omp-openai`에서 `openai/...` 모델에 보내는 요청은 Codex 사용이 아니라 일반 OpenAI API
+**설정.** `omp-anthropic-api`는 프로필 자체 `config.yml`(기본 모델 Opus) 위에
+`--config`로 평소 `omp`와 같은 YAML을 덮어써 모델 역할과 fallback을 맞춥니다.
+`omp-openai-api`와 `omp-api`의 설정은 Home Manager가 기본 `config.yml`에서
+`openai-codex/` 모델 접두사만 `openai/`로 바꾸어 생성합니다. 예를 들어 `task`는
+같은 Astra 모델과 추론 수준을 유지하되 일반 OpenAI API를 사용합니다. 역할뿐 아니라
+fallback, 호출 허용 목록, 모델별 프롬프트 템플릿 키에도 같은 변환을 적용합니다.
+생성된 파일 대신 `home/.omp/agent/config.yml`을 수정한 뒤 `./rebuild.sh`를 실행하세요.
+모든 프로필은 같은 `home/.omp/agent/models.yml`을 연결하므로 Deploy fallback과 이미지
+모델 정의를 찾을 수 있습니다. 모델 목록을 공유해도 로그인이나 세션은 공유하지 않습니다.
+
+**OpenAI API 경로.** `openai/...` 모델 요청은 Codex 사용이 아니라 일반 OpenAI API
 호출입니다. 따라서 같은 조직의 키로 `cx-api`가 거절되어도 이 경로는 사용할 수 있습니다.
+모델 ID가 같아도 Codex 구독의 Ultrafast나 Daybreak 권한이 API 키로 이전되지 않습니다.
 일반 API 요청이 성공했다는 사실만으로 월간 크레딧 차감까지 확인되지는 않습니다.
 실제 사용량과 잔액은 해당 조직의 [Usage](https://platform.openai.com/usage)와
 [Billing](https://platform.openai.com/settings/organization/billing/overview)에서 확인하세요.
 
-역할뿐 아니라 fallback, 호출 허용 목록, 모델별 프롬프트 템플릿 키에도 같은 변환을
-적용합니다. 모델 ID가 같아도 Codex 구독의 Ultrafast나 Daybreak 권한이 API 키로
-이전되는 것은 아닙니다. 생성된 파일 대신 `home/.omp/agent/config.yml`을 수정한 뒤
-`./rebuild.sh`를 실행하세요. API 키는 저장소에 넣지 않습니다.
+회사 계정용 명령은 저장소에 두지 않고 각 Mac의 `~/.config/zsh/local.zsh`에 정의합니다.
 
 ## OMP 저비용 모델 오버레이
 
