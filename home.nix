@@ -231,9 +231,7 @@ in
       m = "git switch main";
       n = "nvim";
       cc = "claude --permission-mode auto";
-      cc-api = ''"${dotfiles}/home/bin/claude-api"'';
       cx = "codex --yolo";
-      cx-api = ''CODEX_HOME="$HOME/.codex-api" codex'';
       # OMP by billing route (docs/agents.md, "OMP 결제 경로별 실행 명령").
       # A saved login beats an API key: never /login to a provider a command bills by key.
       # Claude by API key, OpenAI on the Codex plan (log in to Codex only).

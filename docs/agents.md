@@ -41,46 +41,26 @@ OMP 18.20.2의 [설정 저장 경로](https://github.com/can1357/oh-my-pi/blob/v
 다른 호스트에 일반 cask가 설치되어 있다면 재빌드 전에 해당 cask를 제거하고
 `claude-code@latest`로 전환하세요.
 
-## Claude Code API 프로필 (`cc-api`)
+## 구독에 포함된 API 크레딧과 코딩 에이전트
 
-`cc-api`는 재빌드 후 새 Zsh에서 사용할 수 있는 실행 별칭입니다. `home/bin/claude-api`를
-실행하며, Claude Code의 프로필 디렉터리는 기존과 같은 `~/.claude-api`입니다.
-먼저 각 Mac의 로컬 셸에서 `ANTHROPIC_API_KEY`를 내보내세요. 키가 없으면 실행을
-중단합니다. dotfiles는 실행기만 관리하며 키, 로그인, 대화 기록은 공유하지 않습니다.
-`cc-api auth status --text`로 인증 방식을 확인하고, `cc-api --continue`로
-현재 디렉터리의 **API 프로필** 대화를 이어가세요. 기존 `claude-api` 실험과 같은
-프로필 경로이므로 이 Mac에서는 기록을 옮길 필요가 없습니다.
+두 회사 모두 구독에 포함된 월간 API 크레딧을 자사 코딩 에이전트에는 쓸 수 없게 합니다.
+그래서 dotfiles는 Claude Code나 Codex를 API 키로 실행하는 별칭을 두지 않습니다.
+두 에이전트는 구독 로그인(`claude`·`cc`, `codex`·`cx`)으로 쓰고, 포함된 API 크레딧은
+OMP의 API 키 명령([OMP 결제 경로별 실행 명령](#omp-결제-경로별-실행-명령))이나 직접
+작성한 앱에서 씁니다.
 
-## Codex CLI API 프로필 (`cx-api`)
+| 구독 크레딧 | 쓸 수 있는 곳 | 쓸 수 없는 곳 |
+|---|---|---|
+| Claude Max·Ultra·Team의 [월간 API 크레딧](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers) | Claude API, Agent SDK, Managed Agents, Console playground | Claude Code(CLI와 Desktop의 Code 탭), Claude 앱의 추가 사용량 |
+| ChatGPT 구독의 [월간 API 크레딧 혜택](https://developers.openai.com/api/docs/guides/chatgpt-api-credits/) | 일반 OpenAI API | Codex(CLI와 데스크톱 앱) |
 
-`cx-api`는 해당 실행에만 `CODEX_HOME=~/.codex-api`를 지정하는 Zsh 별칭입니다.
-기본 `codex`의 ChatGPT 로그인과 대화 기록은 그대로 두며, `cx`의 `--yolo`도 적용하지 않습니다.
-각 Mac에서 재빌드한 뒤 새 Zsh를 열고, `OPENAI_API_KEY`를 내보낸 상태에서 한 번 로그인하세요.
-
-```zsh
-mkdir -p -m 700 "$HOME/.codex-api"
-printenv OPENAI_API_KEY | cx-api login --with-api-key
-cx-api login status
-```
-
-이후 `cx-api`는 저장된 API 키로 실행됩니다. 기본 로그인은 `codex login status`로
-따로 확인할 수 있습니다. 키와 프로필 디렉터리는 dotfiles에 넣지 않습니다.
-
-`cx-api login status`가 API 키를 표시해도 Codex 사용 자격까지 확인된 것은 아닙니다.
-ChatGPT 구독의 [월간 API 크레딧 혜택](https://developers.openai.com/api/docs/guides/chatgpt-api-credits/)에
-등록된 조직에서는 실제 요청이 HTTP 400 `codex_byok_restricted_by_api_credit_promo`로 거절됩니다.
-같은 조직에서 새 키를 만들어도 해결되지 않습니다. 혜택을 유지하려면 Codex는 기존 ChatGPT
-로그인(`codex`)으로 쓰거나, 혜택에 등록되지 않은 별도 유료 조직의 키를 `cx-api`에 사용하세요.
-
-## 데스크톱 앱에서 API 크레딧 사용하기
-
-| 데스크톱 앱 | API KEY 지원 여부 | 개인 API 키를 쓰는 방법 | 결제와 제약 |
-|---|:---:|---|---|
-| Claude Desktop의 Code 탭 | X | 일반 로그인은 Claude 계정의 OAuth를 사용하며, 셸의 `ANTHROPIC_API_KEY`를 읽지 않습니다. 별도 [게이트웨이 구성](https://code.claude.com/docs/en/llm-gateway-connect#desktop-app)은 게이트웨이 자격 증명을 사용하는 방식이지 개인 키 로그인 메뉴가 아닙니다. | 구독 한도를 소진해도 개인 API 키로 자동 전환되지 않습니다. 개인 Anthropic API 크레딧을 쓰려면 터미널에서 `cc-api`를 실행하세요. [Anthropic 인증 문서](https://code.claude.com/docs/en/authentication) |
-| ChatGPT 데스크톱 앱의 Codex | - | 로그아웃 상태에서 **Sign in another way** → OpenAI API 키 입력 → **Continue**를 선택합니다. | **ChatGPT 구독의 월간 API 크레딧 혜택에 등록된 조직의 키는 Codex에 사용할 수 없습니다.** CLI 대신 데스크톱에서 로그인해도 이 조직 제한은 그대로입니다. 사용 가능한 키로 실행하면 OpenAI Platform의 표준 API 요율이 적용되며, 일부 워크스페이스·클라우드 기능은 제한됩니다. [로그인 방법](https://learn.chatgpt.com/docs/auth#sign-in-with-an-api-key) · [크레딧 혜택 범위](https://developers.openai.com/api/docs/guides/chatgpt-api-credits/) |
-
-`cc-api`와 `cx-api`는 CLI 프로필만 선택합니다. 데스크톱 앱의 구독 로그인을 유지하면서
-API를 쓰려면 앱에서 로그아웃하지 말고 해당 터미널 별칭을 사용하세요. 단, `cx-api`에도 같은 조직 제한이 적용됩니다. 키는 dotfiles에 저장하지 않습니다.
+- **Claude Code:** 조직에 포함 크레딧만 있으면 `Credit balance too low` 오류로 실패합니다.
+  같은 조직에서 크레딧을 따로 구매하면 Claude Code도 그 구매분을 씁니다.
+- **Codex:** 혜택에 등록된 조직의 키는 크레딧을 구매해도, 새 키를 만들어도 HTTP 400
+  `codex_byok_restricted_by_api_credit_promo`로 거절됩니다. 혜택에 등록되지 않은
+  별도 유료 조직의 키만 쓸 수 있습니다.
+- Claude Desktop의 Code 탭은 셸의 `ANTHROPIC_API_KEY`를 읽지 않으며, 구독 한도를
+  소진해도 API 키로 자동 전환되지 않습니다. [Anthropic 인증 문서](https://code.claude.com/docs/en/authentication)
 
 ## Claude Code 개인 설정
 
@@ -664,7 +644,7 @@ fallback, 호출 허용 목록, 모델별 프롬프트 템플릿 키에도 같�
 모델 정의를 찾을 수 있습니다. 모델 목록을 공유해도 로그인이나 세션은 공유하지 않습니다.
 
 **OpenAI API 경로.** `openai/...` 모델 요청은 Codex 사용이 아니라 일반 OpenAI API
-호출입니다. 따라서 같은 조직의 키로 `cx-api`가 거절되어도 이 경로는 사용할 수 있습니다.
+호출입니다. 따라서 Codex가 거절하는 혜택 조직의 키로도 이 경로는 사용할 수 있습니다.
 모델 ID가 같아도 Codex 구독의 Ultrafast나 Daybreak 권한이 API 키로 이전되지 않습니다.
 일반 API 요청이 성공했다는 사실만으로 월간 크레딧 차감까지 확인되지는 않습니다.
 실제 사용량과 잔액은 해당 조직의 [Usage](https://platform.openai.com/usage)와
