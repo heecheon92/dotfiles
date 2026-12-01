@@ -123,11 +123,6 @@ in
         if [[ -r "$HOME/.config/zsh/conda-lazy.zsh" ]]; then
           source "$HOME/.config/zsh/conda-lazy.zsh"
         fi
-        # After `tern-refresh` restarts the Tern daemon, resume the Claude Code
-        # or Codex session a restored pane was running. Functions only.
-        if [[ -r "$HOME/.config/zsh/agent-resume.zsh" ]]; then
-          source "$HOME/.config/zsh/agent-resume.zsh"
-        fi
 
         # Keep `cd = z` responsive without paying for zoxide's generated shell
         # integration until the first directory jump.
@@ -340,12 +335,9 @@ in
   # Tern replaces settings.json when saving. Sync it explicitly as a local file.
   home.file.".local/bin/tern-config-sync".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/bin/tern-config-sync.py";
-  # Restart the Tern daemon for fresh pane shells; Claude Code and Codex panes
-  # resume via SessionStart records and the agent-resume.zsh wrappers.
-  home.file.".local/bin/tern-refresh".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/bin/tern-refresh.py";
-  home.file.".local/bin/agent-session-record".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/bin/agent-session-record.py";
+  # Read-only view of every Tern pane's directory and foreground program.
+  home.file.".local/bin/tern-state".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/bin/tern-state.py";
   home.file."Library/Application Support/Tern/themes/monokai-chat.css".source =
     config.lib.file.mkOutOfStoreSymlink
       "${dotfiles}/home/.config/tern/themes/monokai-chat.css";
@@ -355,9 +347,6 @@ in
   home.file.".config/zsh/conda-lazy.zsh".source =
     config.lib.file.mkOutOfStoreSymlink
       "${dotfiles}/home/.config/zsh/conda-lazy.zsh";
-  home.file.".config/zsh/agent-resume.zsh".source =
-    config.lib.file.mkOutOfStoreSymlink
-      "${dotfiles}/home/.config/zsh/agent-resume.zsh";
   # Expose the personal AeroSpace helper through the shared user command path
   # only on hosts that use the AeroSpace desktop profile.
   home.file.".local/bin/aerospace-cycle-layout" = lib.mkIf aerospaceEnabled {

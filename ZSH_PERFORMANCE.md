@@ -13,7 +13,6 @@ portability.
 | Normal machine-local environment | `~/.config/zsh/local.zsh` on each Mac; never commit credentials |
 | Normal FNM lazy loader | `home/.config/zsh/fnm-lazy.zsh` |
 | Conda lazy loader | `home/.config/zsh/conda-lazy.zsh` |
-| Claude Code/Codex resume wrappers for `tern-refresh` | `home/.config/zsh/agent-resume.zsh` (functions only; reads markers when `claude`/`codex` runs) |
 | Generated active files | `~/.zprofile` and `~/.zshrc`; inspect but do not hand-edit |
 
 Apply portable changes through `home.nix` or the shared loaders, then run
@@ -271,7 +270,6 @@ nix flake check
 /bin/zsh -n ~/.zshrc
 /bin/zsh -n ~/.config/zsh/fnm-lazy.zsh
 /bin/zsh -n ~/.config/zsh/conda-lazy.zsh
-/bin/zsh -n ~/.config/zsh/agent-resume.zsh
 ```
 
 Then use a fresh login shell to exercise the affected behavior, not just syntax:

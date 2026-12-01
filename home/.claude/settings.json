@@ -32,18 +32,5 @@
   "theme": "dark",
   "fileCheckpointingEnabled": true,
   "inputNeededNotifEnabled": false,
-  "agentPushNotifEnabled": true,
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ -x \"$HOME/.local/bin/agent-session-record\" ] && \"$HOME/.local/bin/agent-session-record\" claude; exit 0",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
-  }
+  "agentPushNotifEnabled": true
 }
