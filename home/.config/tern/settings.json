@@ -51,9 +51,10 @@
     "external_editor": "nvim"
   },
   "agents": {
-    "auto_acp": true
+    "auto_acp": false
   },
   "keybinds": {
-    "shift+cmd+n": "new_session"
+    "shift+cmd+n": "new_session",
+    "shift+cmd+w": "close_session"
   }
 }
