@@ -125,25 +125,36 @@ in
         fi
 
         # Keep `cd = z` responsive without paying for zoxide's generated shell
-        # integration until the first directory jump.
-        _zoxide_lazy_load() {
-          local zoxideBinary="$commands[zoxide]"
-          if [[ -z "$zoxideBinary" ]]; then
+        # integration until the first directory jump. Each stub loads zoxide
+        # itself, with no separate helper, because agent harnesses that
+        # snapshot shell functions can skip `_`-prefixed helpers.
+        z() {
+          if (( ! $+commands[zoxide] )); then
             print -u2 "zoxide is not installed on this machine"
             return 127
           fi
-
           unfunction z zi 2>/dev/null
-          eval "$("$zoxideBinary" init zsh)" || return
-        }
-        z() {
-          _zoxide_lazy_load || return
+          eval "$(zoxide init zsh)" || return
           z "$@"
         }
         zi() {
-          _zoxide_lazy_load || return
+          if (( ! $+commands[zoxide] )); then
+            print -u2 "zoxide is not installed on this machine"
+            return 127
+          fi
+          unfunction z zi 2>/dev/null
+          eval "$(zoxide init zsh)" || return
           zi "$@"
         }
+
+        # Agents expect POSIX `cd` and `ls`: zoxide jumps elsewhere when a
+        # directory is missing, and eza adds icons to piped output. Keep these
+        # aliases out of shells that agent harnesses start.
+        if [[ -z "''${AGENT-}''${CLAUDECODE-}''${OMPCODE-}''${CODEX_SANDBOX-}" ]]; then
+          alias cd=z
+          alias ..='z ..'
+          alias ls='eza --icons=always'
+        fi
       '')
       (lib.mkAfter ''
         # Register FNM's packaged native completion immediately even when an
@@ -220,9 +231,7 @@ in
       '')
     ];
     shellAliases = {
-      cd = "z";
-      ".." = "z ..";
-      ls = "eza --icons=always";
+      # cd, .. and ls are defined in initContent, hidden from agent shells.
       la = "eza --long --all --group --icons=always";
       ll = "eza --long --all --group --git --header --icons=always";
       add = "git add .";
