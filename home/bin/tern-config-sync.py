@@ -157,6 +157,7 @@ RULES = {
     "/file_tree/open": lambda v: type(v) is bool,
     "/git/external_editor": bare_name,
     "/agents/auto_acp": lambda v: type(v) is bool,
+    "/agents/summon_needs_attention": lambda v: type(v) is bool,
 }
 
 

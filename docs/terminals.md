@@ -126,7 +126,7 @@ tern-config-sync --prefer-local /font_family --prefer-shared /cursor/trail --app
 | `/surface_tab_width` | 코드의 탭 간격(칸 수)이며 창 크기가 아님 |
 | `/file_tree/open` | |
 | `/git/external_editor` | `nvim`처럼 실행 파일 이름만. 경로나 인자가 붙은 명령은 제외 |
-| `/agents/auto_acp` | |
+| `/agents/auto_acp`, `/agents/summon_needs_attention` | |
 | `/keybinds/<단축키>` | 단축키마다 따로 동기화. 값은 `new_session` 같은 기본 제공 동작 이름 또는 그런 이름의 배열 |
 
 단축키 pointer는 RFC 6901 표기를 따르므로 키 이름의 `/`는 `~1`, `~`는 `~0`으로
