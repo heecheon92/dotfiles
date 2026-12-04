@@ -36,10 +36,11 @@ OMP 18.20.2의 [설정 저장 경로](https://github.com/can1357/oh-my-pi/blob/v
 
 ## Claude Code 설치 채널
 
-`configuration.nix`는 Homebrew의 `claude-code@latest` cask로 Claude Code를 관리합니다.
-일반 `claude-code` cask와는 충돌하므로 두 cask를 동시에 선언하거나 설치하지 않습니다.
-다른 호스트에 일반 cask가 설치되어 있다면 재빌드 전에 해당 cask를 제거하고
-`claude-code@latest`로 전환하세요.
+Claude Code는 공식 네이티브 설치 프로그램으로 설치하며 `~/.local/bin/claude`에서 실행됩니다.
+네이티브 설치본은 스스로 업데이트하므로 dotfiles에서 Homebrew cask로 관리하지 않습니다.
+`claude-code`나 `claude-code@latest` cask가 설치된 호스트에서는 해당 cask를 제거하고
+네이티브 설치 프로그램으로 설치하세요. Homebrew의 `/opt/homebrew/bin`이 `PATH`에서
+`~/.local/bin`보다 앞에 오므로, cask가 남아 있으면 네이티브 설치본 대신 실행됩니다.
 
 ## 구독에 포함된 API 크레딧과 코딩 에이전트
 

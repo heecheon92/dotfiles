@@ -78,7 +78,6 @@ lib.mkMerge [
     taps = lib.optional isAerospace "felixkratz/formulae";
     casks = [
       "wezterm"
-      "claude-code@latest"
       "codex"
     ]
     ++ lib.optionals isAerospace [ "font-sf-pro" "neovide-app" ]
