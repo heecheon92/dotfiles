@@ -48,7 +48,7 @@ for its own conversation. Keep the shared AGENTS.md harness-neutral.
   the product has; without one it reviews for intuitiveness. Use both agents
   when a change needs both judgements.
 
-- **Astra (task):** use the normal `task` route (`@task`, Astra medium) for
+- **Sol (task):** use the normal `task` route (`@task`, GPT-6.2 Sol high) for
   general implementation and debugging. Omit `model` unless the assignment has a
   concrete reason to use another model.
 - **Fable:** use `@plan` (Fable high) for planning. The `plan` role is not a
@@ -64,9 +64,9 @@ for its own conversation. Keep the shared AGENTS.md harness-neutral.
 - **Astra (review):** use the normal `reviewer` route (`@slow`, Astra xhigh) for
   code review. Omit `model` for that default; an explicit selection uses
   `openai-codex/gpt-6.2-astra:xhigh`. The reviewer's read-only scope still applies.
-- **Sol:** use `openai-codex/gpt-6.2-sol:high` only as an explicit selection for
-  a coding assignment or independent second approach when task-specific evidence
-  favors it. Do not automatically replace the Astra/Opus/Fable defaults with it.
+- **Astra elsewhere:** outside review, use `openai-codex/gpt-6.2-astra:medium` only
+  as an explicit selection when task-specific evidence favors it; it draws heavily
+  on the Codex subscription. Do not automatically replace the Sol/Opus/Fable defaults.
 - **Deploy DeepSeek:** retain for explicit user requests, concrete task-specific
   reasons, and lower-priority automatic fallbacks, not as the default implementation
   or review route. Use `deploy/deepseek-ai/deepseek-v4.1-flash-1017:high` unless the

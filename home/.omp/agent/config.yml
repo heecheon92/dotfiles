@@ -1,7 +1,7 @@
 setupVersion: 3
 modelRoles:
-  # Astra implements, Fable plans, and Astra reviews; defaults remain overridable.
-  default: anthropic/claude-opus-5-5:medium
+  # Sol implements, Fable plans, and Astra reviews; defaults remain overridable.
+  default: anthropic/claude-opus-5-5:high
   smol: openai-codex/gpt-6-luna:high
   spark: openai-codex/gpt-6-luna:medium
   slow: openai-codex/gpt-6.2-astra:xhigh
@@ -9,9 +9,9 @@ modelRoles:
   image: openai/gpt-image-2.6-sunburst
   plan: anthropic/claude-fable-5-2:high
   commit: openai-codex/gpt-6-luna:medium
-  # Sol lost Ultrafast with the Codex plan downgrade, so Astra medium implements
-  # and Opus takes the bounded fast-task work. Revisit when Ultrafast returns.
-  task: openai-codex/gpt-6.2-astra:medium
+  # Sol high implements: Astra used too much of the Codex subscription for this
+  # high-volume role. Opus takes the bounded fast-task work.
+  task: openai-codex/gpt-6.2-sol:high
   fast_task: anthropic/claude-opus-5-5:high
   advisor: openai-codex/gpt-6.2-astra:high
   tiny: local/lfm2.5-230m
@@ -170,7 +170,8 @@ retry:
       - openrouter/z-ai/glm-5.3-flash:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:low
     docs:
-      - anthropic/claude-opus-5-5:high
+      - anthropic/claude-fable-5-2:medium
+      - anthropic/claude-opus-5-5:medium
       - openai-codex/gpt-6.2-astra:medium
 dev:
   autoqaConsent: granted
