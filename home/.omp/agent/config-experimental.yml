@@ -55,7 +55,6 @@ personality: pragmatic
 providers:
   autoThinkingMaxEffort: xhigh
   openaiWebsockets: auto
-  tinyModel: lfm2.5-230m
   tinyModelDevice: default
   tinyModelDtype: default
 tier:
@@ -117,8 +116,10 @@ task:
 terminal:
   showImages: true
 images:
-  autoResize: true
+  noAutoResize: false
   blockImages: false
+input:
+  confirmExit: double
 hideThinkingBlock: true
 composer:
   shape: box
