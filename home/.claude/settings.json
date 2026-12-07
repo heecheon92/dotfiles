@@ -32,5 +32,6 @@
   "theme": "dark",
   "fileCheckpointingEnabled": true,
   "inputNeededNotifEnabled": false,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "autoUpdatesChannel": "latest"
 }
