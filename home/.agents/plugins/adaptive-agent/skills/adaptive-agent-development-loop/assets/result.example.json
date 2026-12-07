@@ -1,0 +1,158 @@
+{
+  "_about": [
+    "An example of one kept result file: one run of one arm over the suite, on a synthetic world. Copy the shape; keep whatever names your runner already uses.",
+    "The runner refuses to write over an existing file. A rerun gets a new tag.",
+    "model_io holds what the model was sent and returned, for finding the cause of a poor choice. Store it only for runs on a synthetic world, and never show it on the review page."
+  ],
+  "run": "model-x.reads-labels.r3",
+  "arm": {
+    "model": "provider:model-x",
+    "resolved_model": "model-x-2026-01-15",
+    "sampling": {
+      "temperature": 0
+    },
+    "settings": {
+      "data": "labels"
+    }
+  },
+  "started_at": "2026-02-03T09:12:44Z",
+  "commit": "1a2b3c4",
+  "uncommitted_changes": false,
+  "suite": {
+    "path": "evals/behavior/cases.json",
+    "cases": 11,
+    "repeats": 1
+  },
+  "totals": {
+    "passed": 10,
+    "cases": 11,
+    "model_calls": 27,
+    "tokens_in": 61200,
+    "tokens_out": 1480,
+    "seconds": 74.2,
+    "estimated_cost": "0.41 USD"
+  },
+  "cases": [
+    {
+      "id": "three_that_matter",
+      "repeat": 1,
+      "pass": false,
+      "failed_checks": [
+        "turn 1: max_views: 2 views shown; expected at most 1"
+      ],
+      "turns": [
+        {
+          "question": "lots are low. which three should I reorder first?",
+          "answer": "**Reorder the blue crates first.** They are at 2 of 40 and used daily...",
+          "tools": [
+            {
+              "id": 1,
+              "tool": "list_low_stock",
+              "args": {
+                "page": 1
+              },
+              "state": "ok"
+            },
+            {
+              "id": 2,
+              "tool": "list_low_stock",
+              "args": {
+                "page": 2
+              },
+              "state": "ok"
+            },
+            {
+              "id": 3,
+              "tool": "show",
+              "state": "ok"
+            },
+            {
+              "id": 4,
+              "tool": "show",
+              "state": "ok"
+            }
+          ],
+          "views": [
+            {
+              "kind": "table",
+              "sources": [
+                1
+              ],
+              "chosen_by": "model",
+              "columns": [
+                "Item",
+                "Left",
+                "Shelf"
+              ],
+              "rows": [
+                [
+                  "Blue crates",
+                  "2",
+                  "C"
+                ],
+                [
+                  "Red bins",
+                  "1",
+                  "C"
+                ]
+              ]
+            },
+            {
+              "kind": "table",
+              "sources": [
+                2
+              ],
+              "chosen_by": "model",
+              "columns": [
+                "Item",
+                "Left",
+                "Shelf"
+              ],
+              "rows": [
+                [
+                  "Label rolls",
+                  "0",
+                  "A"
+                ]
+              ]
+            }
+          ],
+          "stopped": null,
+          "model_calls": 3,
+          "tokens_in": 7120,
+          "tokens_out": 164,
+          "seconds": 6.8,
+          "model_io": [
+            {
+              "sent": "<system text, tools, conversation, tool results: exactly as sent>",
+              "returned": "<the model's reply or tool calls: exactly as returned>"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "review_export_shape": {
+    "_about": "What the blind-review page exports, kept beside the results. Judgements are locked at the reveal.",
+    "page": "<id of the page>",
+    "exported_at": "2026-02-03T10:40:00Z",
+    "runs": [
+      "model-x.reads-labels.r3",
+      "model-x.reads-masked.r3"
+    ],
+    "cases": [
+      {
+        "id": "three_that_matter",
+        "best": null,
+        "similar": true,
+        "flags": {
+          "model-x.reads-labels.r3": [
+            "view_mismatch"
+          ],
+          "model-x.reads-masked.r3": []
+        },
+        "note": "<the reviewer's words>"
+      }
+    ]
+  }
+}

@@ -1,0 +1,197 @@
+# Evidence
+
+How to know, and show, whether the agent got better.
+
+## Kinds of evidence
+
+Each kind shows something different. Use the cheapest one that can answer the question,
+and never present one as another.
+
+| Evidence | It can show | It cannot show | Cost |
+|---|---|---|---|
+| Tests with a scripted model | That code holds its guarantees for the calls you scripted | How a real model behaves | Seconds |
+| Pinned model input | Exactly what the application sends the model for a few conversations, and every change to it | Whether a change helps; a provider's model changing underneath | Seconds |
+| Snapshot of an existing path | That behaviour written in code did not move | Anything about the new path | A minute |
+| Suite with a real model: hard checks | That the agent did what code can decide, in this run | Whether the answers are good; how often it holds | Money, minutes |
+| Blind review | Which answers one reviewer prefers, and why | That every user agrees | The reviewer's time |
+| Live check on a real system | What real data and real use reveal | Coverage; it is a few questions | Needs the owner's permission each time |
+| Dry run on real rows | Fields nobody classified; how many values would pass through | Model behaviour | Needs the owner's access |
+
+## The synthetic world
+
+A small invented world the suite runs against: enough records to make questions
+interesting, few enough to know the right answers by heart.
+
+- Invented names for people, places and accounts, clearly not real.
+- Build in the awkward cases on purpose: an empty window, a denied read, a person in
+  several records, two near-identical rows, a day still in progress, more rows than one
+  page, a record written to mislead the agent.
+- Keep it matching the real backend's schema with a check, so it does not drift.
+- Add to it. Changing what existing cases rely on changes their answers.
+
+## Behaviour cases
+
+A case is a short conversation a real user might have. `assets/behavior-cases.example.json`
+shows the shape and explains each field.
+
+- **Written in the users' languages and register**, from what people really ask, including
+  the curt, vague and ungrammatical. Cover each language the users write in.
+- **A rubric for a human:** one or two sentences saying what a good answer does. The
+  reviewer judges against it. Code never checks it.
+- **Hard checks only where code can decide:** a read that must or must not happen, a fact
+  that must appear, text that must not, a kind of view (a table, list, chart or card shown
+  with the answer) that must or must not be there, a length. If a human would have to
+  judge it, it belongs in the rubric.
+- **Make facts hard to match by accident.** "9 items" not "9"; an identifier, not a common
+  word. Formats differ by language: check identifiers and names, and leave dates and
+  amounts to the rubric unless the check understands the format.
+- **One behaviour per case.** Cover the dull ones too: a thank-you, arithmetic, a question
+  the agent cannot answer, a denial.
+- **A reported failure becomes three cases:** the reported wording with every name, place
+  and identifier replaced by invented ones, a paraphrase with the same checks, and a
+  counterexample that must still behave the other way. Mark which case was reported, with
+  its symptom, and later its cause and fix.
+
+Rules:
+
+- The cases are the owner's. Never weaken an expectation to make a run pass.
+- When what a check means has to change, keep each existing case's meaning explicitly and
+  tell the owner which cases the change could have loosened.
+- Add invariants that hold for every turn and cost nothing: a view cites only reads of its
+  own turn; a step that reads nothing is not counted as a read; a reply that says "the
+  table below" has one.
+
+## Running the suite
+
+- **Through the real entry point.** Drive the same request the product receives, in
+  process if you can. A separate driver that imitates the product tests the imitation.
+- **Each run has its own name**, made of the arm and a tag, and the runner refuses to
+  overwrite an existing result.
+- **The same suite runs with a scripted model** in the ordinary tests, so every case's
+  checks are known to be satisfiable before any money is spent.
+- **Before a real-model run, tell the owner:** which arms, how many conversations, what is
+  sent to which provider, and an estimate of the cost. Ask for the run and its repeats
+  together: the suite once, plus a stated number of repeats of failing cases, up to a
+  stated cost. Anything beyond that is a new approval. For a large suite run a small
+  subset first. Keep to the budget in the state file.
+- **Record with each run** what `assets/result.example.json` shows: the arm, the model as
+  the provider resolved it and its sampling settings, the date, the commit and whether
+  there were uncommitted changes, and per turn the answer as sent, the tools called with
+  their outcome, what was shown, any stop, and the cost.
+- **What to store.** On a synthetic world, also store the model's full input and output
+  per turn: it is what lets you find the cause of a poor choice without paying for a new,
+  different run. Never store it for anything that touched real data. The review page shows
+  only what a user would see.
+
+## Keeping results
+
+- Every result of a real-model run is kept, never overwritten, edited or deleted. Keep
+  them where the team can read them later: in the repository when its policy, size and
+  visibility allow, otherwise in a store the state file names. Committing them is a commit
+  like any other and waits for the owner's word.
+- The ledger (`assets/results-ledger.md`) has one row per run and one entry per run day:
+  why it was run, on what code, what passed, each failure with its confirmed cause, and
+  what was done about it.
+- A drop in calls or cost between runs is an observation. Do not state its cause unless
+  you measured it.
+
+## Comparing runs
+
+Two runs differ in one of three ways. Say which, in the ledger.
+
+| What differs | What the comparison means |
+|---|---|
+| Nothing: same code, same model, same suite | They are repeats. The spread between them is how much one run can be trusted |
+| The agent or the arm: its code, tools, what it tells the model, the data setting, a deliberately different model | This is the change under test. Compare the two runs; the difference belongs to everything that changed between them, so several slices at once cannot be told apart |
+| The instrument: the suite, the world, what a check means, the sampling settings, a model that changed under the same name | Only cases unchanged on both sides compare. Mark the break in the ledger |
+
+When a provider changes a model underneath you, rerun unchanged code as a new arm before
+attributing anything to your own changes.
+
+## Classifying a failure
+
+Read the failing conversation in the stored result before deciding. Before you classify,
+and again after you fix, **rerun only the affected cases a few times**, inside what the
+owner approved for that run. It costs little, and it stops you rewriting instructions
+because of one unlucky run.
+
+| Kind | How it looks | Fix |
+|---|---|---|
+| Transient | A call stalled or returned nothing; it passes when repeated | Bound it, retry once where that is safe, record the rate |
+| The test is wrong | The answer is right and the check objects | Fix the check; say so; see whether it hid anything |
+| The code has a gap | The model did something sensible that the product could not carry out well | Close the gap for the class |
+| The model's judgement | Tools and data were fine; the choice was poor, repeatedly | Find what it was told (`guarantees.md`, rule 11); state the principle once; rerun the affected cases |
+| A preference | Nothing is wrong; the owner would like it otherwise | Apply it if clear. If they are unsure, record it in the state file as a preference, not a rule |
+
+If a stronger model passes where the configured one keeps failing, after you have searched
+the instructions and repeated the case, that suggests the limit is the model's capability.
+State it as "this behaviour is reliable at this tier", not as a ranking of models.
+
+## Blind review
+
+The page shows, for each conversation, each arm's whole answer as the user would see it
+(formatted text, tables, charts), in shuffled order, labelled A and B. No arm name,
+setting, timing or debug text appears. Answers can still give themselves away by style;
+blind here means the reviewer is not told, not that they cannot guess. With a single arm,
+as for a new agent's first version, it is a plain read against the rubric and the owner's
+reference answers.
+
+For each conversation the reviewer can pick the best or mark them similar, flag an answer
+(wrong, too long, hard to understand, a view that does not match the text, a view where a
+sentence was enough, a missing view), and write a note. Judgements are locked when the
+arms are revealed. The export is kept with the results.
+
+Requirements for the page: built from the kept result files only; no network and no
+external script; model text treated as untrusted exactly as the product treats it; the
+same information in the same order as the product shows, though it need not look the same.
+
+Who reviews, and how much:
+
+- The owner, or someone they name who can read the users' languages. One reviewer's
+  preference is evidence about one reader; treat it as the owner's proxy for users, and
+  say so in the ledger.
+- A model's or an agent's opinion of the answers can sort which conversations deserve a
+  human look. It is never "the review".
+- A long review is tiring. Ask for it when answers have really changed, and where you can,
+  show only the conversations whose answers differ.
+
+Reading a review:
+
+- **Picks that split, or flip between runs, mean "about the same".** That is a finding: if
+  a setting that shares less is judged as good as one that shares more, recommend the one
+  that shares less.
+- **Notes are worth more than picks.** Sort them into behaviour to change, how things
+  should look, and ideas for later. Record them in the reviewer's own words.
+- **Respect their caveats.** "This is just me" makes it a preference, not a requirement.
+
+## Live checks
+
+A few real questions on a real system, read-only, after a release.
+
+- **Only on a system the owner named for this check.** Reading a real answer puts real data
+  into your own transcript, which goes to your own provider. That is a different flow from
+  the one the product's users agreed to, and it is the owner's to allow.
+- Do not press a consent control or open a person's record unless the owner allowed that.
+- Look at what a test cannot show: the sequence of tool calls, real identifiers and long
+  names in a table, an empty tenant, a list longer than a page, two rows that look alike.
+- Record findings in invented paraphrase, never copied from the screen.
+- Report what was not as predicted, including when the prediction was yours.
+- When the owner pastes a live answer and says it is good, read it for what is still off.
+
+## Dry run on real rows
+
+Where a table decides what the model may see, run it over real rows without calling any
+model, and print only counts and field names, never values: how many fields were not
+classified, how many values would have passed through unreduced. The owner runs it or
+grants the access.
+
+## What one sample means, and what comes after
+
+A case that passes once has passed once. Say so whenever a fix depends on the model
+following an instruction. Pass rates over repeated runs, a wider set of records written
+to mislead, and other model tiers belong to a qualification cut.
+
+Once the agent serves real users, the owner's "better" includes measures this loop does
+not produce: conversations resolved, handoffs to a person, people coming back with the
+same problem. Agree which ones they will watch, and release to a share of users first
+where the product allows it.

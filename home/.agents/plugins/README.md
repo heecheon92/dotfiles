@@ -62,6 +62,7 @@ route needs a marketplace catalog, which this repository does not provide.
 | Plugin | What it does | Skills |
 |---|---|---|
 | [`diorama`](./diorama/README.md) | Explains things as step-by-step walkthroughs on an illustrated, animated stage; plans, writes and reviews collections of them | `diorama-maker`, `diorama-planner`, `diorama-reviewer` |
+| [`adaptive-agent`](./adaptive-agent/README.md) | Leads the development of an adaptive agent, new or existing, in small verified steps whose effect its owner can see | `adaptive-agent-development-loop` |
 
 ## Rules for plugins kept here
 

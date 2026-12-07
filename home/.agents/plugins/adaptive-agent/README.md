@@ -1,0 +1,144 @@
+# Adaptive agent
+
+A plugin for coding agents with one skill, `adaptive-agent-development-loop`. It has a
+coding agent lead the development of an **adaptive agent**: one that works out what a
+request needs, where a model decides what to do and code guarantees what must hold. The
+agent can be new, can exist today as fixed flows and prepared replies, or can already be
+model-driven with nobody able to show whether a change made it better.
+
+## The philosophy
+
+1. **The model directs; code guarantees.** The model decides what to read, what to say
+   and what to show. Code decides what it may read or do, fills every value shown in a
+   table, chart or card, bounds a turn, and says plainly when it stops.
+2. **Improvement has to be visible.** Each round ends with something to look at: a row in
+   a results table, a page of answers to judge without knowing which version wrote them,
+   or a live answer to try.
+3. **One step at a time, with its proof named first.** Each step changes one thing, says
+   beforehand how anyone will know it worked, and is verified by someone other than its
+   builder.
+
+## Skills
+
+| Skill | Use it to | Needs |
+|---|---|---|
+| `adaptive-agent-development-loop` | Start or continue the loop on an agent: baseline, decisions with you, small verified slices, ordered release, measuring, and findings turned into fixes | Nothing. Works alone |
+
+## How to use it
+
+Name the skill at the start of your message, then say what you want in plain words:
+
+| Tool | Type |
+|---|---|
+| OMP | `/skill:adaptive-agent-development-loop <your request>` |
+| Claude Code | `/adaptive-agent-development-loop <your request>` |
+| Codex | `$adaptive-agent-development-loop <your request>` |
+
+```text
+/skill:adaptive-agent-development-loop We need an assistant for our warehouse staff that can answer questions about stock. Nothing exists yet. Start by showing me what you would build first and how I will see it work.
+```
+
+```text
+/adaptive-agent-development-loop Our support bot picks one of twenty canned flows. I want it to read what a question needs and answer like a person would.
+```
+
+```text
+$adaptive-agent-development-loop Continue the loop in this repository. What is waiting on me?
+```
+
+You can also ask without the skill name; the agent picks the skill when the request matches.
+
+### What to expect
+
+You stay the owner. The coding agent plans, has builder agents implement, verifies and
+reports; you decide what the product does and approve anything that matters.
+
+```text
+first time     it maps what exists, restates your goal as behaviour you can check, builds a
+               test suite in your users' own words, and takes a baseline
+then, in rounds:
+  observe      it reads the last results and your notes
+  decide       it brings you the choices that are yours, each with a recommendation
+  slice        it cuts the work so each piece changes one thing and has a proof
+  build        one builder builds one piece
+  verify       it reruns the proof itself
+  release      commit, push and deploy, each on your word; when another codebase receives
+               the agent's output, its side ships first
+  measure      with your approval the suite runs against a real model; it builds a page of
+               answers for you to judge without knowing which version wrote which
+  learn        each finding becomes a fix, a new test or a recorded gap
+```
+
+What stays with you: approving every run that calls a real model, judging the review (or
+naming someone who can read your users' languages), saying "commit", "push" and "deploy",
+and deciding what data may reach a model.
+
+### What it leaves in your project
+
+So that the work survives sessions, it keeps a few files in the project, following your
+project's conventions, or under `docs/agent-loop/` where there are none:
+
+| File | Holds |
+|---|---|
+| State | Where the work stands, what runs where, who decides what, what waits on whom |
+| Decision records | What you decided, in your words, with the reason |
+| Cut plan | The current group of slices, each with its proof |
+| Behaviour cases and kept results | The test conversations, and every result of a real-model run, never overwritten |
+| Results ledger | One row per run and what each run showed |
+| Contract | What another codebase receives, when there is one |
+
+Starters for each are in the skill's `assets/` folder.
+
+## Install
+
+The skill is self-contained: no installs, no network, no build step.
+
+```bash
+# with the dotfiles checked out: link the plugin's skills into ~/.agents/skills
+~/.dotfiles/home/.agents/plugins/install.sh adaptive-agent
+
+# or link the one skill by hand
+ln -s ~/.dotfiles/home/.agents/plugins/adaptive-agent/skills/adaptive-agent-development-loop \
+      ~/.agents/skills/adaptive-agent-development-loop
+
+# without the dotfiles: copy the skill folder from a clone of the repository
+git clone --depth 1 https://github.com/heecheon92/dotfiles /tmp/dotfiles
+cp -R /tmp/dotfiles/home/.agents/plugins/adaptive-agent/skills/adaptive-agent-development-loop \
+      ~/.agents/skills/
+```
+
+Restart skill-aware agents afterwards if they discover skills only at startup.
+
+## What it is not
+
+- It does not choose a framework or a model. Its design rules do imply a shape (one
+  gateway, tools from declarations, presentation through a validated call), and each rule
+  names the failure it prevents so it can be judged per project.
+- It ships no test runner and no review page. It describes what each must do and gives an
+  example of the result file; the coding agent builds them in the project's own stack.
+- It does not cover agents that change data beyond naming what must be guaranteed first.
+- It is not for adding one tool, a single prompt edit, or work with nobody who can judge
+  the answers.
+
+## Where it comes from
+
+The loop was distilled from one project: an assistant that only reads, moved from picking
+prepared answers to directing its own reading and choosing tables and charts, with one
+owner who reviewed every round. Creating an agent from nothing, agents that change data,
+repeated runs for pass rates, and several reviewers follow the same cycle but have not
+been exercised with it yet. `references/worked-example.md` in the skill tells that
+project's pass with the product's details removed.
+
+## Improving it
+
+The skill is revised from use. An agent following it keeps a "Notes for the skill" section
+in the project's state file; the useful ones are copied, without anything that identifies
+the project, into [`FIELD-NOTES.md`](FIELD-NOTES.md).
+
+## Roadmap
+
+- A portable blind-review page generator and results summariser, standard library only,
+  reading the result shape the skill describes.
+- A reviewer skill for an independent pass over a cut's guarantees.
+- Guarantees for agents that propose and carry out changes.
+- What is learned from using the loop on a second, different agent.
