@@ -48,7 +48,7 @@ The eleven defaults are:
 - `stepwise-explainer` → `handmade/stepwise-explainer`
 - `create-readme` → `external/github-awesome-copilot/create-readme`
 
-The remaining 49 skills stay available in this registry for deliberate standalone
+The remaining 50 skills stay available in this registry for deliberate standalone
 or project installation, but are not globally linked by Home Manager. Adding a
 source to the registry does not install it automatically, even after a rebuild.
 To change the default set, add or remove entries in `selectedAgentSkills`, then
@@ -67,7 +67,7 @@ nor rewrites that lock, so it cannot reintroduce a removed standalone skill.
 
 This is the human-maintained source registry for the skills checked into this
 repository, not an inventory of every skill installed on a machine. The lists
-below cover all 60 registered skills: 12 handmade and 48 externally imported.
+below cover all 61 registered skills: 13 handmade and 48 externally imported.
 
 ### Handmade skills
 
@@ -85,6 +85,7 @@ or documentation inside a handmade skill are not its installation source.
 - [`termaid`](./handmade/termaid/SKILL.md)
 - [`documentation-lifecycle`](./handmade/documentation-lifecycle/SKILL.md)
 - [`stepwise-explainer`](./handmade/stepwise-explainer/SKILL.md)
+- [`commit-message`](./handmade/commit-message/SKILL.md)
 - [`frontend-patterns`](./handmade/nextjs-react/frontend-patterns/SKILL.md)
 - [`react-ui-ux`](./handmade/nextjs-react/react-ui-ux/SKILL.md)
 
@@ -231,6 +232,41 @@ using the project's existing API, authorization, localization, and design rules.
 Read the [frontend-patterns guide](./handmade/nextjs-react/frontend-patterns/README.md)
 and [react-ui-ux guide](./handmade/nextjs-react/react-ui-ux/README.md) for scope and
 examples. These skills do not require other marketplace skills to be installed.
+
+### commit-message
+
+Guides the content of a git commit message so the history can be read later as
+a record of what changed and why. The subject states the behavior change; the
+body records the problem, the reason, numbers, decisions, and unfinished or
+unverified state. A reason, number, or test result is written only when the
+session established it; otherwise the agent asks once or leaves it out. Format,
+staging, and permission to commit stay with the target repository's own
+convention or commit skill, so it can sit beside one.
+
+The guidance adapts Git's
+[`SubmittingPatches`](https://git-scm.com/docs/SubmittingPatches), the Linux
+kernel's [patch description rules](https://www.kernel.org/doc/html/latest/process/submitting-patches.html#describe-your-changes),
+Google's [CL description guide](https://google.github.io/eng-practices/review/developer/cl-descriptions.html),
+Go's [commit message conventions](https://go.dev/wiki/CommitMessage), and
+[Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
+(read 2026-12-08). The rule against unstated reasons and the status-report check
+are local additions.
+
+It is not in the default installation allowlist. Install it per project, from
+the project root:
+
+```bash
+npx --yes skills@1.7.0 add heecheon92/dotfiles --skill commit-message
+```
+
+This adds `.agents/skills/commit-message`, the harness links, and a
+`skills-lock.json` entry to that project. Prefer the GitHub source in shared
+repositories: installing from a local checkout records a machine-specific path
+in the lockfile.
+
+```text
+Use commit-message to write the message for the staged changes.
+```
 
 ### stepwise-explainer
 
