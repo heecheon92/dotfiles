@@ -391,15 +391,6 @@ grouped under `home/.agents/skills/handmade/` and `external/<source>/`, while Ho
 Manager creates individual flat links only for selected skills at
 `~/.agents/skills/<name>`.
 
-The handmade `lavish-shared-review` skill provides agent-client-neutral live
-questionnaire review with isolated serving, authenticated HTTPS access, tracked
-polling/replies, user-controlled ending, and scoped cleanup. It requires an
-independently preinstalled system `lavish-axi`; Home Manager installs only this
-skill, not the CLI. It does not modify the upstream `lavish` skill or require
-OMP or Claude. Runtime artifacts, URLs, credentials, and answers stay
-outside tracked dotfiles; standalone third-party HTML publishing is not a live
-feedback session.
-
 Adding a registry source does not install it automatically. To change the default
 set, add or remove entries in `selectedAgentSkills`, then run the normal
 `./rebuild.sh` and restart skill-aware agents if needed to refresh discovery.

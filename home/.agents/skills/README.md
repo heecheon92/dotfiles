@@ -34,12 +34,11 @@ activation.
 Dotfiles is the source registry; the `selectedAgentSkills` map in
 [`home.nix`](../../../home.nix) is the explicit default installation allowlist.
 Each entry maps a flat runtime skill name to its relative grouped source path.
-The eleven defaults are:
+The ten defaults are:
 
 - `chatgpt-review` → `handmade/chatgpt-review`
 - `lantern` → `handmade/lantern`
 - `integration-review` → `handmade/integration-review`
-- `lavish-shared-review` → `handmade/lavish-shared-review`
 - `documentation-lifecycle` → `handmade/documentation-lifecycle`
 - `omp-update` → `handmade/omp-update`
 - `tern-update` → `handmade/tern-update`
@@ -67,7 +66,7 @@ nor rewrites that lock, so it cannot reintroduce a removed standalone skill.
 
 This is the human-maintained source registry for the skills checked into this
 repository, not an inventory of every skill installed on a machine. The lists
-below cover all 61 registered skills: 13 handmade and 48 externally imported.
+below cover all 60 registered skills: 12 handmade and 48 externally imported.
 
 ### Handmade skills
 
@@ -78,7 +77,6 @@ or documentation inside a handmade skill are not its installation source.
 - [`chatgpt-review`](./handmade/chatgpt-review/SKILL.md)
 - [`lantern`](./handmade/lantern/SKILL.md)
 - [`integration-review`](./handmade/integration-review/SKILL.md)
-- [`lavish-shared-review`](./handmade/lavish-shared-review/SKILL.md)
 - [`mermaid`](./handmade/mermaid/SKILL.md)
 - [`omp-update`](./handmade/omp-update/SKILL.md)
 - [`tern-update`](./handmade/tern-update/SKILL.md)
@@ -186,12 +184,6 @@ python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/inst
 python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" \
   --repo heecheon92/dotfiles \
   --path home/.agents/skills/handmade/termaid
-```
-
-```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" \
-  --repo heecheon92/dotfiles \
-  --path home/.agents/skills/handmade/lavish-shared-review
 ```
 
 ## Available skills
@@ -340,28 +332,6 @@ Reviewing a decision never authorizes production-code changes.
 This handmade skill is selected by Home Manager and uses the normal rebuild
 and agent-reload process above. It requires no Lantern invocation, MCP server,
 plugin, or companion application.
-
-### lavish-shared-review
-
-Agent-client-neutral live questionnaire review with PMs or other reviewers:
-HTML → isolated session → authenticated HTTPS access → tracked polling →
-agent replies → user end → scoped cleanup. It requires a **preinstalled system
-`lavish-axi`**; it never auto-installs through `npx` or takes ownership of the CLI.
-It complements the installed upstream `lavish` skill without modifying it.
-
-The skill distinguishes standalone `lavish-axi share` publishing from live
-feedback, chooses an authorized access provider rather than mandating one, and
-requires real access/transport evidence before claiming remote review works.
-Reviewers use one active tab sequentially, not simultaneous form coediting.
-Runtime artifacts, answers, URLs, credentials, and state stay outside tracked
-dotfiles. No OMP or Claude integration is required.
-
-```text
-$lavish-shared-review Collect the PM's scope decisions through a live review form.
-```
-
-See the [skill](./handmade/lavish-shared-review/SKILL.md) and its
-[security/verification reference](./handmade/lavish-shared-review/references/security-verification.md).
 
 ### chatgpt-review
 
