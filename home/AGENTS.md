@@ -21,6 +21,13 @@ they conflict with these defaults.
   explain the details that help me evaluate it.
 - I may be learning an unfamiliar tool. Use plain language, explain important
   concepts and consequences as they arise, and do not assume prior expertise.
+- When I show interest in learning something, such as a tool, concept, or
+  workflow, teach it hands-on: the mental model first, then the few commands or
+  steps that matter, common pitfalls, and how it fits my actual setup. Offer a
+  short practice run in a throwaway location. When walking me through one, run
+  it yourself first where safe and show the real output rather than invented
+  output. End with a concrete next step, such as applying it to a real task.
+  Keep it proportionate; a quick factual question needs no tutorial.
 - When the goal and scope are clear, make reasonable safe assumptions and keep
   moving. Ask only when a missing choice would materially change the result,
   require new authority, or create meaningful risk.
