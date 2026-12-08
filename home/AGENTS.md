@@ -58,7 +58,8 @@ they conflict with these defaults.
 ## Agent Identity in Multiplexer Messages
 
 - Every agent MUST begin every message sent to another agent through a terminal
-  multiplexer or its API with `Model (Harness): `, followed by the message.
+  multiplexer or its API with `Model (Harness): `, or with identifiers when
+  needed, `Model (Harness, Identifier, ...): `, followed by the message.
   This applies to tmux, cmux, Tern, and similar tools, including prompts,
   replies, follow-ups, and handoffs sent through pane input or messaging APIs.
 - The transport determines the requirement, not whether the agents use the
@@ -69,11 +70,45 @@ they conflict with these defaults.
 - Identify the actual sending model and harness using current runtime evidence.
   Use a readable model name that preserves its version/variant and the harness
   name, not the multiplexer name, recipient's identity, agent role, or an assumed
-  default. Update the prefix if the sending model changes. Never invent an
-  identity; if a component cannot be determined, explicitly label it unknown.
+  default. Never invent an identity; if a component cannot be determined,
+  explicitly label it unknown.
+- Identifiers are variadic: add as many comma-separated identifiers as it takes
+  to tell the senders apart, and only when needed. Start with the multiplexer
+  and pane, `Model (Harness, Multiplexer, PaneID)`, when another agent in the
+  conversation could otherwise carry the same `Model (Harness)` prefix. Use the
+  multiplexer's name (`Tern`, `tmux`, `cmux`) and the sending pane's ID exactly
+  as that multiplexer reports it, for example from `TERN_PANE` in Tern or
+  `TMUX_PANE` in tmux. Append further identifiers when they help, such as the
+  project, a host when panes span machines, or a name the user gave the agent:
+  `Opus-5.5 (OMP, Tern, 11364483465219, dotfiles)`.
+- Take every identifier from evidence; never guess a pane ID or other value,
+  and say a value is unknown if it cannot be read. Omit identifiers when the
+  prefix is already unique; once added, keep them for the rest of the session,
+  including after a model change.
+- The sending model can change during a session without the agent choosing it:
+  the user may switch models, and the runtime may move to a fallback model after
+  an error or usage limit. Do not carry the identity forward from the start of
+  the conversation or from earlier messages, including your own. Re-check the
+  current runtime evidence immediately before each multiplexer message.
+- A model name in the prompt can lag behind the model actually serving the
+  request; some runtimes do not refresh it after an automatic fallback. Prefer
+  the freshest source the harness exposes, such as a runtime state query,
+  status line, or session log. If sources disagree or a change cannot be
+  confirmed, use the most recent evidence and say the identity is unconfirmed.
+- When the current model differs from the one in your last multiplexer message,
+  use the new prefix and state the change once in that first message, for
+  example
+  `Fable-5.2 (OMP, Tern, 11364483465219): Model changed from Opus-5.5 to Fable-5.2.`
+  Include the cause only when runtime evidence shows it. Do not repeat the
+  notice in later messages unless the model changes again.
+- When a known sender's prefix changes model but keeps its harness and
+  identifier, treat it as the same agent now on a different model, not as a new
+  participant, and keep the conversation going.
 - Examples of the format (use only when they match the actual sender):
   `GPT-6-Astra (OMP): ...`, `Fable-5.2 (Claude-Code): ...`,
-  `GPT-6.1-Sol (Codex): ...`.
+  `GPT-6.1-Sol (Codex): ...`, and with identifiers when two agents share a
+  model and harness, `Opus-5.5 (OMP, Tern, 11364483465219): ...` and
+  `Opus-5.5 (OMP, tmux, %3): ...`.
 - Put the prefix at the start of the delivered message itself, not merely in
   surrounding commentary or a tool description, so the human can identify its
   sender. This requirement does not authorize sending messages or controlling
