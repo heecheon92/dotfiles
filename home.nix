@@ -378,8 +378,6 @@ in
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
   home.file.".claude/CLAUDE.md".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
-  home.file.".claude/settings.json".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/settings.json";
   home.file.".gemini/GEMINI.md".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
   home.file.".config/opencode/AGENTS.md".source =
@@ -488,6 +486,27 @@ in
         && [[ "$(realpath "$weztermDir")" == "$(realpath "${dotfiles}/home/.config/wezterm")" ]]; then
         run rm "$weztermDir"
         run mkdir -p "$weztermDir"
+      fi
+    '';
+
+  # Claude Code saves settings by writing next to the first symlink target and
+  # renaming it into place, so it writes through only one link. A Home Manager
+  # link crosses the read-only Nix store first and gets replaced by a regular
+  # file, so link straight to the repository file instead.
+  home.activation.linkClaudeSettings =
+    lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+      claudeSettingsSource="${dotfiles}/home/.claude/settings.json"
+      claudeSettings="${config.home.homeDirectory}/.claude/settings.json"
+
+      if [[ "$(readlink "$claudeSettings" 2>/dev/null)" != "$claudeSettingsSource" ]]; then
+        if [[ -f "$claudeSettings" && ! -L "$claudeSettings" ]] \
+          && ! cmp -s "$claudeSettings" "$claudeSettingsSource"; then
+          claudeSettingsBackup="$claudeSettings.before-direct-link.$(date +%Y%m%d-%H%M%S)"
+          run mv "$claudeSettings" "$claudeSettingsBackup"
+          echo "Claude settings differed from the repository; kept them at $claudeSettingsBackup"
+        fi
+        run mkdir -p "$(dirname "$claudeSettings")"
+        run ln -sfn "$claudeSettingsSource" "$claudeSettings"
       fi
     '';
 }
