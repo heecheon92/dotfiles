@@ -327,12 +327,12 @@ OMP's bundled prompt.
 
 ### Ordinary subagents
 
-With async execution enabled, non-blocking workers run in the background and their results are delivered later. Synchronous execution waits for the same kind of child session. No bundled agent declares `blocking: true`.
+Non-blocking workers always run in the background and their results are delivered later; only an agent that declares `blocking: true` runs inline, and no bundled agent does. OMP 19.4.10 removed the `async.enabled` switch that could make spawns synchronous.
 
 - A child starts with its assignment, supplied context, applicable workspace instructions/tools, and a settings snapshot. It does **not** inherit the complete parent conversation.
 - The parent and child are separate model sessions. Changing the main model does not automatically switch already-running workers.
 - New/queued spawns resolve current policy at launch; changing a role or agent override can affect later work. Follow-ups to an existing worker are not the same as a fresh spawn.
-- Ordinary finished workers can remain idle, then park and be revived with their context. Messaging an existing worker can avoid repeating setup. Isolated runs are not revivable through the normal worker revival path.
+- Ordinary finished workers can remain idle, then park and be revived with their context. `task.maxIdleAgents` (default 16 since OMP 19.4.10; `0` removes the limit) caps how many stay in memory; older idle workers are parked and restored when messaged. Messaging an existing worker can avoid repeating setup. Isolated runs are not revivable through the normal worker revival path.
 - Isolation/worktrees are a separate choice. Background does not imply filesystem isolation.
 
 In this version, headless child sessions use `tools.approvalMode: yolo` because they have no interactive approval UI. Do not assume a child will ask before every edit or command; constrain its tools, spawn policy, assignment, and isolation appropriately. [Execution][executor]
@@ -343,7 +343,7 @@ In this version, headless child sessions use `tools.approvalMode: yolo` because 
 - **Eval `workpool()`:** repeated assignments to a worker pool. The pool resolves its policy when created and normally reuses workers/context. It is not a fresh routing lookup for every item; recreate the pool when changing its routing. `eval.workpool.freshAgents` changes reuse behavior.
 - **Eval `completion()`:** stateless, tool-free one-shot inference. Its public model choices are `default`, `smol`, and `slow`; `default` prefers the active session model. It does not create a scout/reviewer/task persona.
 - **Eval `judge()` / `judge_batch()`:** typed judgment requests through the `judge` role, not reviewer agents or the advisor subsystem.
-- **Background eval cells / supervised shell processes:** execution scheduling for code or programs; no model role is selected merely because a process runs in the background.
+- **Background eval cells / supervised shell processes:** execution scheduling for code or programs; no model role is selected merely because a process runs in the background. Since OMP 19.4.10, Bash backgrounds with `cmd &` (the `async` argument is gone), bash and eval share a 60-second foreground window, and interactive sessions stop unregistered shell children at session end, even with `nohup`.
 
 ### Cost and concurrency
 
