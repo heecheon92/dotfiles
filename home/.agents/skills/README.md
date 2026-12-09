@@ -47,7 +47,7 @@ The ten defaults are:
 - `stepwise-explainer` → `handmade/stepwise-explainer`
 - `create-readme` → `external/github-awesome-copilot/create-readme`
 
-The remaining 50 skills stay available in this registry for deliberate standalone
+The remaining 56 skills stay available in this registry for deliberate standalone
 or project installation, but are not globally linked by Home Manager. Adding a
 source to the registry does not install it automatically, even after a rebuild.
 To change the default set, add or remove entries in `selectedAgentSkills`, then
@@ -66,7 +66,7 @@ nor rewrites that lock, so it cannot reintroduce a removed standalone skill.
 
 This is the human-maintained source registry for the skills checked into this
 repository, not an inventory of every skill installed on a machine. The lists
-below cover all 60 registered skills: 12 handmade and 48 externally imported.
+below cover all 66 registered skills: 12 handmade and 54 externally imported.
 
 ### Handmade skills
 
@@ -96,8 +96,8 @@ adopt changes into individual projects deliberately.
 
 | Skills | Upstream source | Import record | Update procedure |
 | --- | --- | --- | --- |
-| [Jakub Krehel's 13 skills](#jakub-krehels-interface-skills) | [`jakubkrehel/skills`](https://github.com/jakubkrehel/skills), `skills/<name>/` | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#jakub-krehel), then [review and apply](#review-and-apply-the-staged-import) |
-| [Emil Kowalski's 20 skills](#emil-kowalskis-design-and-animation-skills) | [`emilkowalski/skills`](https://github.com/emilkowalski/skills), `skills/<name>/`; linked from [the author's skill page](https://emilkowal.ski/skill) | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#emil-kowalski), then [review and apply](#review-and-apply-the-staged-import) |
+| [Jakub Krehel's 17 skills](#jakub-krehels-interface-skills) | [`jakubkrehel/skills`](https://github.com/jakubkrehel/skills), `skills/<name>/` | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#jakub-krehel), then [review and apply](#review-and-apply-the-staged-import) |
+| [Emil Kowalski's 22 skills](#emil-kowalskis-design-and-animation-skills) | [`emilkowalski/skills`](https://github.com/emilkowalski/skills), `skills/<name>/`; linked from [the author's skill page](https://emilkowal.ski/skill) | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#emil-kowalski), then [review and apply](#review-and-apply-the-staged-import) |
 | [CloudAI-X's 13 Three.js skills](#cloudai-x-threejs-skills) | [`CloudAI-X/threejs-skills`](https://github.com/CloudAI-X/threejs-skills), `skills/<name>/` | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#cloudai-x), then [review and apply](#review-and-apply-the-staged-import) |
 | [`diagram-design`](#diagram-design) | [`cathrynlavery/diagram-design`](https://github.com/cathrynlavery/diagram-design), `skills/diagram-design/` | Commit-pinned entry in `home/skills-lock.json` | [Stage this skill only](#cathryn-lavery), then [review and apply](#review-and-apply-the-staged-import) |
 | [`create-readme`](#create-readme) | [`github/awesome-copilot`](https://github.com/github/awesome-copilot) | Source, path, and content hash in `home/skills-lock.json`; no commit recorded | [Update this skill only](#create-readme) |
@@ -430,7 +430,7 @@ Other harnesses can install/copy the entire directory through their own skill me
 ### diagram-design
 
 Vendored from [`cathrynlavery/diagram-design`](https://github.com/cathrynlavery/diagram-design)
-at [`7a2e22170ee838e859d8142ba825d83f8b6375e6`](https://github.com/cathrynlavery/diagram-design/tree/7a2e22170ee838e859d8142ba825d83f8b6375e6).
+at [`28471cd234817497e551aac4bbbdd4120ea800ef`](https://github.com/cathrynlavery/diagram-design/tree/28471cd234817497e551aac4bbbdd4120ea800ef).
 Creates self-contained HTML/SVG diagrams with editorial styling, including
 architecture, flowcharts, sequence diagrams, and data visualizations.
 
@@ -444,15 +444,16 @@ invoked; registering this source does not execute those workflows.
 ### Jakub Krehel's interface skills
 
 Vendored from [`jakubkrehel/skills`](https://github.com/jakubkrehel/skills) at
-[`d574cc8a576dc24256ad38268b8d03d86724a1b3`](https://github.com/jakubkrehel/skills/tree/d574cc8a576dc24256ad38268b8d03d86724a1b3).
+[`185cb53a3035d48212cb9b553770400c89e249f3`](https://github.com/jakubkrehel/skills/tree/185cb53a3035d48212cb9b553770400c89e249f3).
 The collection includes:
 
-- `better-interface`: combined interface review using the focused `better-*` skills.
+- `better-interface`: combined interface review using the focused `better-*` skills, motion included.
 - `better-accessibility`: keyboard, focus, semantics, forms, and screen readers.
 - `better-colors`: palettes, semantic tokens, color formats, and contrast.
-- `better-layout`: grouping, alignment, spacing, and responsive structure.
+- `better-layout`: grouping, alignment, spacing, shrinking, wrapping, and responsive structure.
+- `better-motion`: what should animate, with exact durations, easing, and recipes for enters, exits, icon swaps, shared layout, and drag.
 - `better-typography`: font choices, sizing, wrapping, and OpenType features.
-- `better-ui`: surfaces, icons, transitions, and UI polish.
+- `better-ui`: surfaces and icons: radius, optical alignment, shadows, and icon states.
 - `better-writing`: interface labels, errors, confirmations, and other product copy.
 - `break`: stress-test a component with reachable scenarios on a temporary page.
 - `build-design`: implement a Figma design or reference image.
@@ -460,14 +461,17 @@ The collection includes:
 - `interface-review`: review interface changes in a branch, PR, or working tree.
 - `state-machine`: render component states on a temporary development page.
 - `variant`: explore component alternatives with a visual picker.
+- `viewport-audit`: audit an app at every width from phone to desktop, fix what breaks, and save annotated before and after screenshots (explicit invocation only).
+- `afk`: work through a project unattended, build the best improvements on a local branch, and leave a report (explicit invocation only).
+- `upskill`: study a project and past agent sessions, then propose and build skills, hooks, and automations (explicit invocation only).
 
 ### Emil Kowalski's design and animation skills
 
 The [public skill page](https://emilkowal.ski/skill) points to a repository now
 named [`emilkowalski/skills`](https://github.com/emilkowalski/skills).
 This copy is pinned to
-[`64eb3deb9a5fbfa041faf783e0bc3fd635872e9c`](https://github.com/emilkowalski/skills/tree/64eb3deb9a5fbfa041faf783e0bc3fd635872e9c)
-and contains all 20 public skills at that revision:
+[`fba220cc17cf5699e925e6b7eac006c36eed0d00`](https://github.com/emilkowalski/skills/tree/fba220cc17cf5699e925e6b7eac006c36eed0d00)
+and contains all 22 public skills at that revision:
 
 - `emil-design-eng`: design-engineering and animation guidance.
 - `animate`: implement web animations with deliberate timing and easing.
@@ -480,8 +484,10 @@ and contains all 20 public skills at that revision:
 - `break-ui`: stress-test interfaces with difficult content and data.
 - `choreograph`: coordinate timing and motion across multiple elements.
 - `find-animation-opportunities`: identify useful motion without over-animating.
+- `fix-layout-shift`: find and fix layout shifts, with before and after videos of each fix (uses `ffmpeg`).
 - `gestures`: implement drag, swipe, and sheet interactions.
 - `improve-animations`: audit motion and produce prioritized implementation plans.
+- `interrupt-ui`: make animations interruptible, finding and fixing ones that jump, restart, ignore clicks, or block the page.
 - `learn-taste`: propose reusable rules from the user's design corrections and write only approved rules.
 - `mobile-native`: improve the native feel of mobile web interfaces.
 - `pick-ui-library`: choose appropriate UI libraries instead of unnecessary custom implementations.
@@ -550,7 +556,7 @@ reimport the currently recorded revisions, not the latest versions.
 
 ```bash
 (cd "$stage" && npx --yes skills@1.7.0 add \
-  https://github.com/jakubkrehel/skills/tree/d574cc8a576dc24256ad38268b8d03d86724a1b3 \
+  https://github.com/jakubkrehel/skills/tree/185cb53a3035d48212cb9b553770400c89e249f3 \
   --skill '*' --agent codex --yes)
 ```
 
@@ -560,7 +566,7 @@ Destination: `home/.agents/skills/external/jakubkrehel/<name>/`.
 
 ```bash
 (cd "$stage" && npx --yes skills@1.7.0 add \
-  https://github.com/emilkowalski/skills/tree/64eb3deb9a5fbfa041faf783e0bc3fd635872e9c \
+  https://github.com/emilkowalski/skills/tree/fba220cc17cf5699e925e6b7eac006c36eed0d00 \
   --skill '*' --agent codex --yes)
 ```
 
@@ -580,7 +586,7 @@ Destination: `home/.agents/skills/external/cloudai-x/<name>/`.
 
 ```bash
 (cd "$stage" && npx --yes skills@1.7.0 add \
-  https://github.com/cathrynlavery/diagram-design/tree/7a2e22170ee838e859d8142ba825d83f8b6375e6 \
+  https://github.com/cathrynlavery/diagram-design/tree/28471cd234817497e551aac4bbbdd4120ea800ef \
   --skill diagram-design --agent codex --yes)
 ```
 
