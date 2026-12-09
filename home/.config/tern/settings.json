@@ -56,6 +56,7 @@
   },
   "keybinds": {
     "shift+cmd+n": "new_session",
-    "shift+cmd+w": "close_session"
+    "shift+cmd+w": "close_session",
+    "cmd+r": "restart"
   }
 }
