@@ -39,43 +39,62 @@
   --spot: #4aa95c;
   --dead: #9b958d;
   --zone: #fffaf2;
+
+  /* Illustrated people, buildings, packets drawn as objects, motion and the tunnel */
+  --fig-dark: #4a4038; --fig-legs: #6a7388; --fig-hair: #5b3d2a; --fig-ink: #2b2723;
+  --bld-stone: #fbf5ea; --bld-glass: #bcd3ee; --bld-door: #6b5240; --roof-o: .2;
+  --pk-paper: #fffaf0; --pk-sealed: #8d7bc4; --pk-file: #6f93c4;
+  --signal: #3f9f56; --halo: #f2bd3d; --lamp: #49b45d;
+  --tunnel: #d9cff0;
+  /* Text and glyphs drawn on an object's own face. Objects stay light in dark mode, so
+     these stay dark there while --ink turns light. */
+  --face-ink: #23201c; --face-ink-2: #4d463d;
 }
 :root[data-theme="dark"] {
-    --grid: #b29d7d;
-    --grid-o: .14;
+    --grid: #5e82c9;
+    --grid-o: .2;
     --shadow: #000;
     --rf: #000;
-    --rf-o: .16;
-    --sheen-o: .07;
-    --bev-o: .16;
+    --rf-o: .1;
+    --sheen-o: .18;
+    --bev-o: .5;
 
-    --blue-t1: #3b4f67;   --blue-t2: #34485e;   --blue-s1: #2e4056;   --blue-s2: #283a4d;
-    --orange-t1: #634c35; --orange-t2: #5a4430; --orange-s1: #4d3b29; --orange-s2: #423223;
-    --yellow-t1: #5e5233; --yellow-t2: #554a2d; --yellow-s1: #4b4026; --yellow-s2: #413720;
-    --green-t1: #3d5135;  --green-t2: #364a2f;  --green-s1: #2f4229;  --green-s2: #293a23;
-    --violet-t1: #4c4161; --violet-t2: #453a58; --violet-s1: #3b334e; --violet-s2: #342c45;
-    --gray-t1: #4a433c;   --gray-t2: #433c35;   --gray-s1: #3a342e;   --gray-s2: #322d28;
+    /* Objects keep light faces on the navy floor, a step deeper than in light mode. */
+    --blue-t1: #cddff4;   --blue-t2: #bad0ec;   --blue-s1: #a6c2e6;   --blue-s2: #8fb0db;
+    --orange-t1: #fbd2aa; --orange-t2: #f8c493; --orange-s1: #f1b07c; --orange-s2: #e69c66;
+    --yellow-t1: #fde4b4; --yellow-t2: #fad898; --yellow-s1: #f4ca7e; --yellow-s2: #e8b963;
+    --green-t1: #cee7be;  --green-t2: #c0dfae;  --green-s1: #afd49b;  --green-s2: #9ac585;
+    --violet-t1: #e3d8f3; --violet-t2: #d6c8ed; --violet-s1: #c8b6e4; --violet-s2: #b6a1d8;
+    --gray-t1: #e4e8f0;   --gray-t2: #d6dce8;   --gray-s1: #c6cedd;   --gray-s2: #b6bfd1;
 
-    --pawn-blue: #6f8fb8; --pawn-orange: #c08158; --pawn-yellow: #c3a253; --pawn-green: #78a668; --pawn-violet: #9583b8; --pawn-gray: #8d8274;
-    --head: #d8c2a4;
-    --lid-1: #6a645e; --lid-2: #2b2825; --lid-3: #4f4a45;
-    --screen: #3a3631; --hero-1: #5b5180; --hero-2: #44587f; --screen-line: #575049;
-    --led: #5fc272; --dark-glass: #141210;
+    --pawn-blue: #9ebce3; --pawn-orange: #f1ae7c; --pawn-yellow: #f3cf7a; --pawn-green: #a8d395; --pawn-violet: #c3b0e4; --pawn-gray: #c2c9d6;
+    --head: #fdebd3;
+    --lid-1: #8a8f9c; --lid-2: #3a3f4c; --lid-3: #6b7180;
+    --screen: #f4f1ec; --hero-1: #d9cff3; --hero-2: #b9cdf0; --screen-line: #d3d0cb;
+    --led: #49b45d; --dark-glass: #2a2d36;
 
-    --link: #e2d8c6;
-    --link-off: #6e665b;
+    --link: #dae1ef;
+    --link-off: #3a568d;
     --cut: #ef6a5a;
     --beat: #5fc272;
     --pk-request: #f0a36b; --pk-response: #8fcf7f; --pk-heavy: #e8854e;
     --pk-signal: #5fc272;  --pk-write: #b8aec4;    --pk-message: #efb246;
-    --liq-green: #3d5a33; --liq-green-s: #8fcf7f;
-    --liq-amber: #5e4a22; --liq-amber-s: #e6b24f;
-    --liq-red: #5c2d27;   --liq-red-s: #e47a6a;
-    --g-track: #3d362e; --g-green: #6fbf68; --g-amber: #e7aa3d; --g-red: #e2584d;
+    --liq-green: #cfe8bf; --liq-green-s: #79b86b;
+    --liq-amber: #f9dba2; --liq-amber-s: #d9a03c;
+    --liq-red: #f5beb2;   --liq-red-s: #d05a4a;
+    --g-track: #1b2841; --g-green: #6fbf68; --g-amber: #e7aa3d; --g-red: #e2584d;
     --heat: #f0663d; --heat-tint: #e0524c;
     --spot: #5cc26f;
-    --dead: #59544e;
-    --zone: #26211c;
+    --dead: #7f8aa3;
+    /* A dimmed object is washed with slate, not with the navy floor, so it stays a light object. */
+    --dim: #8793ad;
+    --zone: #172238;
+
+    --fig-dark: #4a4038; --fig-legs: #6a7388; --fig-hair: #5b3d2a; --fig-ink: #2b2723;
+    --bld-stone: #f1ede6; --bld-glass: #bcd3ee; --bld-door: #6b5240; --roof-o: .2;
+    --pk-paper: #fffaf0; --pk-sealed: #a998dc; --pk-file: #8fb0dc;
+    --signal: #5fc272; --halo: #f0c35a; --lamp: #5fc272;
+    --tunnel: #4a3f66;
 }
 
 /* Stage */
@@ -109,15 +128,15 @@
 .ol { fill: none; stroke: var(--ink); stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
 .ol-thin { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
 .rim { fill: none; stroke: #fff; stroke-opacity: calc(var(--bev-o) * .9); stroke-width: 1.3; stroke-linecap: round; }
-.gl { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
-.gl-dot { fill: var(--ink); stroke: none; }
-.face-t { fill: var(--ink); font-weight: 800; text-anchor: middle; }
-.face-s { fill: var(--ink-2); font-weight: 600; text-anchor: middle; }
+.gl { fill: none; stroke: var(--face-ink); stroke-linecap: round; stroke-linejoin: round; }
+.gl-dot { fill: var(--face-ink); stroke: none; }
+.face-t { fill: var(--face-ink); font-weight: 800; text-anchor: middle; }
+.face-s { fill: var(--face-ink-2); font-weight: 600; text-anchor: middle; }
 .zone { fill: var(--zone); fill-opacity: .55; stroke: var(--ink); stroke-opacity: .55; stroke-width: 1.4; stroke-dasharray: 6 5; }
 .zone-t { fill: var(--ink); fill-opacity: .6; font-size: 10.5px; font-weight: 800; letter-spacing: 1.6px; }
 .glow { fill: var(--heat); }
 .tint { fill: var(--heat-tint); }
-.wash.dim { fill: var(--stage); }
+.wash.dim { fill: var(--dim, var(--stage)); }
 .wash.dead { fill: var(--dead); }
 .xhalo { fill: none; stroke: var(--card); stroke-width: 6.5; stroke-linecap: round; }
 .xmark { fill: none; stroke: var(--cut); stroke-width: 3.2; stroke-linecap: round; }
@@ -137,6 +156,58 @@
 .puck-top { fill: #fff; opacity: .28; }
 .pulse { animation: pulse 1.3s ease-in-out infinite alternate; }
 
+/* Illustrated people and the bot (an actor's "look") */
+.fig-dark { fill: var(--fig-dark); stroke: var(--ink); stroke-linejoin: round; }
+.fig-legs { fill: var(--fig-legs); stroke: var(--ink); stroke-linejoin: round; }
+.fig-top { stroke: var(--ink); stroke-linejoin: round; }
+.fig-skin { fill: var(--head); stroke: var(--ink); stroke-linejoin: round; }
+.fig-hair { fill: var(--fig-hair); stroke: var(--ink); stroke-linejoin: round; }
+.fig-shade { fill: var(--fig-dark); opacity: .42; }
+.fig-glint { fill: #fff; opacity: .92; }
+.fig-eye { fill: var(--fig-ink); }
+.fig-line { fill: none; stroke: var(--fig-ink); stroke-linecap: round; }
+.bot-metal { fill: var(--gray-t1); stroke: var(--ink); stroke-linejoin: round; }
+.bot-visor { fill: var(--dark-glass); stroke: var(--ink); }
+.bot-lamp { fill: var(--pk-heavy); stroke: var(--ink); }
+.bot-eyes { fill: var(--led); transform-box: fill-box; transform-origin: center; animation: bot-blink 4.2s infinite; }
+@keyframes bot-blink { 0%, 90%, 100% { transform: none; } 94% { transform: scaleY(.12); } }
+
+/* Buildings: the façade and the roof over walls in the node's colour */
+.bld-shade { fill: var(--rf); opacity: .16; }
+.bld-recess { fill: var(--rf); opacity: .2; }
+.bld-col, .bld-trim { fill: var(--bld-stone); stroke: var(--ink); stroke-width: .9; }
+.bld-win { fill: var(--bld-glass); stroke: var(--ink); stroke-width: .9; }
+.bld-door { fill: var(--bld-door); stroke: var(--ink); stroke-width: .9; }
+.bld-roof { fill: var(--rf); opacity: var(--roof-o); }
+.bld-roof.dk { opacity: calc(var(--roof-o) * 1.7); }
+.bld-tile { fill: none; stroke: var(--ink); stroke-opacity: .28; stroke-width: 1; }
+
+/* Motion on an object (node state "motion"). A rule's own values are its resting look, which
+   the stills and reduced motion show; the animation moves between other values. Drawings that
+   scale or turn sit at the origin of a translated group, so they do it about their own centre. */
+.st .m-glow { pointer-events: none; }
+.m-radio { fill: none; stroke: var(--signal); stroke-width: 2; stroke-linecap: round; opacity: var(--o, 1); animation: m-radio 1.5s ease-out infinite backwards; }
+@keyframes m-radio { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+.m-ring { fill: none; stroke: var(--signal); stroke-width: 2; opacity: var(--o, .5); transform: scale(var(--s, 1)); animation: m-ring 2.4s ease-out infinite; }
+@keyframes m-ring { from { opacity: .9; transform: scale(.12); } to { opacity: 0; transform: scale(1); } }
+.m-alarm { fill: var(--cut); fill-opacity: .1; stroke: var(--cut); stroke-width: 2.6; animation: m-alarm 1.1s ease-in-out infinite; }
+@keyframes m-alarm { 0%, 100% { opacity: .35; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.04); } }
+.m-glow { fill: var(--halo); opacity: .7; animation: m-glow 3s ease-in-out infinite; }
+@keyframes m-glow { 0%, 100% { opacity: .3; } 50% { opacity: .95; } }
+.m-spin { animation: m-spin .9s linear infinite; }
+@keyframes m-spin { to { transform: rotate(360deg); } }
+.m-spin-ring { fill: none; stroke: var(--ink); stroke-opacity: .45; stroke-width: 1.4; stroke-dasharray: 3 5; stroke-linecap: round; }
+.m-spin-bg { fill: var(--card); stroke: var(--ink); stroke-width: 1.3; }
+.m-float { animation: m-float 3.2s ease-in-out infinite; }
+@keyframes m-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.m-blink { animation: m-blink 1.6s steps(2, jump-none) infinite; }
+@keyframes m-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.m-lamp { fill: var(--lamp); stroke: var(--ink); stroke-width: 1.1; }
+.m-lamp-halo { fill: var(--lamp); opacity: .3; }
+/* An object that is struck (node state "hit") shakes once; the stage restarts it. */
+.ent.is-hit, .ent-over.is-hit { animation: hit .5s linear; }
+@keyframes hit { 0%, 100% { transform: translateX(0); } 14% { transform: translateX(-3px); } 28% { transform: translateX(3px); } 44% { transform: translateX(-2px); } 60% { transform: translateX(2px); } 76% { transform: translateX(-1px); } 90% { transform: translateX(.6px); } }
+
 .pill-drop { fill: var(--drop); }
 .pill-bg { fill: var(--tb); stroke: var(--ink); stroke-width: 1.3; }
 .pill-t { fill: var(--tf); font-weight: 700; text-anchor: middle; }
@@ -154,6 +225,18 @@
 .lk.beat { stroke: var(--beat); stroke-width: 2; stroke-dasharray: 1.5 5.5; }
 .ah { fill: var(--link); stroke: var(--link); stroke-width: 1.4; stroke-linejoin: round; transition: fill .5s, stroke .5s; }
 .ah.off { fill: var(--link-off); stroke: var(--link-off); }
+/* A link carrying an attack: red dashes marching toward its far end. An encrypted tunnel: a
+   sleeve around a faint line; a badge: a glyph in a disc on the middle of a link. */
+.lk.infected { stroke: var(--cut); stroke-width: 2.6; stroke-dasharray: 7 6; animation: march .7s linear infinite; }
+@keyframes march { to { stroke-dashoffset: -13; } }
+.ah.infected { fill: var(--cut); stroke: var(--cut); }
+.lk.tunnel { stroke-width: 1.5; stroke-dasharray: 2 5; stroke-opacity: .75; }
+.lk-sleeve-ol { fill: none; stroke: var(--ink); stroke-opacity: .7; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+.lk-sleeve { fill: none; stroke: var(--tunnel); stroke-width: 11.4; stroke-linecap: round; stroke-linejoin: round; }
+.lk-badge-bg { fill: var(--card); stroke: var(--ink); stroke-width: 1.3; }
+.lk-badge .gl, .m-spin .gl { stroke: var(--ink); }
+.lk-badge.bad .lk-badge-bg { fill: var(--red-b); }
+.lk-badge.bad .gl { stroke: var(--red-f); }
 
 .pk { transition: opacity .2s; }
 .pk.leave { opacity: 0 !important; transition: opacity .26s; }
@@ -162,6 +245,16 @@
 .pk-heavy { fill: var(--pk-heavy); } .pk-write { fill: var(--pk-write); } .pk-message { fill: var(--pk-message); }
 .pk-signal { fill: var(--pk-signal); }
 .pk-ring { fill: none; stroke: var(--pk-signal); stroke-width: 1.4; }
+/* Packets drawn as objects (sealed, key, file, poison), a packet inside a tunnel and the label
+   that travels with a packet */
+.pk-paper { fill: var(--pk-paper); } .pk-key { fill: var(--pk-message); } .pk-poison { fill: var(--cut); }
+.pk-line { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.pk-lock { fill: var(--pk-response); stroke: var(--ink); stroke-width: 1; }
+.pk-hole { fill: var(--ink); }
+.pk-seal { fill: var(--pk-heavy); stroke: var(--ink); stroke-width: .8; }
+.pk-bang { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+.pk.muted > g:first-child { opacity: .5; }
+.pk-label .pill-bg { stroke-width: 1.1; }
 .held .pkb { animation: held .8s ease-in-out infinite alternate; }
 @keyframes held { from { stroke-width: 1.5; } to { stroke-width: 3.4; } }
 .fx-ring { fill: none; stroke: var(--spot); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: fx-pop .45s ease-out forwards; }
@@ -175,6 +268,7 @@
 .chev { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .chev-request { stroke: var(--pk-request); } .chev-response { stroke: var(--pk-response); } .chev-heavy { stroke: var(--pk-heavy); }
 .chev-signal { stroke: var(--pk-signal); } .chev-write { stroke: var(--pk-write); } .chev-message { stroke: var(--pk-message); }
+.chev-sealed { stroke: var(--pk-sealed); } .chev-key { stroke: var(--pk-message); } .chev-file { stroke: var(--pk-file); } .chev-poison { stroke: var(--cut); }
 .st.paused * { animation-play-state: paused !important; }
 
 /* Tracing: what the reader points at, its links and the objects at their other ends stay at full
@@ -183,6 +277,8 @@
 .st .ent, .st .ent-over, .st .link, .st .link-label, .st .pk > g, .st .fx, .st .chev[data-link] { transition: opacity .15s; }
 .st.tracing .ent:not(.on), .st.tracing .ent-over:not(.on), .st.tracing .link:not(.on), .st.tracing .link-label:not(.on),
 .st.tracing .pk:not(.on) > g, .st.tracing .fx:not(.on), .st.tracing .chev[data-link]:not(.on) { opacity: .3; }
+.st .pk-still { transition: opacity .15s; }
+.st.tracing .pk-still:not(.on) { opacity: .3; }
 .st.tracing .link.on .lk { stroke-width: 2.8; }
 .st.tracing .link.on .lk.off { stroke-width: 2.2; }
 .st.tracing .link.on .ah { stroke-width: 2; }

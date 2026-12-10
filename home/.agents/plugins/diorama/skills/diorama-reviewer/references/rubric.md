@@ -33,6 +33,8 @@ Read on the sheet first, then in the walkthrough for transitions.
 | Trouble, load and failure are drawn on the object, not only stated in the text | S |
 | What the picture implies is true: arrows point the way things really flow, a cut link is really cut in that scenario | B |
 | Dots show real traffic: direction, round trips, more dots only where there is more traffic | S |
+| What a motion, a struck object, an attacker, an infected link, a tunnel or a packet drawn as an object says is true in that step: what spins is working, what travels sealed is encrypted, what is marked harmful is | B if it shows something false, else S |
+| No motion is decoration: at most two objects move in a step | C |
 | Each colour means one thing throughout; the legend covers every dot kind used | S |
 | Every tile looks deliberate: not one lonely object, not objects crowded together (neighbours under about 9 grid units apart). Small labels at the default framing are fine: the reader can zoom | C |
 | One thing is highlighted per step: what changed | C |

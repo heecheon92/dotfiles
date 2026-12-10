@@ -130,6 +130,7 @@ ${side ? `
   const models = new WeakMap();
   const OPTION_LETTERS = 'abcde';
   const BUBBLE_WORDS = 20;
+  const FLOW_LABEL_CHARS = 14;
   const UNSPACED = /\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}|\p{Script=Thai}/gu;
 
   function modelOf(w) {
@@ -271,6 +272,10 @@ ${side ? `
       if (typeof w.id !== 'string' || !KEBAB.test(w.id)) warn(`id ${JSON.stringify(w.id)} should be a kebab-case string`);
       if (w.explain !== undefined && w.explain !== 'inside' && w.explain !== 'side') warn(`explain ${JSON.stringify(w.explain)} is not "inside" or "side"; the explanation is shown inside the stage card`);
       picture.wiring().forEach(warn);
+      picture.values().forEach(warn);
+      LEGEND.forEach((l, k) => {
+        if (l.kind !== undefined && stage.flowKind(l.kind) !== l.kind) warn(`legend entry ${k + 1}: kind ${JSON.stringify(l.kind)} is not a flow kind, so it is drawn as a request (rule 11)`);
+      });
       perScene(checkScene);
       GOALS.forEach((g, k) => {
         if (!Number.isInteger(g.step) || g.step < 0 || g.step >= STEPS.length) warn(`goal ${k + 1} points at step index ${g.step}, which does not exist (rule 1)`);
@@ -331,6 +336,13 @@ ${side ? `
         if (!b || (base && base.text === b.text)) return;
         const bw = words.text(b.text);
         if (bw !== null && bw > BUBBLE_WORDS) note(`${m.name}: the bubble has ${bw} words; keep it to ${BUBBLE_WORDS} or fewer, in one or two short sentences`);
+      });
+      // A travelling label is a word or two; an option is checked only for labels of its own.
+      SCENES.forEach((_, k) => {
+        const m = META[k], base = m.opt >= 0 ? picture.flowLabels(m.step) : [];
+        for (const t of new Set(picture.flowLabels(k))) {
+          if (!base.includes(t) && t.length > FLOW_LABEL_CHARS) note(`${m.name}: the travelling label ${q(t)} has ${t.length} characters; keep it to ${FLOW_LABEL_CHARS} or fewer`);
+        }
       });
       const first = picture.objects(0);
       if (first.length > 2) note(`step 1 shows ${first.length} nodes; start with 1 or 2 and bring in the rest as the story needs them`);
@@ -463,13 +475,22 @@ ${side ? `
       }).join('');
     }
 
+    // The legend lists each kind once. An entry eases in when the scene starts using its kind.
+    let legendKinds = new Set();
     function renderLegend() {
       $('legend').innerHTML = LEGEND.map((l) => {
         const kind = stage.flowKind(l.kind);
-        return `<li>${stage.flowIcon(kind)}${esc(l.label || kind)}</li>`;
+        return `<li data-kind="${kind}">${stage.flowIcon(kind)}${esc(l.label || kind)}</li>`;
       }).join('');
     }
 
+    function syncLegend(k, animate) {
+      const now = new Set(M.picture.kinds(k));
+      if (animate && !reduce) {
+        for (const li of $('legend').children) if (now.has(li.dataset.kind) && !legendKinds.has(li.dataset.kind)) restartAnim(li, 'fresh');
+      }
+      legendKinds = now;
+    }
     /* ---------- Metric chips ---------- */
 
     const chips = [];
@@ -612,6 +633,7 @@ ${side ? `
       S.pause(false);
       syncTry();
       updateMetrics(k, true);
+      syncLegend(k, true);
       S.text(k);
       S.inline(k);
       S.show(k);
@@ -678,11 +700,15 @@ ${side ? `
     }
 
     // Collapsed by default, so the step's own text has the pane; the heading counts what is covered.
+    // A goal reached on this step pops its checkmark, and the count eases in.
+    let goalsAt = -1;
     function renderGoals(i) {
-      $('goalsHead').innerHTML = `<span class="sources-h">${esc(LBL.goals)}</span> · ${GOALS.filter((g) => i >= g.step).length} / ${GOALS.length}`;
+      const from = goalsAt, fresh = (g) => from >= 0 && !reduce && g.step > from && g.step <= i;
+      goalsAt = i;
+      $('goalsHead').innerHTML = `<span class="sources-h">${esc(LBL.goals)}</span> · <span class="goals-n${GOALS.some(fresh) ? ' fresh' : ''}">${GOALS.filter((g) => i >= g.step).length} / ${GOALS.length}</span>`;
       $('goalsList').innerHTML = GOALS.map((g) => {
         const done = i >= g.step;
-        return `<li class="${done ? 'done' : ''}"><span class="check" aria-hidden="true">${iconHtml('check')}</span><span>${esc(g.text)}<span class="sr-only">${done ? ' (covered)' : ''}</span></span></li>`;
+        return `<li class="${done ? 'done' : ''}${fresh(g) ? ' pop' : ''}"><span class="check" aria-hidden="true">${iconHtml('check')}</span><span>${esc(g.text)}<span class="sr-only">${done ? ' (covered)' : ''}</span></span></li>`;
       }).join('');
     }
 
@@ -751,6 +777,7 @@ ${side ? `
         $('pane').scrollTop = 0;
         reveal('.try-options');
         updateMetrics(i, !opt.instant);
+        syncLegend(i, !opt.instant);
         renderNav(i);
         renderGoals(i);
         renderStrip(i);

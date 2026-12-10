@@ -66,6 +66,20 @@ a platform with a crowd of two-tone pawns that fills from the centre outwards; a
 for a queue; a dashed floor rectangle with its name painted on the floor for a zone; a dashed
 wireframe box for something that is gone.
 
+People and buildings are drawn the same way, in ink over theme colours:
+
+- An `actor` is a plain pawn unless it has a `look`. `figure` is a standing person about 55 px
+  tall: shoes, trousers, a top in the node's colour, a face and hair. `attacker` is that person
+  under a dark hood with the face in shadow. `robot` is a small bot on wheels with a visor;
+  its eyes close for a moment every 4.2 s, with no `motion` asked for. All stand on the pawn's disc.
+- A `building` is a low plinth, walls in the node's colour and a pitched roof whose gable
+  looks down-right. The two visible walls carry the façade: `bank` has pale columns between a
+  lintel and a step, with a door under the gable; `office` (58 px walls) has rows of windows;
+  `house` has a door, three windows and a chimney. Its name is a pill, as for a person.
+- Use a `figure` for a named person the story follows and keep the pawn for anyone else. Use
+  `attacker` only for someone acting against the others, and a building for an organisation
+  seen from outside (the bank, the office), not for one of its machines.
+
 ### Pills, tags and cards
 
 - A pill is a rounded rectangle (21 px high) with a thin ink stroke and a **solid ink copy
@@ -86,12 +100,47 @@ wireframe box for something that is gone.
 | not involved | pale wash at 45% |
 | value or status | a tone pill with two or three words |
 
+### Motion on an object
+
+A node's `motion` is one loop that runs while its step is shown. It says what the object is
+doing, which a tag would otherwise have to spell out.
+
+| `motion` | Drawing | Loop | Use it for | Not for |
+|---|---|---|---|---|
+| `radio` | three arcs leaving each upper side | 1.5 s ease-out, arcs 0.22 s apart | a thing that broadcasts: a wireless router, a beacon | any sender; a dot on a link already shows sending |
+| `ring` | three rings spreading on the floor under it | 2.4 s ease-out, 0.8 s apart | reach: everyone nearby gets it | a single receiver |
+| `alarm` | a red ring pulsing around its foot | 1.1 s | the one object that is raising, or is the subject of, an alert | general trouble; that is `heat` |
+| `glow` | a soft warm halo behind it | 3 s | the object that was just proved, chosen or trusted | marking what is new; the spotlight does that |
+| `spin` | the glyph turns inside a dashed ring; with no glyph, a small spinner at its top corner | 0.9 s linear | work in progress that the step waits for | a busy server; that is `load` |
+| `float` | the object bobs 3 px over its shadow | 3.2 s | something that hovers or is not anchored: a drone, a rogue device | emphasis |
+| `blink` | a small status light on the body (a reader's own light, a bot's antenna) | 1.6 s in two steps | "switched on and passing traffic" | an error; use a tag or `alarm` |
+
+`hit: true` shakes the object once (0.5 s, 3 px sideways, dying away) when the scene has
+arrived, and again on Replay. Use it at the moment something strikes: a password read, a fake
+page delivered. A scene that keeps `hit` for several steps shakes on each of them, so set it
+on the one step where it happens.
+
+- At most two objects move in one step, and usually one. A motion on every object says nothing.
+- A motion must be true: what spins is really working in this step, what glows was really verified.
+- Every motion has a resting drawing (the arcs, the rings, the halo, the dashed ring, the lit
+  light). Stills and reduced motion show that drawing; only `float` and `hit` leave no trace,
+  so never let either carry a fact the text does not state.
+- Drawings that scale or turn are drawn at the origin of a translated group, so they scale and
+  turn about their own centre whatever the camera does.
+- The entity is redrawn while it changes, which restarts its loop; it runs freely once the
+  step has settled.
+
 ### Links
 
 - Lines run along the floor axes, with elbows where needed and 9 px rounded corners. Each end
   is clipped to the object's outline and stops 3–4 px short.
 - Styles: solid; dashed (5/4.5); unused (grey, 4/5); broken (red, 7/6, no arrowheads); heartbeat
-  (thin green dots).
+  (thin green dots); infected (red, 2.6 px, 7/6 dashes marching toward the far end, one
+  dash and gap every 0.7 s); tunnel (a 14 px sleeve around a faint dotted line, in the scheme's
+  violet).
+- A link's badge is a 19 px disc with a 12 px glyph on the middle of the line, with the same
+  hard offset shadow as a pill. It has a fixed place, so stacks and labels are laid out around
+  it; on an infected or broken link it is tinted red.
 - A link label is a small pill. Its position is chosen once per step by trying about nine
   places along the line on either side and scoring each: heavy penalties for covering an
   object, another label or a pill; a small penalty for covering the line itself or for being far
@@ -148,6 +197,15 @@ label may be hidden with `"label": ""` only in a step where it says nothing new,
   disc with a white cross that bursts to 2.3× in 0.65 s. A dot held at the far end pulses its
   stroke until released.
 - Raise the rate to show more traffic. A queue of discs that grows shows a backlog.
+- Four kinds are drawn as objects about 15 px wide instead of dots: an envelope with a small
+  green padlock (`sealed`), a gold key (`key`), a page with a folded corner and a seal
+  (`file`), a red diamond with a white mark (`poison`). Use them when the reader must tell
+  what is travelling, not only that something is.
+- A flow's `label` is a 15 px pill that rides 3 px above each packet on its way out. It fades
+  over the first and last 30 px of a link, where it would slip under an object. Keep it to
+  one or two words; a link's own label names the link, the travelling label names the cargo.
+- Inside a tunnel a packet is drawn at half strength: the reader sees that something passes
+  and that it cannot be read.
 
 ### Step transitions
 
@@ -159,7 +217,7 @@ The scene for the next step is diffed against the current one by object id.
 | change | persisting objects tween every numeric property (gauge, glow, count, size) | 820 ms | cubic in-out |
 | enter | new objects **drop in from 120 px above**, back to front, 130 ms apart; the shadow tightens as they land | 680 ms | cubic out with a back overshoot on the drop |
 | links | a new link draws itself from its start once both ends have landed; arrowhead and label appear at the end | 560 ms | cubic in-out |
-| settle | flows restart; a one-shot spotlight pulses on the floor under each new or changed object | 1.5 s | ease-out |
+| settle | flows restart; a one-shot spotlight pulses on the floor under each new or changed object; an object with `hit` shakes once | 1.5 s (shake 0.5 s) | ease-out |
 
 - Phases overlap: changes start about halfway through the exits, enters start three-quarters
   through the changes.
@@ -213,14 +271,24 @@ The scene for the next step is diffed against the current one by object id.
 - A bubble fades in over 320 ms once its object has landed and finished changing, and fades
   out in 200 ms when the step no longer has it. It never moves while it is shown.
 - The progress line in the step strip eases to the new position in 0.7 s.
+- A value that is new on the step eases in over 450 ms from 4 px below: a legend entry when
+  the scene starts moving its kind of packet, the count of goals when it rises. A chip's tint
+  eases over 300 ms.
+- The chapter tag follows its block in from 14 px to the right, 360 ms, starting 210 ms after
+  the step changes.
+- A goal reached on this step pops its checkmark from 40% size on the overshooting curve
+  (`cubic-bezier(.34, 1.56, .64, 1)`, 420 ms).
+- In a collection, the outline item a search result led to flashes amber once, for 1.6 s.
 - UI easing is one curve everywhere, `cubic-bezier(.2,.7,.2,1)`, with 150–450 ms durations.
   A second, overshooting curve is reserved for things that pop.
 
 ### Dark mode
 
-Dark colours are computed from the light ones: light pastels become deep, less
-saturated versions of the same hue; neutrals invert; ink becomes a warm off-white; shadows
-become black. Hand-picked illustration colours (skin, a laptop lid) are left alone.
+Dark mode is a deep navy page (`#111929`) with cool off-white ink (`#dae1ef`) and a blue
+floor grid. Objects on the stage keep light faces, one step deeper than in light mode, with
+dark text and glyphs on them (`--face-ink`), so they stand out from the navy floor. Pills,
+cards and tags turn navy with light text. A dimmed object is washed with slate (`--dim`),
+not with the floor colour. Shadows become black.
 
 The page opens in the system's theme. The reader can fix it to light or dark with the theme
 button, which the shell draws on every page.
@@ -356,8 +424,10 @@ values. While powered, `solve` runs every frame to drive the dashes, lamp and me
   400 ms.
 - **Stagger, never simultaneous.** 100–200 ms between objects; links after their endpoints.
 - **One clock.** Pause, replay and speed must affect every animation.
-- **Ambient motion is slow and small.** Loops of 1.3–1.5 s, opacity or a few pixels.
-- **Respect reduced motion.** Switch scenes instantly and show a flow as static arrows. The
+- **Ambient motion is slow and small.** Loops of 0.9–3.2 s, opacity or a few pixels, and one
+  loop per object.
+- **Respect reduced motion.** Switch scenes instantly, show a flow as static arrows and a
+  motion as its resting drawing, and skip one-shot effects such as the shake. The
   sheet's stills use the same static arrows.
 
 ## Build order

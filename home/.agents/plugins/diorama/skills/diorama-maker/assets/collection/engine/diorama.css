@@ -31,28 +31,28 @@
 }
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --page: #181512;
-    --card: #221e1a;
-    --card-2: #2a2520;
-    --stage: #1d1915;
-    --ink: #ece2d1;
-    --ink-2: #d2c7b6;
-    --muted: #9e9180;
-    --line: #3a332b;
-    --drop: #000;
+    --page: #111929;
+    --card: #131b2d;
+    --card-2: #172238;
+    --stage: #151f32;
+    --ink: #dae1ef;
+    --ink-2: #bdc9e2;
+    --muted: #7e8fb0;
+    --line: #293c63;
+    --drop: #050403;
     --focus: #8fb2f0;
 
-    --paper-b: #2c2722;  --paper-f: #ece2d1;
-    --red-b: #4a2421;    --red-f: #f3aaa0;
-    --green-b: #243a22;  --green-f: #abd99d;
-    --amber-b: #4a3818;  --amber-f: #f0c877;
-    --violet-b: #362b4c; --violet-f: #cbb8ef;
-    --gray-b: #37322c;   --gray-f: #c9bfb1;
-    --blue-b: #22324a;   --blue-f: #a9c4ee;
+    --paper-b: #172238;  --paper-f: #dae1ef;
+    --red-b: #5c3931;    --red-f: #ebb2ad;
+    --green-b: #415c33;  --green-f: #bae5b3;
+    --amber-b: #5a4b30;  --amber-f: #ebd5ad;
+    --violet-b: #493563; --violet-f: #dccdf3;
+    --gray-b: #1c2944;   --gray-f: #96a3be;
+    --blue-b: #344961;   --blue-f: #c3d6f0;
 }
 /* Before the engine script has set data-theme, the empty page follows the system. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) { color-scheme: dark; --page: #181512; }
+  :root:not([data-theme]) { color-scheme: dark; --page: #111929; }
 }
 
 * { box-sizing: border-box; }
@@ -192,6 +192,9 @@ mark { background: var(--amber-b); color: inherit; border-radius: 3px; }
 .map-item { display: flex; align-items: flex-start; gap: 7px; margin: 1px 0; padding: 6px 8px; border: 1.2px solid transparent; border-radius: 9px; font-size: 12.5px; line-height: 1.4; color: var(--ink-2); text-decoration: none; }
 a.map-item:hover { background: var(--card-2); color: var(--ink); }
 .map-item[aria-current] { background: var(--green-b); border-color: var(--ink); color: var(--ink); font-weight: 800; box-shadow: 0 2px 0 var(--drop); }
+/* The item a search result led to flashes once. */
+.map-item.found { animation: found 1.6s ease-out; }
+@keyframes found { 0%, 35% { background-color: var(--amber-b); border-color: var(--ink); } }
 .map-item.planned { color: var(--muted); cursor: default; }
 .map-item-t { flex: 1; min-width: 0; }
 .map-item .tag { margin-top: 1px; }

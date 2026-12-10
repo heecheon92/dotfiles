@@ -44,6 +44,20 @@ Diorama.collection({
           "status": "planned"
         }
       ]
+    },
+    {
+      "id": "more-of-the-stage",
+      "title": "More of the stage",
+      "items": [
+        {
+          "id": "coffee-shop-wifi",
+          "title": "A Password on Café Wi-Fi",
+          "summary": "Follow one password from a café table to the bank, and count how much of it a stranger can read.",
+          "status": "drafted",
+          "minutes": 7,
+          "level": "beginner"
+        }
+      ]
     }
   ]
 });

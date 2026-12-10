@@ -45,6 +45,8 @@ story's. `templates.md` holds the contracts a template follows.
 - [ ] One thing draws the eye in each step: what changed.
 - [ ] Each colour means one thing throughout; the legend covers every flow kind used.
 - [ ] Trouble, load and failure are drawn on the object (glow, gauge, cross, cut link), not only stated in the text.
+- [ ] A `motion` says what its object is doing in this step (sending, alarmed, working), on at most two objects; `hit` is on the one step where something strikes. None is decoration.
+- [ ] An `attacker`, an `infected` link and a `poison` packet appear only where the story has an attack, and a `tunnel` or a `sealed` packet only where the traffic really is encrypted.
 - [ ] The final scene makes sense with the text hidden.
 
 ## Transitions (step through once)
@@ -52,6 +54,7 @@ story's. `templates.md` holds the contracts a template follows.
 - [ ] New objects visibly arrive and changed numbers visibly change; nothing else moves.
 - [ ] A bubble comes in after its object has arrived, and on a try step the options and the verdict are in view without the reader hunting for them.
 - [ ] Back, replay and pause work; every step has its own link.
+- [ ] Pause stops every motion; a struck object shakes once on arrival and again on Replay; a travelling label is readable for most of its way.
 - [ ] The keyboard works and the hint is visible, including `1`–`5` and `0` on a try step.
 
 ## Numbers

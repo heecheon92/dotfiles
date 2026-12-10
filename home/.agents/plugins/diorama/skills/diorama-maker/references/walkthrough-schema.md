@@ -9,6 +9,8 @@ holds the contracts a template and a stage follow.
 
 `assets/walkthrough.html` renders exactly this format on an illustrated isometric stage.
 `assets/example-walkthrough.json` is a complete walkthrough that follows it.
+`assets/collection/walkthroughs/coffee-shop-wifi.js` is a second one that uses every motion,
+look, building, packet object, travelling label, badge and link style described below.
 `visual-craft.md` explains how the stage is drawn and animated. `collection.md` describes
 how several walkthroughs are put together into one site.
 
@@ -110,10 +112,12 @@ that shows numbers needs `sources`; `note` alone does not say which numbers are 
 
 | Field | Rule |
 |---|---|
-| `type` | `block` (a machine or service) \| `db` (a cylinder: stored data) \| `device` (a laptop; `form: "phone"` or `"reader"` for a handset or wall unit) \| `actor` (one person) \| `crowd` (many people on a platform) \| `queue` (a line of waiting items) \| `zone` (a dashed floor area that groups nodes) |
+| `type` | `block` (a machine or service) \| `db` (a cylinder: stored data) \| `device` (a laptop; `form: "phone"` or `"reader"` for a handset or wall unit) \| `actor` (one person; `look` picks the drawing) \| `building` (a building with a pitched roof; `form` picks the façade) \| `crowd` (many people on a platform) \| `queue` (a line of waiting items) \| `zone` (a dashed floor area that groups nodes) |
+| `look` | `actor` only, optional: `person` (the default: a plain pawn) \| `figure` (an illustrated standing person with hair, the top in the node's `color`) \| `attacker` (the same person under a dark hood: someone who should not be there) \| `robot` (a small bot whose eyes blink: a program acting on its own) |
+| `form` | `device`: `phone` or `reader`. `building`: `bank` (columns under a pediment) \| `office` (rows of windows; the default) \| `house` (a door, windows and a chimney) |
 | `x`, `y` | position on the floor in grid units. `x` runs down-right, `y` runs up-right. A block is 4 units wide; place neighbours 9 units apart (7 at the least) so each object has floor around it. A node never moves between steps |
 | `color` | `blue` \| `orange` \| `yellow` \| `green` \| `violet` \| `gray`. Colour means role: one colour per kind of thing, kept for the whole collection |
-| `glyph` | icon on the top face: `server`, `balancer`, `globe`, `database`, `cache`, `lock`, `key`, `cloud`, `chip`, `queue`, `mail`, `user`, `door`, `card`, `clock`, `shield`, `bolt`, `file`, `search`, `gear` |
+| `glyph` | icon on the top face: `server`, `balancer`, `globe`, `database`, `cache`, `lock`, `key`, `cloud`, `chip`, `queue`, `mail`, `user`, `door`, `card`, `clock`, `shield`, `bolt`, `file`, `search`, `gear`, `wifi`, `bank`, `building` |
 | `label`, `sub` | name on the front face (1–2 words) and an optional smaller second line |
 | `size`, `height` | optional; block footprint in grid units (default 4) and height in px (default 46) |
 | `w`, `h` | `zone` only: extent in grid units; `x`, `y` is its centre |
@@ -125,6 +129,11 @@ that shows numbers needs `sources`; `note` alone does not say which numbers are 
 ```
 
 `route` is `straight` (default), `x-first` or `y-first` for an elbow along the floor grid.
+
+`badge` is optional: a glyph name from the list above, drawn in a small disc on the middle of
+the link, for what the link is or does (`lock`, `shield`, `search`). A step may set, change or
+clear it in `scene.links` (`"badge": ""` clears it). On a `cut` link the cross has the middle,
+so the badge sits a little before it. A badge counts in the overlap check (rule 8).
 
 ## Step
 
@@ -162,7 +171,7 @@ that shows numbers needs `sources`; `note` alone does not say which numbers are 
 | `metrics` | value per metric id; `null` until that number has been earned on stage |
 | `scene.show` | node ids visible in this step. Normally the previous list plus at most one or two |
 | `scene.state` | per-node condition for this step (see below). Each step states it in full; nothing carries over |
-| `scene.links` | link ids visible; value may override `label` or set `style`. Set `"label": ""` to hide the label, as on an `off` link |
+| `scene.links` | link ids visible; value may override `label` or `badge`, or set `style`. Set `"label": ""` to hide the label, as on an `off` link |
 | `scene.flows` | moving dots (see below) |
 | `scene.panel` | optional `{title, lines[]}` summary card docked in a free corner of the stage; use on the recap step. A line starting `= ` is the emphasised total, `! ` a problem row, `# ` a muted note |
 | `scene.bubble` | optional `{at, text}`: a short note drawn beside one object (see "Bubble") |
@@ -257,12 +266,22 @@ State is how a step shows that something is busy, broken or different without a 
 | `count` | `crowd`: how many people stand on the platform (up to about 24 are drawn, default 12); `queue`: how many items wait (default 3) | load arriving, backlog growing |
 | `tags` | `[{text, tone, icon?}]` pills stacked beside the node; `tone` is `paper` \| `green` \| `amber` \| `red` \| `violet` \| `gray` | a value or a status in two or three words |
 | `label`, `sub` | override the node's text for this step | a renamed or re-purposed node |
+| `motion` | one looping movement while the step is shown: `radio` (arcs leaving the object) \| `ring` (rings spreading on the floor under it) \| `alarm` (a pulsing red ring around it) \| `glow` (a soft pulsing halo) \| `spin` (its glyph turns; an object with no glyph gets a small spinner) \| `float` (the object bobs) \| `blink` (a status light blinks) | what the object is doing right now: sending, reaching others, under attack, trusted, working, hovering, alive |
+| `hit` | `true`: the object shakes once when the step, or a try option, arrives, and again on Replay | the moment something strikes it |
+
+A step states `motion` and `hit` in full like the rest of the state; nothing carries over. One
+object has one `motion` at a time. Pause stops it; a reader who asked for reduced motion and
+the sheet see its resting drawing (the arcs, the rings, the halo, the light) and no shake. The
+stage's text alternative says it in words ("sending a radio signal", "working", "struck").
+`visual-craft.md` says when each motion is the right one and when none is.
 
 ### Link style
 
 `solid` (default) · `dashed` (indirect, occasional, background) · `off` (exists but unused in
 this step) · `cut` (broken: red, no arrowheads; dots on it die at the break) · `beat`
-(heartbeat or health check: thin green dots).
+(heartbeat or health check: thin green dots) · `infected` (carrying an attack: red, with
+dashes marching toward its far end) · `tunnel` (an encrypted tunnel: a sleeve drawn around the
+line; dots travelling inside it are muted).
 
 ### Flow
 
@@ -273,7 +292,8 @@ this step) · `cut` (broken: red, no arrowheads; dots on it die at the break) ·
 | Field | Rule |
 |---|---|
 | `route` | link ids in travel order; each link is travelled from its `from` to its `to` unless prefixed with `~` |
-| `kind` | `request` (round, warm) · `response` (round, green) · `heavy` (larger square: an expensive request) · `signal` (small ringed dot: a ping, a pulse, a wire signal) · `write` (dark square: a change being stored) · `message` (amber square: a queued item) |
+| `kind` | `request` (round, warm) · `response` (round, green) · `heavy` (larger square: an expensive request) · `signal` (small ringed dot: a ping, a pulse, a wire signal) · `write` (dark square: a change being stored) · `message` (amber square: a queued item). Four kinds are small objects instead of dots: `sealed` (an envelope with a lock: only its receiver can open it) · `key` (a key or a key share) · `file` (a document or a certificate) · `poison` (a red marked packet: something harmful) |
+| `label` | optional; a short pill that travels above each packet of this flow on its way out (on a `bounce`, not on the way back). 14 characters at most; the page raises a note above that |
 | `bounce` | the dot returns along the route as a `response` |
 | `rate` | dots per second (default 0.8). Raise it to show more traffic, not to decorate |
 | `speed` | multiplier on travel speed (default 1; use 0.3 for a visibly slow hop) |
@@ -290,17 +310,20 @@ this step) · `cut` (broken: red, no arrowheads; dots on it die at the break) ·
 6. Each goal's `step` is the step where that idea is actually shown, not merely mentioned.
 7. No two nodes are closer than 6 grid units, and consecutive flow links share an endpoint.
 8. Nothing overlaps: in a settled step or option, no node label (including the name on a
-   block's face and a zone's name on the floor), tag, gauge, link label or summary card
+   block's face and a zone's name on the floor), tag, gauge, link label, link badge or summary card
    covers an object or another of those. A name is not checked against its own object.
 9. A `try` is well formed: 2–5 options, each with a `label` and a `verdict.text`, a known
    verdict tone, and no option identical to the base. Rules 1, 2 and 3 also hold for every
    option after it is merged with its step.
 10. Every number on the stage (metrics, tags, link labels, the summary card, verdicts) is a
     `sources` claim or follows from those claims by arithmetic the reader could redo.
+11. Every `motion`, `look`, building `form`, flow `kind` (in a flow and in `legend`) and `badge`
+    is one of the values listed above. An unknown one is drawn as the default (no motion, the
+    plain person, an office, a request dot, a plain dot in the badge).
 
 ## What the page checks
 
-The page checks rules 1, 2, 3, 7, 8 and 9 when it loads. Rules 4, 5, 6 and 10 need a reader.
+The page checks rules 1, 2, 3, 7, 8, 9 and 11 when it loads. Rules 4, 5, 6 and 10 need a reader.
 It reports at two levels, both printed once to the browser console and listed on the sheet:
 
 | Level | Console line | Meaning | What to do |
@@ -328,8 +351,12 @@ Notes are raised for:
   size (960×540 px, about a 1440×900 window). This note may stand when it comes from giving
   objects room: the reader zooms and pans the stage. Say so in the handoff;
 - more than 2 try steps, a `verdict.text` over 4 words, a `verdict.why` over 20 words;
+- a flow `label` over 14 characters;
 - metrics or number tags in a walkthrough that has neither `sources` nor `note`.
 
+A travelling label and the drawing of a motion (arcs, rings) have no fixed place in the
+layout, so rule 8 does not see them: look at the step itself for a label that passes over
+something it should not.
 The automatic checks do not cover facts, numbers in the prose, whether "what changed"
 matches the picture, or transitions.
 
@@ -344,7 +371,9 @@ the single page (`walkthrough.html#/badge-tap/sheet`) and in a collection
    checks found nothing, then one line listing what they do not cover.
 3. **Tiles:** one per step and one per try option (`6`, `6a`, `6b`…). A tile shows
    `n · short · chapter`, the step title, the settled stage as a still at the framing a
-   reader gets (flows as static arrows along the part of the route a dot reaches, summary
+   reader gets (flows as static arrows along the part of the route a dot reaches, one packet
+   at rest for a flow that is drawn as an object or carries a label, motions as their resting
+   drawing, summary
    card included), the metric values, and the word count of each body paragraph, flagged
    when over budget. An option tile shows the option's label, its verdict and `why`, and
    their word counts instead. Each still carries the same text description for screen

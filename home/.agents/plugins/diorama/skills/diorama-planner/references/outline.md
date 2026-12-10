@@ -45,8 +45,9 @@ each, the item is not ready:
 ## Check each item against the stage
 
 Before proposing an item, picture its scene with the objects the stage can draw: machines
-and services, stored data, a device, a person, a crowd, a queue, a zone, links between them,
-dots moving along the links, and state on each object (how busy, in trouble, failed, a tag).
+and services, stored data, a device, a person, a building, a crowd, a queue, a zone, links between them,
+dots or small objects (an envelope, a key, a document) moving along the links, and state on
+each object (how busy, in trouble, failed, a tag, what it is doing).
 
 - If the idea is something **moving between things, filling up, waiting, failing or being
   copied**, the stage can show it.

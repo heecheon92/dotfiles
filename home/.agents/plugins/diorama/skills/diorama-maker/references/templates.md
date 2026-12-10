@@ -96,10 +96,11 @@ The factory returns: `unusable(data)`, `model(data)`, `parts(opts)`, `mount(host
   no group frames alone. The template keeps its own list in the same order, so scene `k` means the
   same on both sides. The model offers:
   - `shapes` (problems of nodes and links) and `sceneShapes[k]` (problems of scene `k`'s keys);
-  - checks: `wiring()`, `rules(k)`, `spacing()` (string lists), `layout(k)` →
+  - checks: `wiring()`, `values()`, `rules(k)`, `spacing()` (string lists), `layout(k)` →
     `{ overlaps, smallest, zoom }` at `reference` (`{ W, H }`), `signature(k)` (equal strings mean
     the same picture), `objects(k)` (ids shown, zones excluded), `numbers()` (a tag shows a digit),
-    `bubble(k)` (`{ at, text }` of the bubble scene `k` draws, or `null`);
+    `bubble(k)` (`{ at, text }` of the bubble scene `k` draws, or `null`), `flowLabels(k)` (the
+    travelling labels of scene `k`'s flows), `kinds(k)` (the kinds of packet scene `k` moves);
   - `describe(k)` → one line of text per thing in scene `k`; `still(k, size?)` → `{ viewBox, svg }`,
     scene `k` settled, at the reference size or `{ W, H }`.
 - `parts({ replayTitle })` → `{ controls, scene, text }`, HTML for the template to place in its page.

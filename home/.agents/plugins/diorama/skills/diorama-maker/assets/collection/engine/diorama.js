@@ -19,7 +19,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.7.0';
+  const VERSION = '0.8.0';
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
   const warn = (m) => console.warn(`[diorama] ${m}`);
   const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -85,6 +85,9 @@
     sun: '<circle cx="12" cy="12" r="3.8"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/>',
     moon: '<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>',
     monitor: '<rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 20h6M12 16v4"/>',
+    bank: '<path d="M3.5 9.5 12 4l8.5 5.5z"/><path d="M6 12.5v5M10 12.5v5M14 12.5v5M18 12.5v5M4 20.5h16"/>',
+    building: '<rect x="5.5" y="3.5" width="13" height="17" rx="1.6"/><path d="M9 7.5h.01M12 7.5h.01M15 7.5h.01M9 11h.01M12 11h.01M15 11h.01M9 14.5h.01M15 14.5h.01M10.5 20.5v-3h3v3"/>',
+    wifi: '<path d="M3.5 9.6a12.5 12.5 0 0 1 17 0M6.6 13a8 8 0 0 1 10.8 0M9.6 16.2a3.6 3.6 0 0 1 4.8 0M12 19.4h.01"/>',
   };
   const FALLBACK_GLYPH = '<circle cx="12" cy="12" r="2.8" class="gl-dot"/>';
   function iconHtml(name, set = GLYPH) {
@@ -667,6 +670,8 @@
 
     let view = null;             // { id, sheet, v (the template's view), ps (its positions) } on screen, if any
     let currentId = null;        // the item shown in the main area (loading, open or failed)
+    let found = null;            // the item a search result led to, flashed once in the outline: { id, t0 }
+    const FOUND_MS = 1600;
     let navToken = 0;            // invalidates loads that finish after the reader moved on
     let pendingAt = null;        // { id, at: 'first' | 'last' } for Next and Back into another walkthrough
     let firstRoute = true, wantFocus = false, gAt = 0, drawerOpen = false;
@@ -747,6 +752,10 @@
         s += `<p class="map-progress">${n.read} of ${n.total} read</p>`;
       }
       $('mapList').innerHTML = s;
+      // The item a search result led to flashes once; drawn again within that time, it carries on.
+      const since = found ? performance.now() - found.t0 : FOUND_MS;
+      const hit = since < FOUND_MS ? [...$('mapList').querySelectorAll('a.map-item')].find((a) => a.getAttribute('href') === `#/${found.id}`) : null;
+      if (hit) { hit.classList.add('found'); hit.style.animationDelay = `-${Math.round(since)}ms`; }
     }
 
     function applyMap() {
@@ -1134,6 +1143,8 @@
       const a = ev.target.closest('a');
       if (!a) return;
       closeSearch(false);
+      found = { id: (a.getAttribute('href') || '').split('/')[1] || '', t0: performance.now() };
+      renderMap();
       wantFocus = true;
       if (a.getAttribute('href') === location.hash) { ev.preventDefault(); route(); }
     });

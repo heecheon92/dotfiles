@@ -120,6 +120,10 @@
 .chip.total .chip-l, .chip.total .chip-u { color: var(--amber-f); }
 .chip.flash { animation: chip-flash 1.5s ease-out; }
 .chip-v.swap { animation: value-in .42s cubic-bezier(.2, .7, .2, 1); }
+/* What is new on this step eases in: a legend entry whose kind starts moving, the count of goals.
+   A chip's tint eases as well. */
+.fresh { animation: value-in .45s cubic-bezier(.2, .7, .2, 1); }
+.chip { transition: background-color .3s, border-color .3s; }
 @keyframes chip-flash {
   0% { box-shadow: var(--cs), 0 0 0 0 rgba(127, 194, 120, .7); transform: translateY(0); }
   12% { box-shadow: var(--cs), 0 0 0 4px rgba(127, 194, 120, .55); transform: translateY(-2px); }
@@ -138,6 +142,9 @@
 @keyframes guide-in { from { opacity: 0; transform: translateX(var(--slide, 0)); } }
 .guide-old { position: absolute; pointer-events: none; animation: guide-out .15s ease forwards; }
 @keyframes guide-out { to { opacity: 0; } }
+/* The chapter tag follows its block in, from the right. */
+.guide:not(.still) .guide-head .badge { animation: tag-in .36s cubic-bezier(.2, .7, .2, 1) 210ms both; }
+@keyframes tag-in { from { opacity: 0; transform: translateX(14px); } }
 .guide-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .guide h2 { font-size: 19px; line-height: 1.3; margin: 10px 0 8px; font-weight: 800; letter-spacing: -0.01em; }
 .body p { margin: 0 0 10px; color: var(--ink-2); }
@@ -200,6 +207,10 @@
 .goals li.done { color: var(--ink); }
 .goals li.done .check { background: var(--green-b); border-color: var(--ink); }
 .goals li.done .check .ic { opacity: 1; }
+/* A goal reached on this step: its checkmark pops. */
+.goals li.pop .check { animation: check-pop .42s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes check-pop { from { transform: scale(.4); } }
+.goals-n { display: inline-block; }
 
 /* Step strip */
 .strip-head { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; font-weight: 800; margin: 0 2px 8px; }

@@ -52,7 +52,13 @@ inside an initiative track its parts; they are not separate statuses.
 > short note beside one object; an agent built and checked both in Chromium, and they wait for
 > the owner's check. Engine 0.7.0 holds Back and Next in one place from step to step and
 > brings back the explanation beside the stage card as an option, `"explain": "side"`; an
-> agent built and checked it in Chromium, and it waits for the owner's check. The trace
+> agent built and checked it in Chromium, and it waits for the owner's check. Engine 0.8.0
+> lets a walkthrough show what each object is doing (seven looping motions and a one-time
+> shake), draw people as illustrated figures, an attacker or a bot, add buildings, send packets
+> drawn as objects with a travelling label, put a badge on a link and draw a link as under
+> attack or as an encrypted tunnel, all through new optional data fields, and adds four small
+> motions to the page around the stage; an agent built and checked them in Chromium at about
+> 30 frames a second, and they wait for the owner's check. The trace
 > template is next. The planner and reviewer skills have still not been run end to end by
 > an agent on a real collection.
 
@@ -64,6 +70,7 @@ inside an initiative track its parts; they are not separate statuses.
 - [Hover to trace](#2-hover-to-trace)
 - [Separate the shell from the template](#5-separate-the-shell-from-the-template)
 - [Explanation beside the picture](#11-explanation-beside-the-picture)
+- [Motion and components on the stage](#12-motion-and-components-on-the-stage)
 
 ### Proposed
 
@@ -565,6 +572,76 @@ any object, shown on demand. They can share the placement code; neither replaces
 
 Out of scope: several bubbles in one scene; a pointer from the bubble to its object; a
 bubble on a link or a zone; a reader control to hide bubbles; dragging the pane.
+
+### 12. Motion and components on the stage
+
+- [ ] **Active:** a walkthrough can show what each object is doing, and draw people, buildings and packets as illustrations. Built as engine 0.8.0; waits for the owner's check.
+
+Why: next to the reference site ([Well-Kept Secrets](https://well-kept-secrets.vercel.app/),
+see [Template references](TEMPLATE-REFERENCES.md)) the stage could only say "busy", "in
+trouble" or "failed" about an object, every person was the same pawn, and everything that
+travelled was a dot. A security or networking story needs to show who is listening, what is
+sealed and what is under attack without a sentence for each.
+
+Scope:
+
+- Node state `motion`: `radio`, `ring`, `alarm`, `glow`, `spin`, `float`, `blink`; one loop
+  per object, stopped by Pause. Node state `hit: true`: one shake when the scene arrives and
+  on Replay.
+- Link styles `infected` (red marching dashes) and `tunnel` (a sleeve; packets inside are muted).
+- An actor's `look`: `person` (as before), `figure`, `attacker`, `robot`. A new node type
+  `building` with `form`: `bank`, `office` (default), `house`.
+- Flow kinds drawn as objects: `sealed`, `key`, `file`, `poison`. A flow's `label`, a pill
+  that travels with each packet. A link's `badge`, a glyph on its middle, also per step.
+- Three glyphs for these scenes: `wifi`, `bank`, `building`.
+- Around the stage: a legend entry eases in when its kind starts moving, the chapter tag
+  slides in after its block, a goal reached on the step pops its checkmark and the count
+  eases in, a chip's tint eases, and the outline item a search result led to flashes once.
+- An example that uses every field: `walkthroughs/coffee-shop-wifi.js` in the starter
+  collection, status `drafted`.
+
+Data format: the optional fields above and consistency rule 11 (an unknown value of one of
+them is reported and drawn as the default). No existing file needs an edit; a walkthrough
+that uses none of the fields is drawn as before.
+
+Acceptance:
+
+- [x] Both shipped examples are unchanged: all 23 sheet stills and their text alternatives are byte-for-byte those of 0.7.0, and at steps 2, 4, 5, 7 and 10 of each the live stage's framing, objects, pills, explanation and the positions of every region are identical (the only difference in markup is one empty group per link).
+- [x] Each motion loops on the step that asks for it, stops under Pause and does not run with reduced motion, where its resting drawing is shown instead (checked by listing the running animations on six steps of the example).
+- [x] `hit` shakes the object when the step arrives, on Replay (button and `R`) and when a try option with it is chosen, each time; never with reduced motion.
+- [x] The three looks and the three building forms draw in the light and the dark theme, take every state (dim, failed, glow) and carry the usual name pill.
+- [x] The four object kinds show on the stage, in the legend, as one packet at rest with reduced motion and on the sheet's stills, in both themes.
+- [x] A flow's label travels with each packet on the way out and fades at both ends of a link; a label over 14 characters raises a note.
+- [x] A badge set on a link or in a step is drawn on the middle of the link, is laid out around, and is reported when it covers an object (rule 8).
+- [x] `infected` and `tunnel` draw as described; a packet inside a tunnel is muted.
+- [x] An unknown `motion`, `look`, building `form`, flow or legend `kind` and `badge` is reported in Checks (rule 11) and nothing fails to draw.
+- [x] The stage's text alternative names the motion, a struck object, an attacker, a bot, a building, a link's style and badge, and the kind and label of what moves.
+- [x] The legend entry, the chapter tag, the goal checkmark with its count and the outline flash each play once at the right moment and not with reduced motion.
+- [x] Switching between walkthroughs ten times leaves the same number of listeners, the same frame-loop rate and one stage.
+- [x] `python3 tools/build-single.py --check` passes, and a single page built from the example opens with no console message.
+- [x] `walkthrough-schema.md`, `visual-craft.md`, `templates.md`, `checklist.md`, the planner's `outline.md`, the reviewer's rubric, `TEMPLATE-REFERENCES.md` and both READMEs describe the behaviour.
+- [ ] The owner has watched the motions, the shake and the interface motions at full frame rate, and judged the drawings (the figure, the hooded attacker, the bot, the three buildings, the four packets).
+- [ ] The example has had an independent review; it was written by the agent that built the fields.
+- [ ] A walkthrough written by an agent from the updated references uses the new fields sensibly.
+
+Not verified: Safari and Firefox; a real screen reader; a phone beyond one screenshot at
+390 px; right-to-left text.
+
+Known limits:
+
+- A travelling label and the drawing of a motion (arcs, rings, the spinner) have no fixed
+  place in the layout, so the overlap check (rule 8) does not cover them, and the camera does
+  not make room for them beyond its usual margin.
+- An object is redrawn while it changes, which restarts its loop; a loop runs freely only
+  once the step has settled.
+- Metric chips already eased in a value that appears or disappears and count up a value that
+  changes; 0.8.0 adds only the eased tint. The legend lists every kind for the whole
+  walkthrough as before; what eases in is the entry whose kind the scene starts moving.
+- A label is not shown on the way back of a `bounce`, where the packet is a response.
+
+Out of scope: the reference's challenge, sandbox and case-file modes; reading aloud; a new
+template; several motions on one object; a motion on a link other than the two styles; a
+picture or a photograph as an object.
 
 ## Collected for later
 

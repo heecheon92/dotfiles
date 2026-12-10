@@ -62,6 +62,14 @@ Diorama.defineStage('iso', (kit) => {
     return `<g class="gl" transform="translate(${n1(cx - 12 * k)} ${n1(cy - 12 * k)}) scale(${n2(k)})" stroke-width="${n2(sw)}">${GLYPH[name] || FALLBACK_GLYPH}</g>`;
   }
 
+  // A glyph that turns while its object works (motion "spin"), inside a dashed ring that also
+  // shows on a still.
+  function glyphTurning(name, cx, cy, size = 24) {
+    return `<g transform="translate(${n1(cx)} ${n1(cy)})"><g class="m-spin"><circle class="m-spin-ring" r="${n1(size * .74)}"/>${glyph(name, 0, 0, size)}</g></g>`;
+  }
+  const glyphFor = (p) => (p.motion === 'spin' ? glyphTurning : glyph);
+  const knownGlyph = (name) => typeof name === 'string' && Object.hasOwn(GLYPH, name);
+
   /* ================= Geometry ================= */
 
   // Isometric floor: one grid unit is 14 px across and 7 px down (a 2:1 tile); z is in px.
@@ -174,8 +182,13 @@ Diorama.defineStage('iso', (kit) => {
   /* ================= Palette and SVG defs ================= */
 
   const COLORS = ['blue', 'orange', 'yellow', 'green', 'violet', 'gray'];
-  const KINDS = ['request', 'response', 'heavy', 'signal', 'write', 'message'];
-  const STYLES = ['solid', 'dashed', 'off', 'cut', 'beat'];
+  const KINDS = ['request', 'response', 'heavy', 'signal', 'write', 'message', 'sealed', 'key', 'file', 'poison'];
+  // Kinds drawn as a small object instead of a dot.
+  const OBJECT_KINDS = new Set(['sealed', 'key', 'file', 'poison']);
+  const STYLES = ['solid', 'dashed', 'off', 'cut', 'beat', 'infected', 'tunnel'];
+  const MOTIONS = ['radio', 'ring', 'alarm', 'glow', 'spin', 'float', 'blink'];
+  const LOOKS = ['person', 'figure', 'attacker', 'robot'];
+  const FORMS = ['bank', 'office', 'house'];
   const colorOf = (c) => (COLORS.includes(c) ? c : 'gray');
 
   // Gradients, blurs and the floor grid. Ids are global, which is safe because only one
@@ -292,8 +305,8 @@ Diorama.defineStage('iso', (kit) => {
     const lines = [];
     if (t.label) lines.push({ t: t.label, size: 10.5, w: 700 });
     if (t.sub) lines.push({ t: t.sub, size: 9, w: 600, cls: lines.length ? 'pill-s' : 'pill-t' });
-    const icon = n.glyph || { actor: 'user', crowd: 'users', queue: 'queue', db: 'database' }[n.type]
-      || (n.type === 'device' ? { reader: 'card', phone: 'phone' }[n.form] || 'laptop' : null);
+    const icon = n.glyph || { actor: n.look === 'robot' ? 'chip' : 'user', crowd: 'users', queue: 'queue', db: 'database' }[n.type]
+      || (n.type === 'device' ? { reader: 'card', phone: 'phone' }[n.form] || 'laptop' : n.type === 'building' ? { bank: 'bank', house: 'home' }[n.form] || 'building' : null);
     return { lines, tone: 'paper', icon };
   }
 
@@ -387,7 +400,7 @@ Diorama.defineStage('iso', (kit) => {
     const pr = prism({ x0: n.x - s / 2, x1: n.x + s / 2, y0: n.y - s / 2, y1: n.y + s / 2, h, c: colorOf(n.color), lift: p.lift });
     const k = s >= 6 ? 1.15 : s < 3.5 ? .8 : 1;
     let deco = '';
-    if (p.dead < .99) deco += `<g class="deco"${p.dead > .01 ? ` opacity="${n2(1 - p.dead)}"` : ''}>${glyph(n.glyph || 'server', pr.topC[0], pr.topC[1], 24 * k)}</g>`;
+    if (p.dead < .99) deco += `<g class="deco"${p.dead > .01 ? ` opacity="${n2(1 - p.dead)}"` : ''}>${glyphFor(p)(n.glyph || 'server', pr.topC[0], pr.topC[1], 24 * k)}</g>`;
     const ly = pr.topC[1] + (7 * s + h) * .4, texts = [];
     for (const t of p.texts) {
       if (t.a <= .01 || (!t.label && !t.sub)) continue;
@@ -396,7 +409,7 @@ Diorama.defineStage('iso', (kit) => {
       deco += faceLabel(pr.topC[0], t, L);
       texts.push({ box: L.box, size: L.size });
     }
-    return { shadow: pr.shadow, body: pr.body, outline: pr.outline, deco, wash: pr.sil, hull: pr.hull, crossAt: pr.topC, texts };
+    return { shadow: pr.shadow, body: pr.body, outline: pr.outline, deco, wash: pr.sil, hull: pr.hull, crossAt: pr.topC, texts, spins: true, lamp: [pr.L[0] + 10, pr.L[1] + 14] };
   }
 
   function cylinderPath(cx, ty, by, rx, ry) {
@@ -426,9 +439,9 @@ Diorama.defineStage('iso', (kit) => {
     body += `<path class="rim" d="M${n1(cx - rx + 5)} ${n1(ty)}A${n1(rx - 5)} ${n1(ry - 2.5)} 0 0 0 ${n1(cx + rx - 5)} ${n1(ty)}"/>`;
     const outline = `<path class="ol" d="${sil}"/><ellipse class="ol-thin" cx="${n1(cx)}" cy="${n1(ty)}" rx="${n1(rx)}" ry="${n1(ry)}"/>`;
     let deco = '';
-    if (p.dead < .99) deco += `<g class="deco"${p.dead > .01 ? ` opacity="${n2(1 - p.dead)}"` : ''}>${glyph(n.glyph || 'database', cx, by - h / 2 + ry * .55, 19)}</g>`;
+    if (p.dead < .99) deco += `<g class="deco"${p.dead > .01 ? ` opacity="${n2(1 - p.dead)}"` : ''}>${glyphFor(p)(n.glyph || 'database', cx, by - h / 2 + ry * .55, 19)}</g>`;
     const hull = convexHull(ellipsePts(cx, ty, rx, ry).concat(ellipsePts(cx, by, rx, ry)));
-    return { shadow, body, outline, deco, wash: sil + `M${n1(cx - rx)} ${n1(ty)}A${n1(rx)} ${n1(ry)} 0 0 0 ${n1(cx + rx)} ${n1(ty)}A${n1(rx)} ${n1(ry)} 0 0 0 ${n1(cx - rx)} ${n1(ty)}Z`, hull, crossAt: [cx, by - h / 2 + ry * .5] };
+    return { shadow, body, outline, deco, wash: sil + `M${n1(cx - rx)} ${n1(ty)}A${n1(rx)} ${n1(ry)} 0 0 0 ${n1(cx + rx)} ${n1(ty)}A${n1(rx)} ${n1(ry)} 0 0 0 ${n1(cx - rx)} ${n1(ty)}Z`, hull, crossAt: [cx, by - h / 2 + ry * .5], spins: true, lamp: [cx - rx * .62, ty + ry * .78 + 8] };
   }
 
   function disc(cx, cy, rx, ry, t, lift, c) {
@@ -454,10 +467,62 @@ Diorama.defineStage('iso', (kit) => {
   }
   const pawnFill = (c) => `var(--pawn-${colorOf(c)})`;
 
+  // An illustrated person standing with the feet at (x, y): shoes, trousers, a top in `fill`, a
+  // face and hair. hood: the same person under a dark hood, for someone who should not be there.
+  function figure(x, y, k, fill, hood) {
+    const st = `stroke-width:${n2(1.6 / k)}`, thin = `stroke-width:${n2(1.1 / k)}`;
+    let s = `<g transform="translate(${n1(x)} ${n1(y)}) scale(${n2(k)})"><ellipse class="pawn-sh" cx="1.6" cy=".7" rx="8.4" ry="2.9"/>`;
+    s += `<path class="fig-dark" style="${st}" d="M-5.4.3a1.7 1.7 0 0 1 0-3.4h4.1V.3zM5.4.3a1.7 1.7 0 0 0 0-3.4H1.3V.3z"/>`;
+    s += `<path class="fig-legs" style="${st}" d="M-4.9-15h9.8l-.6 12.2H.9L0-10.4-.9-2.8h-3.4z"/>`;
+    s += `<path class="fig-top" style="fill:${fill};${st}" d="M-5.6-28.9c-2.5.5-3.7 2.2-4 4.9l-.6 6.6a1.75 1.75 0 0 0 3.5.3l1.1-7zM5.6-28.9c2.5.5 3.7 2.2 4 4.9l.6 6.6a1.75 1.75 0 0 1-3.5.3l-1.1-7z"/>`;
+    s += `<circle class="fig-skin" style="${thin}" cx="-8.5" cy="-15.6" r="1.9"/><circle class="fig-skin" style="${thin}" cx="8.5" cy="-15.6" r="1.9"/>`;
+    s += `<path class="fig-top" style="fill:${fill};${st}" d="M-6.3-13.9v-11a4.6 4.6 0 0 1 4.6-4.6h3.4a4.6 4.6 0 0 1 4.6 4.6v11a1.2 1.2 0 0 1-1.2 1.2H-5.1a1.2 1.2 0 0 1-1.2-1.2z"/>`;
+    if (hood) {
+      // The hood falls over the shoulders and leaves the face in its shadow.
+      s += `<path class="fig-dark" style="${st}" d="M-9.6-24.2c-1.3-7.4-.6-17 6.4-21.3a6.2 6.2 0 0 1 6.4 0c7 4.3 7.7 13.9 6.4 21.3-2.9-2.2-6-3.2-9.6-3.2s-6.7 1-9.6 3.2z"/>`;
+      s += `<ellipse class="fig-skin" style="${thin}" cy="-36.2" rx="4.7" ry="5.4"/><ellipse class="fig-shade" cy="-36.2" rx="4.7" ry="5.4"/>`;
+      s += '<path class="fig-shade" d="M-4.7-36.4a4.7 5.4 0 0 1 9.4 0c-3-1.8-6.4-1.8-9.4 0z"/><ellipse class="fig-glint" cx="-1.9" cy="-35.2" rx="1.1" ry=".7"/><ellipse class="fig-glint" cx="1.9" cy="-35.2" rx="1.1" ry=".7"/>';
+    } else {
+      s += `<path class="fig-skin" style="${thin}" d="M-1.9-30.6v-2.4h3.8v2.4a1.9 1.9 0 0 1-3.8 0z"/>`;
+      s += `<circle class="fig-skin" style="${st}" cy="-37.6" r="6.1"/>`;
+      s += `<path class="fig-hair" style="${st}" d="M-6.5-36.4c-.9-4.6 2-8.6 6.5-8.6s7.4 4 6.5 8.6c-.5-2.6-1.9-4.3-3.9-5.1-2.2 1.6-5.2 2.3-8 1.9-.6.8-1 1.9-1.1 3.2z"/>`;
+      s += `<circle class="fig-eye" cx="-2.2" cy="-36.4" r=".85"/><circle class="fig-eye" cx="2.4" cy="-36.4" r=".85"/><path class="fig-line" style="${thin}" d="M-1.3-33.8q1.4 1.1 2.8 0"/>`;
+    }
+    return s + '</g>';
+  }
+
+  // A small bot on wheels with the feet at (x, y); its eyes blink on their own. lamp: the light
+  // on its antenna blinks as well (motion "blink").
+  function robot(x, y, k, fill, lamp) {
+    const st = `stroke-width:${n2(1.6 / k)}`, thin = `stroke-width:${n2(1.1 / k)}`;
+    return `<g transform="translate(${n1(x)} ${n1(y)}) scale(${n2(k)})"><ellipse class="pawn-sh" cx="1.6" cy=".7" rx="8.8" ry="2.9"/>`
+      + `<path class="fig-dark" style="${st}" d="M-6.4.4a2 2 0 0 1 0-4h3.2a2 2 0 0 1 0 4zM3.2.4a2 2 0 0 1 0-4h3.2a2 2 0 0 1 0 4z"/>`
+      + `<path class="bot-metal" style="${st}" d="M-9.9-15.4a1.7 1.7 0 0 1 3.4 0v5.6a1.7 1.7 0 0 1-3.4 0zM6.5-15.4a1.7 1.7 0 0 1 3.4 0v5.6a1.7 1.7 0 0 1-3.4 0z"/>`
+      + `<rect class="fig-top" style="fill:${fill};${st}" x="-7" y="-18" width="14" height="15.4" rx="3.4"/>`
+      + `<rect class="bot-metal" style="${thin}" x="-3.8" y="-14.6" width="7.6" height="4.8" rx="1.4"/><path class="gl" style="${thin}" d="M-1.8-12.2h.1M1.7-12.2h.1"/>`
+      + `<path class="gl" style="${st}" d="M0-31.8v-4.4"/><circle class="bot-lamp${lamp ? ' m-blink' : ''}" style="${thin}" cy="-37.8" r="2"/>`
+      + `<rect class="fig-dark" style="${thin}" x="-1.9" y="-20.6" width="3.8" height="3.2"/>`
+      + `<rect class="bot-metal" style="${st}" x="-8.6" y="-32.4" width="17.2" height="12.6" rx="4.2"/>`
+      + `<rect class="bot-visor" style="${thin}" x="-6.2" y="-29.6" width="12.4" height="7" rx="2.8"/>`
+      + '<g class="bot-eyes"><rect x="-4" y="-27.8" width="2.5" height="3.4" rx="1.2"/><rect x="1.5" y="-27.8" width="2.5" height="3.4" rx="1.2"/></g></g>';
+  }
+
+  // An actor's look: the scale of the drawing, its height above the feet and half its width.
+  const ACTOR_LOOK = { figure: [1.22, 45, 10.2], attacker: [1.22, 46.6, 10.4], robot: [1.26, 39.8, 10] };
+
   function drawActor(e, n, p) {
     const [cx, cy] = P(n.x, n.y);
     const rx = Math.SQRT2 * TILE * 1.45, ry = rx / 2;
     const d = disc(cx, cy, rx, ry, 7, p.lift, 'gray');
+    const look = ACTOR_LOOK[n.look];
+    if (look) {
+      const [k, tall, half] = look, fy = d.top[1] + 2, top = fy - tall * k, hw = half * k;
+      const art = n.look === 'robot' ? robot(cx, fy, k, pawnFill(n.color), p.motion === 'blink') : figure(cx, fy, k, pawnFill(n.color), n.look === 'attacker');
+      const hull = convexHull(d.hull.concat([[cx - hw, top + 6], [cx + hw, top + 6], [cx, top]]));
+      // Round the same way as the disc's outline, so the two fill as one shape.
+      const wash = d.sil + `M${n1(cx + hw)} ${n1(d.top[1])}V${n1(top + hw)}A${n1(hw)} ${n1(hw)} 0 0 0 ${n1(cx - hw)} ${n1(top + hw)}V${n1(d.top[1])}Z`;
+      return { shadow: d.shadow, body: d.body + d.outline + art, outline: '', deco: '', wash, hull, crossAt: [cx, fy - tall * k * .55], ownLamp: n.look === 'robot' };
+    }
     const k = 2.1, feet = d.top;
     const body = d.body + d.outline + pawn(feet[0], feet[1] + 2, k, pawnFill(n.color));
     const headTop = feet[1] + 2 - (16.4 + 4.3) * k;
@@ -572,11 +637,11 @@ Diorama.defineStage('iso', (kit) => {
     // Reader face toward -y (down-left on screen); matrix(1 .5 0 1) maps a flat page onto it.
     const o = unit.L;
     const face = `<g class="deco" transform="matrix(1 .5 0 1 ${n1(o[0])} ${n1(o[1])})">`
-      + '<rect class="scr-glass" x="4" y="5" width="17.2" height="9" rx="2"/><rect class="led" x="6.5" y="8.2" width="6" height="2.6" rx="1.3"/>'
+      + `<rect class="scr-glass" x="4" y="5" width="17.2" height="9" rx="2"/><rect class="led${p.motion === 'blink' ? ' m-blink' : ''}" x="6.5" y="8.2" width="6" height="2.6" rx="1.3"/>`
       + '<path class="gl" stroke-width="1.4" d="M9.5 22.5a4 4 0 0 1 0 6M12.5 20a7.5 7.5 0 0 1 0 11M15.5 17.5a11 11 0 0 1 0 16"/>'
       + '<circle class="gl-dot" cx="7" cy="25.5" r="1.3"/></g>';
     const body = wall.body + wall.outline + unit.body + unit.outline + face;
-    return { shadow: wall.shadow, body, outline: '', deco: '', wash: wall.sil + unit.sil, hull: convexHull(wall.hull.concat(unit.hull)), crossAt: P(n.x, n.y - .3, 38 + p.lift) };
+    return { shadow: wall.shadow, body, outline: '', deco: '', wash: wall.sil + unit.sil, hull: convexHull(wall.hull.concat(unit.hull)), crossAt: P(n.x, n.y - .3, 38 + p.lift), ownLamp: true };
   }
 
   function drawDevice(e, n, p) {
@@ -585,7 +650,80 @@ Diorama.defineStage('iso', (kit) => {
     return drawLaptop(e, n, p);
   }
 
-  const DRAW = { block: drawBlock, db: drawDb, device: drawDevice, actor: drawActor, crowd: drawCrowd, queue: drawQueue, zone: drawZone };
+  // A building: a plinth, walls in the node's colour with a façade on the two faces that show, and
+  // a pitched roof whose gable looks toward +x. form picks the façade and the proportions
+  // (half-extents in grid units, wall and roof heights in px).
+  const BUILDING = {
+    bank: { hx: 2.3, hy: 1.9, H: 34, RH: 15 },
+    office: { hx: 1.9, hy: 1.9, H: 58, RH: 8 },
+    house: { hx: 1.8, hy: 1.7, H: 24, RH: 17 },
+  };
+
+  // One wall as a flat page w × h px; the caller's matrix lays it on the face. gable: the wall
+  // under the roof's gable, where the door is.
+  function facade(form, w, h, gable) {
+    const rect = (cls, x, y, rw, rh, rx = 1) => `<rect class="${cls}" x="${n1(x)}" y="${n1(y)}" width="${n1(rw)}" height="${n1(rh)}" rx="${rx}"/>`;
+    let s = rect('bld-shade', 0, 0, w, 4, 0);
+    if (form === 'bank') {
+      // Columns in front of a recessed wall, between a lintel and a step.
+      const count = w > 58 ? 5 : 4, cw = 5, gap = (w - 8 - count * cw) / (count - 1);
+      s += rect('bld-recess', 4, 5, w - 8, h - 8, 0);
+      if (gable) s += rect('bld-door', w / 2 - 4, h - 19, 8, 16, 1.2);
+      for (let k = 0; k < count; k++) s += rect('bld-col', 4 + k * (cw + gap), 5, cw, h - 8, 1.6);
+      s += rect('bld-trim', 1.5, 1.2, w - 3, 4.4, 1.2) + rect('bld-trim', 1.5, h - 3.6, w - 3, 3.6, 1);
+    } else if (form === 'house') {
+      if (gable) s += rect('bld-door', 7, h - 16, 8.5, 16, 1.2) + rect('bld-win', w - 19, 6.5, 11, 9, 1.2);
+      else s += rect('bld-win', 7, 6.5, 11, 9, 1.2) + rect('bld-win', w - 18, 6.5, 11, 9, 1.2);
+    } else {
+      const cols = 3, rows = Math.max(1, Math.floor((h - 9) / 13)), ww = (w - 12 - (cols - 1) * 4) / cols;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (gable && r === rows - 1 && c === 1) continue;
+          s += rect('bld-win', 6 + c * (ww + 4), 8 + r * 13, ww, 8, 1.2);
+        }
+      }
+      if (gable) s += rect('bld-door', w / 2 - 4.5, h - 14, 9, 14, 1.2);
+    }
+    return s;
+  }
+
+  function drawBuilding(e, n, p) {
+    const form = FORMS.includes(n.form) ? n.form : 'office', F = BUILDING[form], c = colorOf(n.color), lift = p.lift;
+    const x0 = n.x - F.hx, x1 = n.x + F.hx, y0 = n.y - F.hy, y1 = n.y + F.hy, B = 5, top = B + F.H, ov = .32;
+    const Q = (x, y, z) => P(x, y, z + lift);
+    const base = prism({ x0: x0 - .45, x1: x1 + .45, y0: y0 - .45, y1: y1 + .45, h: B, c: 'gray', lift, rc: 6, r: 2, sheen: false });
+    const walls = prism({ x0, x1, y0, y1, z0: B, h: F.H, c, lift, rc: 2, r: 1.5, shadow: false, sheen: false, bevel: false });
+    // matrix(1 .5 0 1) maps a flat page onto the wall toward -y, matrix(1 -.5 0 1) onto the one toward +x.
+    const oL = Q(x0, y0, top), oR = Q(x1, y0, top);
+    const faces = `<g class="deco" transform="matrix(1 .5 0 1 ${n1(oL[0])} ${n1(oL[1])})">${facade(form, 2 * F.hx * TILE, F.H, false)}</g>`
+      + `<g class="deco" transform="matrix(1 -.5 0 1 ${n1(oR[0])} ${n1(oR[1])})">${facade(form, 2 * F.hy * TILE, F.H, true)}</g>`;
+    // The roof: two slopes that meet at a ridge along x and hang over the walls a little.
+    const zE = top - F.RH * ov / F.hy, zR = top + F.RH;
+    const A0 = Q(x0 - ov, y0 - ov, zE), A1 = Q(x1 + ov, y0 - ov, zE), R0 = Q(x0 - ov, n.y, zR), R1 = Q(x1 + ov, n.y, zR), C0 = Q(x0 - ov, y1 + ov, zE), C1 = Q(x1 + ov, y1 + ov, zE);
+    // Every outline runs the same way round as the walls', so the washes fill their union.
+    const area = (pts) => pts.reduce((a, q, k) => { const r = pts[(k + 1) % pts.length]; return a + q[0] * r[1] - r[0] * q[1]; }, 0);
+    const turn = area(walls.hull);
+    const poly = (pts) => `M${(area(pts) * turn < 0 ? pts.slice().reverse() : pts).map(pt).join('L')}Z`;
+    const front = poly([A0, A1, R1, R0]), back = poly([R0, R1, C1, C0]), gable = poly([A1, C1, R1]);
+    let roof = `<path d="${back}" style="fill:url(#g-${c}-side)"/><path class="bld-roof dk" d="${back}"/><path class="ol-thin" d="${back}"/>`;
+    const points = [A0, A1, R0, R1, C0, C1];
+    if (form === 'house') {
+      const cy = n.y + .65;
+      const ch = prism({ x0: n.x - 1, x1: n.x - .4, y0: cy - .3, y1: cy + .3, z0: top + F.RH * (1 - .65 / F.hy) - 3, h: 17, c: 'gray', lift, rc: 2, r: 1, shadow: false, sheen: false, bevel: false, sw: 1.4 });
+      roof += ch.body + ch.outline;
+      points.push(...ch.hull);
+    }
+    roof += `<path d="${gable}" style="fill:url(#g-${c}-side)"/><path class="rf" d="${gable}"/>`;
+    if (form === 'bank') roof += `<circle class="bld-trim" cx="${n1((A1[0] + C1[0] + R1[0]) / 3)}" cy="${n1((A1[1] + C1[1] + R1[1]) / 3 + 1)}" r="3"/>`;
+    roof += `<path class="ol-thin" d="${gable}"/><path d="${front}" style="fill:url(#g-${c}-side)"/><path class="bld-roof" d="${front}"/>`;
+    for (const t of [.36, .68]) roof += `<path class="bld-tile" d="M${pt([lerp(A0[0], R0[0], t), lerp(A0[1], R0[1], t)])}L${pt([lerp(A1[0], R1[0], t), lerp(A1[1], R1[1], t)])}"/>`;
+    roof += `<path class="ol-thin" d="${front}"/>`;
+    const body = base.body + base.outline + walls.body + faces + walls.outline + roof;
+    const hull = convexHull(base.hull.concat(walls.hull, points));
+    return { shadow: base.shadow, body, outline: '', deco: '', wash: base.sil + walls.sil + front + back + gable, hull, crossAt: Q(x1, y0, B + F.H * .5), lamp: Q(x0 + .5, y0, top - 9) };
+  }
+
+  const DRAW = { block: drawBlock, db: drawDb, device: drawDevice, actor: drawActor, crowd: drawCrowd, queue: drawQueue, zone: drawZone, building: drawBuilding };
   const LABEL_ON_FACE = new Set(['block', 'zone']);
 
   function drawEntity(e, n, p) {
@@ -593,13 +731,69 @@ Diorama.defineStage('iso', (kit) => {
     if (d.hull) {
       const top = Math.min(...d.hull.map((q) => q[1]));
       d.anchor = [P(n.x, n.y)[0], top - 17];
+      d.foot = P(n.x, n.y);
     }
     return d;
   }
 
+  // The x extent of a convex polygon at height y, or null where the line misses it.
+  function spanAt(hull, y) {
+    let x0 = Infinity, x1 = -Infinity;
+    for (let i = 0; i < hull.length; i++) {
+      const a = hull[i], b = hull[(i + 1) % hull.length];
+      if ((a[1] - y) * (b[1] - y) > 0 || a[1] === b[1]) continue;
+      const x = a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]);
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+    }
+    return x1 >= x0 ? [x0, x1] : null;
+  }
+
+  // What a motion draws behind its object: rings on the floor, an alarm ring, a halo. Each has a
+  // resting look of its own, which is what a still and a reader who asked for reduced motion see.
+  function motionUnder(d, m) {
+    if (m === 'glow') return `<path class="m-glow" filter="url(#blur-glow)" d="${d.wash}"/>`;
+    if (m !== 'ring' && m !== 'alarm') return '';
+    const b = bboxOf(d.hull), rx = (b.x1 - b.x0) / 2 + (m === 'ring' ? 30 : 13);
+    let s = `<g class="deco" transform="translate(${n1(d.foot[0])} ${n1(d.foot[1])})">`;
+    if (m === 'alarm') s += `<ellipse class="m-alarm" rx="${n1(rx)}" ry="${n1(rx / 2)}"/>`;
+    else for (let k = 0; k < 3; k++) s += `<ellipse class="m-ring" rx="${n1(rx)}" ry="${n1(rx / 2)}" style="--s:${[.5, .75, 1][k]};--o:${[.8, .55, .3][k]};animation-delay:${n1(-.8 * k)}s"/>`;
+    return s + '</g>';
+  }
+
+  // What a motion draws in front of its object: arcs leaving it, a status light, a spinner where
+  // the object has no glyph to turn.
+  function motionOver(d, m) {
+    const b = bboxOf(d.hull);
+    if (m === 'radio') {
+      const cy = b.y0 + 15, span = spanAt(d.hull, cy) || [b.x0, b.x1];
+      let s = '<g class="deco">';
+      for (const dir of [-1, 1]) {
+        const cx = dir > 0 ? span[1] - 2 : span[0] + 2;
+        [9, 15, 21].forEach((r, k) => {
+          const q = (a) => `${n1(cx + dir * r * Math.cos(a))} ${n1(cy + r * Math.sin(a))}`;
+          s += `<path class="m-radio" style="--o:${[.9, .6, .35][k]};animation-delay:${n2(.22 * k)}s" d="M${q(-.95)}A${r} ${r} 0 0 ${dir > 0 ? 1 : 0} ${q(.2)}"/>`;
+        });
+      }
+      return s + '</g>';
+    }
+    if (m === 'blink' && !d.ownLamp) {
+      const q = d.lamp || [(b.x0 + b.x1) / 2, b.y1 - 5];
+      return `<g class="deco m-blink"><circle class="m-lamp-halo" cx="${n1(q[0])}" cy="${n1(q[1])}" r="6"/><circle class="m-lamp" cx="${n1(q[0])}" cy="${n1(q[1])}" r="2.9"/></g>`;
+    }
+    if (m === 'spin' && !d.spins) {
+      const cy = b.y0 + 9, span = spanAt(d.hull, cy) || [b.x0, b.x1];
+      return `<g class="deco" transform="translate(${n1(span[1] + 9)} ${n1(cy)})"><circle class="m-spin-bg" r="8"/><g class="m-spin"><path class="gl" stroke-width="1.8" d="M0-4.6a4.6 4.6 0 1 1-4 2.3"/></g></g>`;
+    }
+    return '';
+  }
+
   // Layers one entity's parts with its state washes: glow behind, tints on the body, marks on top.
+  // A motion adds its drawing behind and in front; "float" lifts everything but the shadow.
   function composeEntity(d, p) {
+    const m = d.hull && p.motion ? p.motion : '';
     let s = d.shadow || '';
+    if (m) s += motionUnder(d, m);
+    if (m === 'float') s += '<g class="m-float">';
     if (p.heat > .01) s += `<g opacity="${n2(p.heat)}"><path class="glow pulse" filter="url(#blur-glow)" d="${d.wash}"/></g>`;
     s += d.body;
     if (p.heat > .01) s += `<path class="wash tint" opacity="${n2(.3 * p.heat)}" d="${d.wash}"/>`;
@@ -607,6 +801,8 @@ Diorama.defineStage('iso', (kit) => {
     s += d.outline + d.deco;
     if (p.dim > .01) s += `<path class="wash dim" opacity="${n2(.45 * p.dim)}" d="${d.wash}"/>`;
     if (p.dead > .01) s += crossMark(d.crossAt, p.dead);
+    if (m) s += motionOver(d, m);
+    if (m === 'float') s += '</g>';
     return s;
   }
 
@@ -654,7 +850,8 @@ Diorama.defineStage('iso', (kit) => {
     };
   }
 
-  // A moving dot of each kind, drawn around (0, 0): on the stage and in a template's legend.
+  // A moving dot of each kind, drawn around (0, 0): on the stage and in a template's legend. Four
+  // kinds are small objects instead: a sealed envelope, a key, a document and a harmful packet.
   function packetShape(kind) {
     switch (kind) {
       case 'heavy': return '<rect class="pkb pk-heavy" x="-6" y="-6" width="12" height="12" rx="3"/>';
@@ -662,9 +859,32 @@ Diorama.defineStage('iso', (kit) => {
       case 'message': return '<rect class="pkb pk-message" x="-4.8" y="-4.8" width="9.6" height="9.6" rx="2.2"/>';
       case 'signal': return '<circle class="pk-ring" r="5.8"/><circle class="pkb pk-signal" r="2.9"/>';
       case 'response': return '<circle class="pkb pk-response" r="4.3"/>';
+      case 'sealed': return '<rect class="pkb pk-paper" x="-7.6" y="-5.4" width="15.2" height="10.8" rx="1.7"/><path class="pk-line" d="M-7-4.5 0 .9l7-5.4"/>'
+        + '<path class="pk-line" d="M2.1 1.6V.5a1.8 1.8 0 0 1 3.6 0v1.1"/><rect class="pk-lock" x="1" y="1.5" width="5.8" height="4.6" rx="1.1"/>';
+      case 'key': return '<path class="pkb pk-key" d="M-1.2-1.1h8.5a1.1 1.1 0 0 1 1.1 1.1v3h-2.1V1.1H5.1v1.6H3V1.1h-4.2z"/><circle class="pkb pk-key" cx="-4.4" r="3.7"/><circle class="pk-hole" cx="-5.2" r="1.15"/>';
+      case 'file': return '<path class="pkb pk-paper" d="M-5-6.8h6.6L5-3.4V6.8H-5z"/><path class="pk-line" d="M1.6-6.8v3.4H5M-2.6-1.3h4.8M-2.6 1.2h2.6"/><circle class="pk-seal" cx="2" cy="3.7" r="1.8"/>';
+      case 'poison': return '<path class="pkb pk-poison" d="M0-7.4 7.4 0 0 7.4-7.4 0z"/><path class="pk-bang" d="M0-3.2V.4M0 3.1v.1"/>';
       default: return '<circle class="pkb pk-request" r="4.3"/>';
     }
   }
+
+  // The short pill that travels above a packet: a flow's "label".
+  const flowLabel = (f) => (typeof f.label === 'string' ? f.label.trim() : '');
+  function packetLabel(text) {
+    const w = Math.ceil(textW(text, 9, 700) + 12), x = n1(-w / 2);
+    return `<g class="pill tone-paper pk-label"><rect class="pill-drop" x="${x}" y="-23.4" width="${w}" height="15" rx="7.5"/><rect class="pill-bg" x="${x}" y="-25" width="${w}" height="15" rx="7.5"/>`
+      + `<text class="pill-t" x="0" y="-14.3" style="font-size:9px;font-weight:700">${esc(text)}</text></g>`;
+  }
+
+  // A link's badge: a glyph in a small disc on the line. An encrypted tunnel's sleeve: a wide
+  // tube around the line.
+  function badgeSvg(q, name, style, alpha = 1) {
+    if (alpha <= .01) return '';
+    return `<g class="lk-badge${style === 'infected' || style === 'cut' ? ' bad' : ''}"${alpha < .99 ? ` opacity="${n2(alpha)}"` : ''}><circle class="pill-drop" cx="${n1(q[0])}" cy="${n1(q[1] + 2)}" r="9.5"/>`
+      + `<circle class="lk-badge-bg" cx="${n1(q[0])}" cy="${n1(q[1])}" r="9.5"/>${glyph(name, q[0], q[1], 12, 2.1)}</g>`;
+  }
+  const sleeveSvg = (d) => `<path class="lk-sleeve-ol" d="${d}"/><path class="lk-sleeve" d="${d}"/>`;
+  const headClass = (style) => (style === 'off' ? ' off' : style === 'infected' ? ' infected' : '');
 
   // The legend's picture of a kind of moving dot, and the kind an unknown one falls back to.
   const flowKind = (kind) => (KINDS.includes(kind) ? kind : 'request');
@@ -821,10 +1041,12 @@ Diorama.defineStage('iso', (kit) => {
         label: String(st.label ?? n.label ?? ''),
         sub: String(st.sub ?? n.sub ?? ''),
         tags: (st.tags || []).map((t) => ({ text: String(t.text ?? ''), tone: toneOf(t.tone), icon: typeof t.icon === 'string' ? t.icon : '' })),
+        motion: MOTIONS.includes(st.motion) ? st.motion : '',
+        hit: st.hit === true,
       };
     }
 
-    const restParams = (pr) => ({ lift: 0, load: pr.load ?? 0, heat: pr.heat, dead: pr.dead, dim: pr.dim, count: pr.count, texts: [{ label: pr.label, sub: pr.sub, a: 1 }] });
+    const restParams = (pr) => ({ lift: 0, load: pr.load ?? 0, heat: pr.heat, dead: pr.dead, dim: pr.dim, count: pr.count, motion: pr.motion, texts: [{ label: pr.label, sub: pr.sub, a: 1 }] });
 
     function stackOf(n, pr) {
       const out = [];
@@ -890,7 +1112,11 @@ Diorama.defineStage('iso', (kit) => {
     const stepLinks = (i) => (i >= 0 && SCENES[i].scene && SCENES[i].scene.links) || {};
     function linkStyle(i, id) { const s = (stepLinks(i)[id] || {}).style; return STYLES.includes(s) ? s : 'solid'; }
     function linkText(i, id) { const v = stepLinks(i)[id] || {}; return String('label' in v ? (v.label ?? '') : (LINKS[id].label ?? '')); }
-    const linkLabelSpec = (text, style) => ({ lines: [{ t: text, size: 9.5, w: 700 }], tone: style === 'cut' ? 'red' : style === 'off' ? 'gray' : 'paper' });
+    const linkLabelSpec = (text, style) => ({ lines: [{ t: text, size: 9.5, w: 700 }], tone: style === 'cut' || style === 'infected' ? 'red' : style === 'off' ? 'gray' : 'paper' });
+    // A link's badge in scene i: the scene's own, else the link's; "" for none.
+    function linkBadge(i, id) { const v = stepLinks(i)[id] || {}, b = 'badge' in v ? v.badge : LINKS[id].badge; return typeof b === 'string' ? b : ''; }
+    // The badge sits on the middle of the line; a broken link's cross is there, so it moves back.
+    function badgeAt(id, style) { const g = linkGeom(id); return style === 'cut' ? pointAt(g.pts, Math.max(0, g.len / 2 - 24)).p : g.mid.p; }
 
     /* ================= Scene plans: layout at rest ================= */
 
@@ -957,6 +1183,14 @@ Diorama.defineStage('iso', (kit) => {
       const ctx = { hulls: base.hulls, samples: base.samples, pills: [], labels: [] };
       const out = { cost: 0, entLabels: {}, linkLabels: {}, items: [] };
       const nameOf = (id) => JSON.stringify(plan.props[id].label || id);
+      // Badges have fixed places on their links, so everything else is laid out around them.
+      for (const id of plan.linkIds) {
+        const name = linkBadge(i, id);
+        if (!name) continue;
+        const q = badgeAt(id, linkStyle(i, id)), box = boxAt(q[0], q[1], 21, 21);
+        ctx.pills.push(box);
+        out.items.push({ box, what: `the badge on the link ${JSON.stringify(id)}` });
+      }
       for (const id of plan.show) {
         const info = plan.ents[id];
         if (!info.d.hull) continue;
@@ -1260,10 +1494,12 @@ Diorama.defineStage('iso', (kit) => {
     }
 
     // Reduced motion and the stills: each flow becomes still chevrons along the part of its route
-    // that a dot reaches. legOf(leg) gives the length a dot travels on that leg and the point at a
-    // distance along it; isCut(id) says whether that link is broken.
-    function chevronsSvg(list, legOf, isCut) {
-      let s = '';
+    // that a dot reaches (arrows). A flow that is drawn as an object or carries a label also gets
+    // one packet at rest, drawn above the objects so that its label can be read (packets).
+    // legOf(leg) gives the length a dot travels on that leg and the point at a distance along it;
+    // isCut(id) says whether that link is broken, hasBadge(id) whether a badge holds its middle.
+    function chevronsSvg(list, legOf, isCut, hasBadge) {
+      let s = '', top = '';
       const chev = (leg, t, kind, side) => {
         const { L, at } = legOf(leg);
         const a = at(L * t), b = at(Math.min(L, L * t + 2));
@@ -1279,8 +1515,15 @@ Diorama.defineStage('iso', (kit) => {
         const r = reachOf(fl, isCut), side = r.back.length ? -5 : 0;
         for (const leg of r.legs) run(leg, fl.kind, side);
         for (const leg of r.back) run(leg, 'response', side);
+        // A flow drawn as an object, or one that carries a label, also shows one of its packets at
+        // rest on its first link.
+        const label = flowLabel(fl.f);
+        if ((OBJECT_KINDS.has(fl.kind) || label) && r.legs.length) {
+          const leg = r.legs[0], { L, at } = legOf(leg), q = at(L * (hasBadge(leg.id) ? .22 : leg.upTo < 1 ? .3 : .5));
+          top += `<g class="pk-still" data-link="${esc(leg.id)}" transform="translate(${n1(q[0])} ${n1(q[1])})">${packetShape(fl.kind)}${label ? packetLabel(label) : ''}</g>`;
+        }
       }
-      return s;
+      return { arrows: s, packets: top };
     }
 
     // Scene k settled, as one picture framed by `cam` on a stage of size V: what the stage shows
@@ -1296,15 +1539,19 @@ Diorama.defineStage('iso', (kit) => {
       }
       for (const id of plan.linkIds) {
         const g = linkGeom(id), style = linkStyle(k, id), head = hasHead(style), text = linkText(k, id), at = plan.labels[id];
-        links += `<path class="lk ${style}" d="${roundLine(trimPts(g.pts, 0, Math.max(.5, g.len - (head ? 7 : 0))), 9)}"/>`;
-        if (head) links += `<path class="ah${style === 'off' ? ' off' : ''}" d="${arrowPath(g.tip, g.dir)}"/>`;
+        const d = roundLine(trimPts(g.pts, 0, Math.max(.5, g.len - (head ? 7 : 0))), 9), badge = linkBadge(k, id);
+        if (style === 'tunnel') links += sleeveSvg(d);
+        links += `<path class="lk ${style}" d="${d}"/>`;
+        if (head) links += `<path class="ah${headClass(style)}" d="${arrowPath(g.tip, g.dir)}"/>`;
         if (style === 'cut') links += crossMark(g.mid.p);
+        if (badge) over += badgeSvg(badgeAt(id, style), badge, style);
         if (text && at) over += pillSvg(at[0], at[1], linkLabelSpec(text, style));
       }
       const chevrons = chevronsSvg(flowList(k, (id) => plan.linkIds.includes(id)), (leg) => {
         const g = linkGeom(leg.id), hi = Math.max(4, g.len - (hasHead(linkStyle(k, leg.id)) ? 10 : 2));
         return { L: hi - 2, at: (s) => pointAt(g.pts, leg.rev ? hi - s : 2 + s).p };
-      }, (id) => linkStyle(k, id) === 'cut');
+      }, (id) => linkStyle(k, id) === 'cut', (id) => !!linkBadge(k, id));
+      over += chevrons.packets;
       if (plan.bubble) over += `<g class="bubble">${bubbleSvg(plan.bubble)}</g>`;
       if (plan.panel && !V.inlinePanel && cam.corner) {
         const L = panelLayout(plan.panel), m = 12;
@@ -1315,7 +1562,7 @@ Diorama.defineStage('iso', (kit) => {
       const grid = `<rect class="deco" x="${n1(v.x)}" y="${n1(v.y)}" width="${n1(v.w)}" height="${n1(v.h)}" fill="url(#iso-grid)" opacity=".7"/>`;
       return {
         viewBox: `${n2(v.x)} ${n2(v.y)} ${n2(v.w)} ${n2(v.h)}`,
-        svg: `${grid}<g>${floor}</g><g>${links}</g><g class="chev">${chevrons}</g><g>${body}</g><g>${over}</g>${hudCard}`,
+        svg: `${grid}<g>${floor}</g><g>${links}</g><g class="chev">${chevrons.arrows}</g><g>${body}</g><g>${over}</g>${hudCard}`,
       };
     }
 
@@ -1327,19 +1574,24 @@ Diorama.defineStage('iso', (kit) => {
       const items = [];
       for (const id of plan.show) {
         const n = NODES[id], pr = plan.props[id], bits = [];
+        const what = n.type === 'building' ? ({ bank: 'a bank building', house: 'a house' }[n.form] || 'an office building') : n.type === 'actor' ? { attacker: 'an attacker', robot: 'a bot' }[n.look] : null;
+        if (what) bits.push(what);
         if (pr.load !== null) bits.push(n.type === 'db' ? `${Math.round(pr.load * 100)}% full` : `${Math.round(pr.load * 100)}% busy`);
         if (pr.heat > 0) bits.push('under strain');
         if (pr.dead) bits.push('failed');
         if (pr.dim) bits.push('not involved in this step');
         if (n.type === 'crowd') bits.push(`${pr.count} people`);
         if (n.type === 'queue') bits.push(`${pr.count} waiting`);
+        if (pr.motion) bits.push({ radio: 'sending a radio signal', ring: 'its signal spreading around it', alarm: 'alarm raised', glow: 'highlighted', spin: 'working', float: 'hovering', blink: 'status light blinking' }[pr.motion]);
+        if (pr.hit) bits.push('struck');
         for (const t of pr.tags) bits.push(`“${t.text}”`);
         items.push(`${pr.label || id}${pr.sub ? ` (${pr.sub})` : ''}${bits.length ? `: ${bits.join(', ')}` : ''}`);
       }
-      const styleWord = { dashed: 'occasional', off: 'unused', cut: 'broken', beat: 'health check' };
+      const styleWord = { dashed: 'occasional', off: 'unused', cut: 'broken', beat: 'health check', infected: 'carrying an attack', tunnel: 'encrypted tunnel' };
+      const kindWord = { sealed: 'sealed envelopes', key: 'keys', file: 'documents', poison: 'harmful packets' };
       for (const id of plan.linkIds) {
-        const L = LINKS[id], st = linkStyle(k, id), text = linkText(k, id);
-        items.push(`Link ${name(L.from)} → ${name(L.to)}${text ? ` “${text}”` : ''}${styleWord[st] ? ` (${styleWord[st]})` : ''}`);
+        const L = LINKS[id], st = linkStyle(k, id), text = linkText(k, id), badge = linkBadge(k, id);
+        items.push(`Link ${name(L.from)} → ${name(L.to)}${text ? ` “${text}”` : ''}${styleWord[st] ? ` (${styleWord[st]})` : ''}${badge ? `, badge: ${badge}` : ''}`);
       }
       for (const f of sc.flows || []) {
         const legs = f.route.map((r) => ({ id: String(r).replace(/^~/, ''), rev: String(r).startsWith('~') })).filter((l) => LINKS[l.id]);
@@ -1348,7 +1600,8 @@ Diorama.defineStage('iso', (kit) => {
         const r = reachOf({ f, legs }, (id) => linkStyle(k, id) === 'cut'), fail = Number(f.fail) || 0;
         const stops = [from(legs[0]), ...(r.broken ? r.legs.slice(0, -1) : r.legs).map(to)].map(name);
         const end = r.broken ? `, dying at the broken link to ${name(to(r.broken))}` : `${r.back.length ? ' and back' : ''}${fail ? (fail >= 1 ? ', every one fails' : ', some fail') : ''}`;
-        items.push(`Moving: ${f.kind || 'request'} dots ${stops.join(' → ')}${end}`);
+        const label = flowLabel(f);
+        items.push(`Moving: ${kindWord[f.kind] || `${f.kind || 'request'} dots`}${label ? ` “${label}”` : ''} ${stops.join(' → ')}${end}`);
       }
       if (plan.panel) items.push(`${plan.panel.title || 'Summary'}: ${plan.panel.lines.map((l) => String(l).replace(/^[=!#] /, '').replace(/\s+/g, ' ')).join('; ')}`);
       if (plan.bubble) items.push(`Note beside ${name(plan.bubble.at)}: ${plan.bubble.text}`);
@@ -1365,6 +1618,9 @@ Diorama.defineStage('iso', (kit) => {
       const n = META[k].name, sc = SCENES[k].scene || {}, show = sc.show || [], links = sc.links || {};
       for (const id of show) if (!NODES[id]) warn(`${n}: scene.show names unknown node "${id}" (rule 1)`);
       for (const id of Object.keys(sc.state || {})) if (!NODES[id]) warn(`${n}: scene.state names unknown node "${id}" (rule 1)`);
+      for (const [id, st] of Object.entries(sc.state || {})) {
+        if (st.motion !== undefined && !MOTIONS.includes(st.motion)) warn(`${n}: scene.state.${id}.motion ${JSON.stringify(st.motion)} is not one of ${MOTIONS.join(', ')}, so nothing moves (rule 11)`);
+      }
       if (sc.bubble) {
         const at = sc.bubble.at;
         if (!NODES[at]) warn(`${n}: scene.bubble names unknown node "${at}" (rule 1)`);
@@ -1375,10 +1631,13 @@ Diorama.defineStage('iso', (kit) => {
         const L = LINKS[id];
         if (!L) warn(`${n}: scene.links names unknown link "${id}" (rule 1)`);
         else if (!show.includes(L.from) || !show.includes(L.to)) warn(`${n}: link "${id}" is shown but "${show.includes(L.from) ? L.to : L.from}" is not (rule 2)`);
+        const badge = links[id] && links[id].badge;
+        if (badge != null && badge !== '' && !knownGlyph(badge)) warn(`${n}: scene.links.${id}.badge ${JSON.stringify(badge)} is not a glyph name, so a dot is drawn (rule 11)`);
       }
       (sc.flows || []).forEach((f, j) => {
         const legs = (f.route || []).map((r) => ({ id: String(r).replace(/^~/, ''), rev: String(r).startsWith('~') }));
         if (!legs.length) warn(`${n}: flow ${j + 1} has an empty route`);
+        if (f.kind !== undefined && !KINDS.includes(f.kind)) warn(`${n}: flow ${j + 1} has kind ${JSON.stringify(f.kind)}, which is not one of ${KINDS.join(', ')}; it is drawn as a request (rule 11)`);
         for (const l of legs) {
           if (!LINKS[l.id]) warn(`${n}: flow ${j + 1} uses unknown link "${l.id}" (rule 1)`);
           else if (!(l.id in links)) warn(`${n}: flow ${j + 1} uses link "${l.id}", which is not shown in this step (rule 2)`);
@@ -1435,6 +1694,7 @@ Diorama.defineStage('iso', (kit) => {
         if (stackOf(n, pr).length) min = Math.min(min, 10.5);
       }
       if (Object.keys(plan.labels).length) min = Math.min(min, 9.5);
+      if (flowLabels(k).length) min = Math.min(min, 9);
       if (plan.bubble) min = Math.min(min, BUBBLE.size);
       return min;
     }
@@ -1447,9 +1707,9 @@ Diorama.defineStage('iso', (kit) => {
         const n = NODES[id], pr = plan.props[id];
         return [id, { ...pr, load: n.type === 'db' ? pr.load ?? 0 : pr.load, count: n.type === 'crowd' || n.type === 'queue' ? pr.count : null }];
       });
-      const links = plan.linkIds.slice().sort().map((id) => [id, linkStyle(k, id), linkText(k, id)]);
+      const links = plan.linkIds.slice().sort().map((id) => [id, linkStyle(k, id), linkText(k, id), linkBadge(k, id)]);
       const flows = flowList(k, (id) => plan.linkIds.includes(id)).map((fl) => JSON.stringify([fl.kind, fl.legs.map((l) => (l.rev ? '~' : '') + l.id),
-        !!fl.f.bounce, num(fl.f.rate, .8), num(fl.f.speed, 1), clamp(Number(fl.f.fail) || 0, 0, 1), Number(fl.f.hold) || 0])).sort();
+        !!fl.f.bounce, num(fl.f.rate, .8), num(fl.f.speed, 1), clamp(Number(fl.f.fail) || 0, 0, 1), Number(fl.f.hold) || 0, flowLabel(fl.f)])).sort();
       const panel = plan.panel ? [String(plan.panel.title || ''), plan.panel.lines.map(String)] : null;
       const bubble = plan.bubble ? [plan.bubble.at, plan.bubble.text] : null;
       return JSON.stringify({ props, links, flows, panel, bubble });
@@ -1460,6 +1720,20 @@ Diorama.defineStage('iso', (kit) => {
       const out = [];
       for (const [id, L] of Object.entries(LINKS)) {
         if (!NODES[L.from] || !NODES[L.to]) out.push(`link "${id}" joins a node that does not exist (rule 1)`);
+      }
+      return out;
+    }
+
+    // Values the stage does not know (rule 11): an actor's look, a building's form, a link's badge.
+    function values() {
+      const out = [];
+      for (const [id, n] of Object.entries(NODES)) {
+        if (n.look !== undefined && n.type !== 'actor') out.push(`node "${id}": "look" belongs to an actor, so it is ignored (rule 11)`);
+        else if (n.look !== undefined && !LOOKS.includes(n.look)) out.push(`node "${id}": look ${JSON.stringify(n.look)} is not one of ${LOOKS.join(', ')}; the plain person is drawn (rule 11)`);
+        if (n.type === 'building' && n.form !== undefined && !FORMS.includes(n.form)) out.push(`node "${id}": form ${JSON.stringify(n.form)} is not one of ${FORMS.join(', ')}; an office is drawn (rule 11)`);
+      }
+      for (const [id, L] of Object.entries(LINKS)) {
+        if (L.badge != null && L.badge !== '' && !knownGlyph(L.badge)) out.push(`link "${id}": badge ${JSON.stringify(L.badge)} is not a glyph name, so a dot is drawn (rule 11)`);
       }
       return out;
     }
@@ -1491,6 +1765,14 @@ Diorama.defineStage('iso', (kit) => {
     // The objects scene k shows (zones are floor, not objects), and whether any scene puts a
     // number on the picture (a tag with a digit in it).
     const objects = (k) => ((SCENES[k].scene || {}).show || []).filter((id) => NODES[id] && NODES[id].type !== 'zone');
+    // The travelling labels of scene k's flows, and the kinds of packet it moves (a flow that
+    // bounces also moves a response).
+    function flowLabels(k) { return ((SCENES[k].scene || {}).flows || []).map(flowLabel).filter(Boolean); }
+    function kinds(k) {
+      const out = new Set();
+      for (const fl of flowList(k, (id) => plans[k].linkIds.includes(id))) { out.add(fl.kind); if (fl.f.bounce) out.add('response'); }
+      return [...out];
+    }
     const numbers = () => SCENES.some((s) => Object.values((s.scene || {}).state || {}).some((st) => isObject(st) && Array.isArray(st.tags) && st.tags.some((t) => /\d/.test(String(t && t.text)))));
 
     // Scene k settled, at the reference stage size or another { W, H }.
@@ -1506,10 +1788,10 @@ Diorama.defineStage('iso', (kit) => {
     // The bubble scene k draws ({ at, text }), or null.
     const bubble = (k) => (plans[k].bubble ? { at: plans[k].bubble.at, text: plans[k].bubble.text } : null);
 
-    const model = { shapes, sceneShapes, reference: { W: REF.W, H: REF.H }, wiring, rules, spacing, layout, signature, objects, numbers, bubble, describe, still };
+    const model = { shapes, sceneShapes, reference: { W: REF.W, H: REF.H }, wiring, values, rules, spacing, layout, signature, objects, numbers, bubble, flowLabels, kinds, describe, still };
     internals.set(model, {
       NODES, LINKS, SCENES, plans, groupBounds, groupIndex, queueCaps, linkGeom, hasHead, linkStyle, linkText, linkLabelSpec, depthOf, fadeOutOf, fadeInOf,
-      overlayFor, arrowPath, panelRows, panelLayout, panelSvg, flowList, chevronsSvg, planCameras, describe,
+      overlayFor, arrowPath, panelRows, panelLayout, panelSvg, flowList, chevronsSvg, planCameras, describe, linkBadge, badgeAt,
     });
     return model;
   }
@@ -1523,6 +1805,7 @@ Diorama.defineStage('iso', (kit) => {
     const M = internals.get(model);
     const { NODES, LINKS, SCENES, plans } = M;
     const { queueCaps, linkGeom, hasHead, linkStyle, linkText, linkLabelSpec, depthOf, fadeOutOf, fadeInOf, overlayFor, arrowPath, panelRows, panelLayout, panelSvg, flowList, chevronsSvg } = M;
+    const { linkBadge, badgeAt } = M;
     const R = {};
     for (const el of host.querySelectorAll('[data-ref]')) R[el.dataset.ref] = el;
     const $ = (name) => R[name];
@@ -1632,7 +1915,7 @@ Diorama.defineStage('iso', (kit) => {
       } else {
         texts.push({ label: e.to.label, sub: e.to.sub, a: 1 });
       }
-      return { lift: c.lift, load: c.load, heat: c.heat, dead: c.dead, dim: c.dim, count: c.count, texts };
+      return { lift: c.lift, load: c.load, heat: c.heat, dead: c.dead, dim: c.dim, count: c.count, motion: e.to.motion, texts };
     }
 
     function renderEnt(e) {
@@ -1653,12 +1936,14 @@ Diorama.defineStage('iso', (kit) => {
       const ig = svgEl('g', {}, g);
       // A wide invisible stroke under the line, so a thin link is easy to point at.
       const hit = svgEl('path', { class: 'lk-hit' }, ig);
+      const sleeve = svgEl('g', { class: 'deco' }, ig);
       const line = svgEl('path', { class: 'lk' }, ig);
       const head = svgEl('path', { class: 'ah' }, ig);
       const mark = svgEl('g', { class: 'deco' }, ig);
       const lg = svgEl('g', { class: 'link-label', 'data-id': id }, layer.over);
       const geo = svgEl('path', { d: geom.d, fill: 'none' }, layer.geo);
       const lk = { id, geom, g, ig, hit, line, head, mark, lg, geo, glen: geo.getTotalLength() || geom.len, draw: 0, op: 1, style: 'solid', text: '', textFrom: null, posFrom: null, lswap: 1, pos: null, target: null, dirty: true, leaving: false };
+      Object.assign(lk, { sleeve, badge: '' });
       lks.set(id, lk);
       markLink(lk);
       return lk;
@@ -1683,13 +1968,14 @@ Diorama.defineStage('iso', (kit) => {
         lk.line.setAttribute('d', roundLine(trimPts(g.pts, 0, Math.max(.5, end)), 9));
       }
       lk.hit.setAttribute('d', lk.line.getAttribute('d'));
+      lk.sleeve.innerHTML = lk.style === 'tunnel' && lk.draw > .001 ? sleeveSvg(lk.line.getAttribute('d')) : '';
       const headA = head ? clamp((lk.draw - .97) / .03, 0, 1) : 0;
-      lk.head.setAttribute('class', `ah${lk.style === 'off' ? ' off' : ''}`);
+      lk.head.setAttribute('class', `ah${headClass(lk.style)}`);
       lk.head.setAttribute('d', headA > 0 ? arrowPath(g.tip, g.dir) : '');
       lk.head.setAttribute('opacity', n2(headA));
       lk.mark.innerHTML = lk.style === 'cut' && lk.draw > .5 ? crossMark(g.mid.p, clamp((lk.draw - .5) * 4, 0, 1)) : '';
       const a = lk.op * clamp((lk.draw - .6) / .4, 0, 1);
-      let s = '';
+      let s = lk.badge ? badgeSvg(badgeAt(lk.id, lk.style), lk.badge, lk.style, lk.op * clamp((lk.draw - .5) * 4, 0, 1)) : '';
       if (lk.textFrom && lk.lswap < 1 && lk.posFrom) s += pillSvg(lk.posFrom[0], lk.posFrom[1], linkLabelSpec(lk.textFrom, lk.style), a * fadeOutOf(lk.lswap));
       if (lk.text && lk.pos) s += pillSvg(lk.pos[0], lk.pos[1], linkLabelSpec(lk.text, lk.style), a * (lk.textFrom && lk.lswap < 1 ? fadeInOf(lk.lswap) : 1));
       lk.lg.innerHTML = s;
@@ -1849,7 +2135,7 @@ Diorama.defineStage('iso', (kit) => {
         for (const lk of [...lks.values()]) if (!vis.has(lk.id)) removeLink(lk);
         for (const id of vis) {
           const lk = lks.get(id) || makeLink(id);
-          Object.assign(lk, { leaving: false, draw: 1, op: 1, style: linkStyle(i, id), text: linkText(i, id), textFrom: null, lswap: 1, dirty: true });
+          Object.assign(lk, { leaving: false, draw: 1, op: 1, style: linkStyle(i, id), text: linkText(i, id), badge: linkBadge(i, id), textFrom: null, lswap: 1, dirty: true });
           lk.target = plan.labels[id] || null; lk.pos = lk.target;
         }
         for (const h of hud.old) h.g.remove();
@@ -1932,12 +2218,12 @@ Diorama.defineStage('iso', (kit) => {
       }
       let j = 0;
       for (const id of plan ? plan.linkIds : []) {
-        const style = linkStyle(i, id), text = linkText(i, id), target = plan.labels[id] || null;
+        const style = linkStyle(i, id), text = linkText(i, id), badge = linkBadge(i, id), target = plan.labels[id] || null;
         let lk = lks.get(id);
         if (lk) {
           if (lk.leaving) { lk.leaving = false; tween(lk, 'op', 1, LINK_OUT, { owner: lk, delay: tMove }); }
           if (lk.draw < 1) tween(lk, 'draw', 1, LINK_DRAW, { owner: lk, delay: tMove });
-          if (lk.style !== style) { lk.style = style; lk.dirty = true; }
+          if (lk.style !== style || lk.badge !== badge) { lk.style = style; lk.badge = badge; lk.dirty = true; }
           if (lk.text !== text) {
             lk.textFrom = lk.text; lk.posFrom = lk.pos; lk.text = text; lk.pos = target; lk.lswap = 0;
             tween(lk, 'lswap', 1, MOVE, { owner: lk, delay: tMove, ease: linear });
@@ -1947,7 +2233,7 @@ Diorama.defineStage('iso', (kit) => {
           continue;
         }
         lk = makeLink(id);
-        Object.assign(lk, { style, text, target, pos: target, draw: 0, op: 1 });
+        Object.assign(lk, { style, text, badge, target, pos: target, draw: 0, op: 1 });
         const L = LINKS[id];
         const land = Math.max(ents.get(L.from) ? ents.get(L.from).landAt : 0, ents.get(L.to) ? ents.get(L.to).landAt : 0);
         const delay = land + 60 + 90 * j++;
@@ -1971,6 +2257,7 @@ Diorama.defineStage('iso', (kit) => {
         if (token !== stageToken || !plan) return;
         startFlows(i);
         changed.forEach(spotlight);
+        shake(plan.show.filter((id) => plan.props[id].hit));
       });
       return end;
     }
@@ -2002,10 +2289,31 @@ Diorama.defineStage('iso', (kit) => {
       layer.fx.innerHTML = '';
     }
 
+    // An object that is struck in this scene (state "hit") shakes once, when the scene has
+    // arrived. Not with reduced motion.
+    function shake(ids) {
+      if (reduce) return;
+      const groups = ids.map((id) => ents.get(id)).filter((e) => e && !e.leaving).flatMap((e) => [e.g, e.og]);
+      // Off, a style flush, then on again: the animation starts over (an SVG group has no offsetWidth to read).
+      for (const g of groups) g.classList.remove('is-hit');
+      if (groups.length) svg.getBoundingClientRect();
+      for (const g of groups) g.classList.add('is-hit');
+    }
+
     function setPacketKind(p, kind) {
       if (p.kind === kind) return;
       p.kind = kind;
       p.shape.innerHTML = packetShape(kind);
+    }
+
+    // A packet takes the kind of the leg it is on. Inside an encrypted tunnel it is muted, and its
+    // label (the flow's "label") travels on the way out only.
+    function setPacketLeg(p) {
+      const leg = p.legs[p.k], lk = lks.get(leg.id);
+      setPacketKind(p, leg.kind);
+      p.g.classList.toggle('muted', !!lk && lk.style === 'tunnel');
+      if (p.tag) p.tag.style.display = p.k > p.turn ? 'none' : '';
+      markPacket(p);
     }
 
     function spawn(fl) {
@@ -2014,9 +2322,10 @@ Diorama.defineStage('iso', (kit) => {
       if (fl.f.bounce) for (let k = fl.legs.length - 1; k >= 0; k--) legs.push({ id: fl.legs[k].id, rev: !fl.legs[k].rev, kind: 'response' });
       const g = svgEl('g', { class: 'pk', style: 'opacity:0' }, layer.packets);
       const shape = svgEl('g', {}, g);
-      const p = { fl, legs, turn, k: 0, s: 0, wait: 0, g, shape, kind: null };
-      setPacketKind(p, legs[0].kind);
-      markPacket(p);
+      const label = flowLabel(fl.f), tag = label ? svgEl('g', {}, g) : null;
+      if (tag) tag.innerHTML = packetLabel(label);
+      const p = { fl, legs, turn, k: 0, s: 0, wait: 0, g, shape, tag, kind: null };
+      setPacketLeg(p);
       placePacket(p, legPoint(lks.get(legs[0].id), legs[0], 0));
       nextFrame(() => { if (!p.dead && p.wait <= 0) g.style.opacity = 1; });
       packets.push(p);
@@ -2056,8 +2365,7 @@ Diorama.defineStage('iso', (kit) => {
           if (p.wait > 0) continue;
           p.g.classList.remove('held');
           p.k += 1; p.s = 0;
-          setPacketKind(p, p.legs[p.k].kind);
-          markPacket(p);
+          setPacketLeg(p);
           p.g.style.opacity = 1;
         }
         const leg = p.legs[p.k], lk = lks.get(leg.id);
@@ -2068,7 +2376,12 @@ Diorama.defineStage('iso', (kit) => {
           // A broken link cannot deliver: the dot dies at the break.
           fxBurst(legPoint(lk, leg, L / 2), leg.id); killPacket(p); packets.splice(q, 1); continue;
         }
-        if (p.s < L) { placePacket(p, legPoint(lk, leg, p.s)); continue; }
+        if (p.s < L) {
+          placePacket(p, legPoint(lk, leg, p.s));
+          // The label fades at both ends of a link, where it would slip under an object.
+          if (p.tag) p.tag.style.opacity = n2(clamp(Math.min(p.s, L - p.s) / 30, 0, 1));
+          continue;
+        }
         const endPt = legPoint(lk, leg, L);
         placePacket(p, endPt);
         if (p.k === p.turn && Math.random() < (Number(p.fl.f.fail) || 0)) { fxBurst(endPt, leg.id); killPacket(p); packets.splice(q, 1); continue; }
@@ -2081,12 +2394,14 @@ Diorama.defineStage('iso', (kit) => {
 
     // Reduced motion: each flow becomes still chevrons along its links.
     function drawChevrons() {
-      const g = svgEl('g', { class: 'chev' }, layer.packets);
-      g.innerHTML = chevronsSvg(flows, (leg) => {
+      const g = svgEl('g', { class: 'chev' }, layer.packets), top = svgEl('g', { class: 'chev' }, layer.fx);
+      const parts = chevronsSvg(flows, (leg) => {
         const lk = lks.get(leg.id), [lo, hi] = legRange(lk);
         return { L: hi - lo, at: (s) => legPoint(lk, leg, s) };
-      }, (id) => lks.get(id).style === 'cut');
-      for (const c of g.querySelectorAll('[data-link]')) markFx(c, c.dataset.link);
+      }, (id) => lks.get(id).style === 'cut', (id) => !!lks.get(id).badge);
+      g.innerHTML = parts.arrows;
+      top.innerHTML = parts.packets;
+      for (const c of [...g.querySelectorAll('[data-link]'), ...top.querySelectorAll('[data-link]')]) markFx(c, c.dataset.link);
     }
 
     /* ---------- Frame loop ---------- */

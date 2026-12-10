@@ -11,6 +11,7 @@ Use these examples when choosing how a reader should explore a subject. They are
 
 ## References for specific reader actions
 
+- **Show what each object is doing — [Well-Kept Secrets](https://well-kept-secrets.vercel.app/), Dilum Sanjaya.** Illustrated people and buildings stand beside the machines, a router radiates, an attacked link marches in red and a sealed envelope travels with its name. The reference for the stage's `motion`, `look`, `building`, object packets, travelling labels and link badges (engine 0.8.0); the drawings and code in Diorama are its own.
 - **Connect code to a physical result — [Learn Arduino](https://learn-arduino-red.vercel.app/), Dilum Sanjaya.** Wire an LED on a 3D board, then run the code and watch the LED. For a Lab, give the reader a visible way to check their prediction.
 - **Read the same circuit two ways — [Learn ESP32](https://learn-esp32.vercel.app/), Dilum Sanjaya.** Use the 3D board to study where a wire goes and the schematic to see what it connects. A useful pairing when physical layout alone makes a connection hard to follow.
 - **Follow a physical procedure — [Backcountry 101](https://backcountry-101.vercel.app/), Dilum Sanjaya.** Look at the lean-to lesson as a reference for self-assembly: what does the reader need to see about each part’s position for the next step to make sense?

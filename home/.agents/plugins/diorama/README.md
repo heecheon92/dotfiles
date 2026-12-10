@@ -135,6 +135,12 @@ agent will propose the rest.
   - tracing: point at an object, focus it with Tab or tap it, and it stays bright with its
     links and the objects they lead to while the rest of the scene dims; point at a link to
     see its two ends;
+  - a picture that shows what each thing is doing: a router radiating, a server working, an
+    alarm ringing, a link under attack marching in red, an encrypted link drawn as a tunnel.
+    People can be illustrated figures, a hooded attacker or a small bot, and a bank, an office
+    or a house can stand beside the machines. What travels can be an envelope with a lock, a
+    key, a document or a marked harmful packet, with a short name riding along. Pause stops
+    all of it, and nothing moves if you have asked your system for reduced motion;
   - a theme button: light, dark, or follow the system. It is in the top right corner of a
     single page, and in the map and the top bar of a collection. The choice is kept in the
     reader's browser.
@@ -257,8 +263,8 @@ If you remember three things:
 
 ## Limits
 
-- The stage draws machines, stored data, devices, people, crowds, queues and zones, with
-  links and moving dots between them. It does not draw charts, timelines, formulas or 3D
+- The stage draws machines, stored data, devices, people, buildings, crowds, queues and zones, with
+  links and moving dots or small objects between them. It does not draw charts, timelines, formulas or 3D
   objects. A walkthrough that needs those needs a custom stage; `diorama-maker` describes
   how such stages are built but does not provide one.
 - Try-it steps offer preset values only. There is no free input, no open exercise and
@@ -275,7 +281,7 @@ If you remember three things:
 ## Maintaining
 
 The engine has one source, `skills/diorama-maker/assets/collection/engine/` (version
-0.7.0), in three layers. The shell (`diorama.js`, `diorama.css`) is the page around a
+0.8.0), in three layers. The shell (`diorama.js`, `diorama.css`) is the page around a
 walkthrough: the collection, search, progress and links. The stage (`stage-iso.*`) draws
 the isometric picture. The template (`template-story.*`) is the step story, the only
 template today. `skills/diorama-maker/references/templates.md` describes the contracts
