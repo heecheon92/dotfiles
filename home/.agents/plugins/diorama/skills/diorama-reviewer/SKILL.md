@@ -48,7 +48,8 @@ Do the passes in this order. The first one cannot be repeated once you have read
    off or too small to read, and numbers that do not match what the picture shows. Then
    go back to the walkthrough: choose every option of every try step, and step through
    once more slowly, watching each transition. Check every item in the "Stage" and "Try
-   steps" parts of the rubric.
+   steps" parts of the rubric. For a walkthrough with `"template": "tables"` use the
+   "Tables walkthroughs" part instead, and `tables-schema.md` for its sheet and data.
 3. **Numbers pass.** Now read the data file. Check that every number on the stage, in a
    counter, in the text and in a verdict is a `sources` claim or follows from those claims
    by arithmetic, and redo one derivation by hand; write it in the review. Use the

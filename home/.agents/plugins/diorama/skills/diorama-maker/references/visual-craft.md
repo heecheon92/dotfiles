@@ -9,7 +9,10 @@ stage, and when a sheet shows an overlap or a scene that looks lost.
 In the engine, the first half is two layers: the isometric stage (`engine/stage-iso.js`,
 `.css`: projection, objects, links, dots, camera, tracing) and the page of the `story`
 template around it (`engine/template-story.js`, `.css`: step transitions, numbers and text
-around the stage). `templates.md` holds the contract between them. The trace and 3D stages
+around the stage). `templates.md` holds the contract between them. "Flat board stage"
+describes the engine's second stage (`engine/stage-flat.js`, `.css`) and the page of the
+`tables` template around it (`engine/template-tables.js`, `.css`). "Colour schemes" describes
+the named sets of colours either stage can be drawn in. The trace and 3D stages
 below are not in the engine. Drawing state on the object is a rule for every template.
 
 ## What "rich" is made of
@@ -292,6 +295,193 @@ not with the floor colour. Shadows become black.
 
 The page opens in the system's theme. The reader can fix it to light or dark with the theme
 button, which the shell draws on every page.
+
+## Flat board stage (tables walkthroughs)
+
+For rows, not machines: tables, the screen that shows them and the code between. Plain
+inline SVG and one `requestAnimationFrame` loop, like the isometric stage, in the same
+language: paper, ink outlines, hard offset shadows, the engine's monospace, its tones and
+glyphs. Nothing is projected; one grid unit is 20 px, and a node's `x`, `y` is its top left
+corner. `assets/walkthrough-tables.html` implements it with these values.
+
+### What is drawn
+
+- **Floor:** a faint 20 px grid with a stronger line every fifth, so distances read at a glance.
+- **Zone:** a dashed rounded area (radius 14) with its name in 10.5 px capitals at the top
+  left. Zones say where a thing lives: the database, the result of this query, the app.
+- **Table card:** paper, a 1.4 px ink outline, a 3 px hard shadow, radius 12. A 24 px tile
+  in the table's colour holds its glyph; then the name (13.5 px, bold), a count badge, a
+  rule, the column names in 9.5 px capitals and the rows: 26 px tall, 5 px apart, 12 px text.
+- **Key chip:** a cell of a key column is a small rounded chip. One value of one key has
+  one colour wherever it appears, so the eye joins `person_id 3` to `id 3` before a line
+  does. Eight pastel colours; the value is always written in the chip, so colour is never
+  the only signal. A missing value is a dashed `NULL` chip.
+- **App window:** three dots and an address bar, a heading, a line under it, optional
+  filter chips (the active one inked), then item cards: a round avatar letter, a title, a
+  smaller line, a value at the right. An optional footer is a label with one value.
+- **Note:** a dashed card of "label → value" lines, for a count that belongs to no table.
+- **Bubble:** a rounded pill pinned 11 px above a node with a short tail: a tick on green
+  (ok), a triangle on amber (warn), an "i" on blue (info), then at most eight words.
+
+### State on the row
+
+Each state has a shape of its own as well as a colour, and all four survive a greyscale print.
+
+| State | Drawing | Use it for |
+|---|---|---|
+| none | pale fill, thin outline | a row that is simply there |
+| `picked` | the table's colour, a 1.9 px outline, a hard shadow, bold text | the rows this step is about |
+| `dim` | no fill, a faint outline, grey text, chips at half strength | rows this step has set aside |
+| `new` | the table's colour and a green plus mark at the right corner | a row just written or produced |
+| `gone` | dashed outline, grey text, a red line through it; not counted in the badge | a row just removed |
+
+The app has three states: `empty` (a dashed box that says nothing is loaded), `loading`
+(grey placeholder cards that pulse) and `filled` (its cards). Show `loading` only between
+the request and the answer.
+
+### Links
+
+- Thin curves (1.8 px) with a small dot at the start and an arrowhead at the end, drawn
+  over the cards, each on a 5 px casing in the floor's colour so it reads over floor and
+  card alike.
+- Three kinds, told apart by their dashes, not their colour: `key` solid (this row points at
+  that row), `feed` dashed (this result row becomes that card), `scan` dotted and marching
+  (rows being read).
+- A link leaves the side of its start that faces its end and arrives level. When one end
+  sits above the other it goes round their right sides, never through what lies between.
+- `"dot": true` sends an amber dot along the link, about once every 1.5–2 s, for as long as
+  the step is shown. Give dots to the links the step is about, not to all of them.
+- Put two tables whose rows point at each other side by side, 3–4 units apart, so the links
+  have room to fan out. More than about eight links in one step is a tangle: pick rows first.
+
+### Motion
+
+Moving to a step redraws the board; what the step before did not have comes in, in this order.
+
+| What | How | When | Duration |
+|---|---|---|---|
+| zones, cards | fade and rise 5 px | first, 70 ms apart | 380 ms |
+| rows | pop in (rise 5 px, scale from 0.94, slight overshoot) | after the cards, 70 ms apart; the count badge counts up meanwhile | 300 ms |
+| picked or removed rows | one green ring that widens and fades | with the rows | 750 ms |
+| links | drawn from their start; the arrowhead appears at the end, then the dots start | after the rows, 110 ms apart | 480 ms |
+| app cards | pop in | after the links, 90 ms apart | 320 ms |
+| bubbles | drop in from 6 px above | last, 120 ms apart | 300 ms |
+| what has left | fades out with the old drawing | at once | 200 ms |
+
+In the page around the board, the band behind the highlighted code lines slides to the new
+lines (400 ms), a phase that has just run eases in, new rows of the result card rise in
+after the board's rows, and the explanation slides as in a step story.
+
+Pause stops all of it on one clock, the travelling dots and the marching dashes included.
+Replay shows the step before at once and plays the arrival again. With reduced motion the
+board is drawn settled: no entrances, no dots, no marching, and the code band moves at once.
+The sheet's stills are the same settled drawing.
+
+### Camera
+
+One framing for the whole walkthrough: everything any step shows, with 12 px around it, at
+no more than 1.25×. The board therefore never moves between steps; only its contents
+change. The reader's camera is the isometric stage's: drag to pan, the wheel (in the
+desktop layout) or a pinch to zoom from 0.5× to 4×, `+` `-` `F` and three buttons, a
+double-click to zoom in on a point or back out. A step change returns to the whole board.
+
+On a phone the board keeps a scale of at least 0.72 and scrolls sideways, and each step
+scrolls it to what that step changed. Elsewhere on a page that scrolls, the board is as tall
+as its shape needs at the width it has.
+
+### Taste, with numbers
+
+- Reading order follows the data: the database at the left, the result beside or under it,
+  the app at the right. The reader's eye then moves the way the rows do.
+- Keep the board near 50 × 26 units. At about 1,100 px of page width that draws 12 px row
+  text at 8–9 px; larger boards push it under 8 px, which the checks note.
+- At most four tables and one app. Three to six rows a table: enough to show a pattern, few
+  enough to read every cell.
+- One table, one colour, for the whole collection; grey for a result, whose cells borrow the
+  colours of the tables they came from (`from`).
+- One or two bubbles a step, each a count the board itself shows.
+- The code card shows about four lines at the smallest desktop size before it scrolls; it
+  scrolls to the highlighted lines by itself. Keep the code to about eight lines of 50 characters.
+
+### Dark mode
+
+These are the `paper` scheme's values; "Colour schemes" describes `clay`, whose dark board
+has dark cards. The floor turns navy and the zones a slightly lighter navy with pale dashes and titles.
+Table cards, the app window and notes stay light (`--fl-paper`), a step deeper than in light
+mode, with dark ink on them, as objects do on the isometric stage. Links turn pale with a
+navy casing. Bubbles, the code card and the result card follow the page: navy with light
+text. Text on every one of these surfaces keeps a contrast of at least 4.5 to 1.
+
+## Colour schemes
+
+A scheme is a named set of colours for everything the engine draws: the page, both stages
+and both templates, each in a light and a dark form. It changes colours and nothing else:
+not the layout, not a drawing, not a meaning. A walkthrough chooses one with `"scheme"`, a
+collection sets the one its walkthroughs get when they name none, and the reader's theme
+button picks light or dark within it.
+
+A scheme is independent of the template. Every scheme is built and checked for the
+isometric stage and the flat board alike, so `story` in `clay` and `tables` in `paper` are
+as much a part of the set as the other two combinations.
+
+| Scheme | Light | Dark | What stands out |
+|---|---|---|---|
+| `paper` (default) | warm paper `#f3eadf`, brown-black ink, pastel objects | deep navy `#111929`; objects, tables and the app window stay light | soft; a pale green marks the primary button and the current step |
+| `clay` | cool stone `#f3f0e9`, near-black ink `#1f1d1a` | warm charcoal `#141311`; isometric objects stay light, the flat board's cards turn dark with pale outlines | one coral accent `#e8714f` on the primary button, the current item and step; teal as its blue, amber for highlights; the code card is dark in both themes |
+
+`clay` follows the palette of [Well-Structured Queries](https://well-structured-queries.vercel.app)
+(see `TEMPLATE-REFERENCES.md`): its page, surfaces, ink, coral, teal, amber, status colours
+and code card. The six object colours, the tone pairs and everything on the isometric stage
+are derived to sit with those.
+
+### Choosing one
+
+Choose the scheme for the reader and the setting, apart from the template, and say in one
+line why. `paper` is quiet and suits long reading, teaching material and a bright room.
+`clay` has more contrast and one strong accent; it suits product and engineering subjects,
+a page shown beside code or a dark interface, and a set that wants to look like a tool. A
+collection may keep one scheme, so the reader learns the page once, or give one walkthrough
+another to set it apart; both are fine when it is a choice.
+
+What does not change with the scheme:
+
+- **A colour's meaning.** `blue`, `orange`, `yellow`, `green`, `violet` and `gray` are roles.
+  A scheme decides what its blue looks like (in `clay` it is a teal); the walkthrough keeps
+  one colour per kind of thing across the collection.
+- **A tone's meaning.** Green is fine, amber a warning or a highlight, red trouble, in
+  every scheme.
+- **Contrast.** Text is at least 4.5:1 on its surface.
+
+### How a scheme is built
+
+`engine/schemes.css` holds one block pair per scheme, `:root[data-scheme="clay"]` and
+`:root[data-scheme="clay"][data-theme="dark"]`, and its header lists every variable a scheme
+must set with what it colours: 156, in four groups (the shell, the isometric stage,
+the flat board, the tables page). `paper` is not in that file; it is the values in the
+engine's own stylesheets. The shell sets `data-scheme` on `<html>` while a walkthrough is
+shown and removes it for `paper`.
+
+To add a scheme:
+
+1. Copy a whole scheme in `schemes.css`, both blocks, and rename it. Start from five
+   decisions: the page and its two surfaces, the ink, one accent, and how the six object
+   colours relate to the accent. Derive the rest: each object colour needs a pale and a
+   deeper value (top and side of an isometric object; a picked row and a glyph tile on the
+   flat board), each tone a background and a text colour.
+2. Decide the dark form's cards. Isometric objects must stay light in dark mode, because
+   their sheen and bevels are white; the flat board's cards may be light (`paper`) or dark
+   (`clay`), as long as `--fl-ink`, the chips and the table colours follow.
+3. Add the name to `SCHEMES` in `diorama.js` and a row to `catalogue.md` and to the table above.
+4. Run `python3 tools/check-schemes.py -v`. It fails on a missing variable, on one set for
+   one theme only, and on any of about 130 text-on-surface pairs under 4.5:1, in either theme.
+5. Look at it: one `story` and one `tables` walkthrough, light and dark, and their sheets.
+   The check measures contrast, not whether two table colours can be told apart or whether
+   the accent fights the red of trouble.
+
+`paper` itself has ten pairs under 4.5:1 (its secondary text on the page and cards, the
+number of the current item, three second lines on dark-mode objects). They are pinned in
+the check at their measured values and kept, so that existing pages do not change; a new
+scheme gets no such allowance.
 
 ## Network trace stage (trace walkthroughs)
 

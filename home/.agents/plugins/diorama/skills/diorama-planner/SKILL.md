@@ -65,6 +65,10 @@ as its `sources` field.
 Either way, propose the **smallest set that serves the purpose**, and list further
 candidates separately as "later". Three good walkthroughs beat twelve planned ones.
 
+Templates and colour schemes are sets to mix from, chosen per item and apart from each
+other (`references/outline.md`, "Choose a template and a colour scheme for each item"); say
+with the outline which you propose and why.
+
 Present the outline in the conversation as a table (format in `references/outline.md`):
 sections, and for each item its title, the one question it answers, the concrete case it
 follows, the thing that moves, the number that answers the question, and what it needs the

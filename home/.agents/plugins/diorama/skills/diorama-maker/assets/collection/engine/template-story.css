@@ -227,7 +227,7 @@
 .step-btn:hover .dot-n { border-color: var(--ink); color: var(--ink); }
 .step-btn.past .dot-n { border-color: var(--ink); color: var(--ink); background: var(--card-2); }
 .step-btn.past .step-short { color: var(--ink-2); }
-.step-btn.current .dot-n { border-color: var(--ink); color: var(--ink); background: var(--green-b); transform: scale(1.1); box-shadow: 0 2px 0 var(--drop); }
+.step-btn.current .dot-n { border-color: var(--ink); color: var(--accent-ink); background: var(--accent); transform: scale(1.1); box-shadow: 0 2px 0 var(--drop); }
 .step-btn.current .step-short { color: var(--ink); font-weight: 800; }
 .step-btn .try-mark { position: absolute; top: 0; left: calc(50% + 7px); width: 10px; height: 10px; border: 1.3px solid var(--ink); border-radius: 2.5px; background: var(--amber-b); transform: rotate(45deg); }
 

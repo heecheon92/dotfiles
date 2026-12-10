@@ -5,7 +5,8 @@ them together: a course, an onboarding guide, a set of incident reviews, an expl
 library. The folder is self-contained. It opens from disk without a server, needs no build
 step and no network, and can be zipped, hosted as static files or committed to a repository.
 
-A single walkthrough does not need a collection: use `assets/walkthrough.html`.
+A single walkthrough does not need a collection: use `assets/walkthrough.html`, or
+`assets/walkthrough-tables.html` for the `tables` template.
 
 ## Folder layout
 
@@ -16,10 +17,15 @@ A single walkthrough does not need a collection: use `assets/walkthrough.html`.
 ├── engine/
 │   ├── diorama.css       styles of the shell
 │   ├── diorama.js        the shell: collection, map, search, progress, links, loader
+│   ├── schemes.css       the colour schemes other than the default
 │   ├── stage-iso.css     styles of the isometric stage
 │   ├── stage-iso.js      the isometric stage: draws and animates the scene
+│   ├── stage-flat.css    styles of the flat board
+│   ├── stage-flat.js     the flat board: tables, an app screen, notes, links, bubbles
 │   ├── template-story.css  styles of the step story's page
 │   ├── template-story.js   the step story: steps, try steps, sheet, checks
+│   ├── template-tables.css styles of the tables story's page
+│   ├── template-tables.js  the tables story: steps, code card, result card, sheet, checks
 │   └── VERSION           the engine version this folder was created with
 ├── walkthroughs/
 │   └── <id>.js           one file per walkthrough
@@ -33,10 +39,12 @@ Create one by copying `assets/collection/` and then editing `collection.js`. Nev
 `index.html` or `engine/` inside a collection; to change the engine, change it in this skill
 and copy it over (see "Updating the engine").
 
-`index.html` loads only `engine/diorama.css` and `engine/diorama.js`. When a walkthrough
+`index.html` loads only `engine/diorama.css`, `engine/schemes.css` and `engine/diorama.js`. When a walkthrough
 opens, the shell loads the files of its template and stage from `engine/`, so `index.html`
-stays the same whatever the engine holds. The step story (`story`) on the isometric stage
-is the only template today; `templates.md` describes the layers.
+stays the same whatever the engine holds. There are two templates: the step story (`story`)
+on the isometric stage, which a walkthrough gets when it names none, and the tables story
+(`tables`) on the flat board, for data moving through tables, code and a screen. A
+collection may mix them; `templates.md` describes the layers.
 
 Data files are `.js`, not `.json`, because a page opened from disk may not fetch files.
 Each is one call with a JSON object as its only argument, so it stays machine-readable:
@@ -62,6 +70,7 @@ Write strict JSON inside the call: double quotes, no comments, no trailing comma
   "options": { "ordered": true, "progress": true, "showPlanned": true, "showDrafts": false },
   "labels": { "goals": "What you'll learn" },
   "explain": "inside",
+  "scheme": "paper",
   "sections": [
     {
       "id": "one-door",
@@ -85,6 +94,7 @@ Write strict JSON inside the call: double quotes, no comments, no trailing comma
 | `options.showPlanned` | `true`: items with status `planned` appear greyed out as "planned". `false`: they are hidden |
 | `options.showDrafts` | `true`: items that exist but are not approved are listed with a "draft" tag. `false`: only approved items are listed. Use `true` while building, `false` when sharing |
 | `explain` | optional: `"inside"` (default) puts each walkthrough's explanation in a pane inside the stage card; `"side"` puts it in a column of three cards beside the stage card. A walkthrough's own `explain` overrides it (see `walkthrough-schema.md`) |
+| `scheme` | optional: the colour scheme of the home view and of every walkthrough that names none: `"paper"` (default) or `"clay"` (`catalogue.md`). A walkthrough's own `scheme` overrides it, so one collection may mix schemes; the page, the map included, takes the scheme of the walkthrough on screen. An unknown name prints a `[diorama]` warning to the console and `paper` is used |
 | `labels` | optional heading overrides applied to every walkthrough (see `walkthrough-schema.md`), plus `sections` ("Sections"), `home` ("Overview"), `continue` ("Continue"), `planned` ("planned"), `draft` ("draft") |
 | `sections[]` | 1–9 groups. A collection with one section shows no section heading |
 | `sections[].items[]` | the walkthroughs in reading order: `id`, `title`, `summary`, `status`, optional `minutes` and `level` (used on cards, and by the walkthrough when it sets none itself) |
@@ -198,3 +208,14 @@ the numbers card. No existing file needs an edit; without `explain` the layout i
 of 0.6.0, with the steady buttons and the tinted numbers. An unknown `explain` in
 `collection.js` prints a `[diorama]` warning to the console; in a walkthrough it is reported
 in Checks. The update is the same procedure, and `index.html` did not change.
+
+Engine 0.8.1 adds a second template and colour schemes. The template, `tables`, is a step
+story on a flat board, for data moving through tables, code and an app screen
+(`tables-schema.md`); `engine/` gains `stage-flat.*` and `template-tables.*`. A walkthrough
+and `collection.js` may name a colour scheme with `scheme` (`"paper"`, the look so far and
+the default, or `"clay"`); the schemes are in a new file, `engine/schemes.css`. The update
+must copy every file in `engine/`, and this time `index.html` as well: it now links
+`schemes.css`. With an older `index.html` the shell loads that file itself, a moment later.
+Nothing else changed: a walkthrough with no `template` and no `scheme` reads and looks as it
+did. A template or stage of your own must take its colours from variables for a scheme to
+reach them (`templates.md`).

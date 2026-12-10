@@ -31,18 +31,23 @@ inside an initiative track its parts; they are not separate statuses.
   in the "Shipped index" that links to it. Do not delete detail before that record exists.
 - Current behaviour belongs in `skills/diorama-maker/references/` and the READMEs, not here.
 - Ideas nobody has agreed to build are not initiatives. They go under "Collected for later".
-- Versions: a **minor** version for a change to the engine or a contract (the shell, the
-  data format, the contracts in `references/templates.md`, existing behaviour); a **patch**
-  version for an added template, component or colour scheme, and for fixes. Decided by the
-  owner on 2026-11-20.
+- Versions: a **patch** version for anything that leaves existing walkthroughs and
+  collections working and looking the same without an edit. That covers fixes, a new
+  template, stage, component or colour scheme, a new optional data field, and additions to
+  the shell or to a contract in `references/templates.md`. A **minor** version only when
+  something existing has to change or visibly changes: a walkthrough or `collection.js`
+  that was valid needs an edit, a template or stage written to the old contract stops
+  working, or the default look or behaviour of a shipped page changes. Decided by the owner
+  on 2026-12-11; it replaces the rule of 2026-11-20, under which any change to the shell, a
+  contract or the data format was a minor version.
 
 ## Current honest status
 
 > Diorama 0.4.0 draws walkthrough step stories on an illustrated isometric stage, with a
-> question, a sources list, try steps, a review sheet and automatic checks. The step story is
-> the only template; the engine is now split into a shell, a stage and a template so that
-> others can be added, and that split is verified to leave every page of the shipped
-> examples unchanged. The reader can zoom and pan the stage and trace connections by
+> question, a sources list, try steps, a review sheet and automatic checks. The engine is
+> split into a shell, a stage and a template so that templates can be added, and that split
+> is verified to leave every page of the shipped examples unchanged; until 0.8.1 the step
+> story was the only template. The reader can zoom and pan the stage and trace connections by
 > pointing at an object or a link; both were built and verified by an agent in Chromium on
 > a locked screen at about 30 frames a second, and wait for the owner's check at full frame
 > rate before they count as shipped. None of 0.3.0 or 0.4.0 is committed yet. Engine 0.5.0
@@ -58,9 +63,22 @@ inside an initiative track its parts; they are not separate statuses.
 > drawn as objects with a travelling label, put a badge on a link and draw a link as under
 > attack or as an encrypted tunnel, all through new optional data fields, and adds four small
 > motions to the page around the stage; an agent built and checked them in Chromium at about
-> 30 frames a second, and they wait for the owner's check. The trace
-> template is next. The planner and reviewer skills have still not been run end to end by
-> an agent on a real collection.
+> 30 frames a second, and they wait for the owner's check. Engine 0.8.1 (not committed) adds a second
+> template, `tables`: a step story on a new flat board of tables, code and an app screen,
+> with a code card and a result card beside it, a starter page and one example; an agent
+> built and checked it in Chromium at about 30 frames a second, the three story examples are
+> verified unchanged, and it waits for the owner's check of the drawings, the layout and the
+> motion. It also adds named colour schemes, chosen per walkthrough or per collection and
+> independent of the template: `paper`, the look so far, and one new scheme, `clay`, with a
+> maintainer check that every scheme is complete and keeps text at 4.5:1; an agent checked
+> all four template and scheme combinations in both themes in Chromium, pages with no scheme
+> are verified unchanged, and the scheme waits for the owner's eye. Initiative 7 asks for two
+> schemes besides the default and a catalog page; there is one and no page. A reference,
+> `catalogue.md`, lists the templates, stage components and schemes to mix from, and the
+> maker, planner and reviewer treat template and scheme as separate choices; the
+> full "choose a template" workflow (initiative 9) and the trace template (initiative 10)
+> are still to do. The planner and reviewer skills have still not been run end to end by an
+> agent on a real collection.
 
 ## Milestone summary
 
@@ -71,13 +89,14 @@ inside an initiative track its parts; they are not separate statuses.
 - [Separate the shell from the template](#5-separate-the-shell-from-the-template)
 - [Explanation beside the picture](#11-explanation-beside-the-picture)
 - [Motion and components on the stage](#12-motion-and-components-on-the-stage)
+- [The tables template](#13-the-tables-template)
+- [Colour schemes](#7-colour-schemes)
 
 ### Proposed
 
 - [Click an object to inspect it](#3-click-an-object-to-inspect-it)
 - [Click the object to try a value](#4-click-the-object-to-try-a-value)
 - [Component registry and catalog page](#6-component-registry-and-catalog-page)
-- [Colour schemes](#7-colour-schemes)
 - [A 3D scene stage](#8-a-3d-scene-stage)
 - [Choosing a template: named, suggested or decided](#9-choosing-a-template-named-suggested-or-decided)
 - [The trace template](#10-the-trace-template)
@@ -99,7 +118,9 @@ See the [Shipped index](#shipped-index).
 3. Click the object to try a value. It builds on the inspect interaction and on try steps.
 4. Separate the shell from the template. Built as engine 0.4.0; everything in the
    collection plan below depends on it.
-5. The trace template, the second format. The owner chose it on 2026-11-20. It does not
+5. The trace template, the second format. The owner chose it on 2026-11-20. (The tables
+   template, in engine 0.8.1, is a second template but not a second format: it is a
+   step story on another stage.) It does not
    need the two click interactions above, so it can go ahead of them if that is preferred.
 6. Choosing a template, in the skills, once the trace template exists.
 7. Component registry and catalog page, then colour schemes. Neither needs a dependency.
@@ -360,29 +381,88 @@ Depends on: initiative 5.
 
 ### 7. Colour schemes
 
-- [ ] **Proposed:** a walkthrough or a collection can choose a named colour scheme.
+- [ ] **Active:** a walkthrough or a collection can choose a named colour scheme. The mechanism, the check and one scheme, `clay`, are built as engine 0.8.1 on the owner's request of 2026-12-11; a second scheme and the catalog page are not.
 
-Why: there is one scheme, in light and dark. Since 0.5.0 the reader can switch between light
-and dark, but not between schemes. Different subjects and audiences suit
-different looks, and a collection may need to match a brand.
+Why: there was one scheme, in light and dark. Since 0.5.0 the reader can switch between
+light and dark, but not between schemes. Different subjects and audiences suit different
+looks, and a collection may need to match a brand. The owner's model (2026-12-11):
+templates and colour schemes are pre-defined sets of layouts, components and colours, and
+an agent is free to mix any of them.
 
 Scope:
 
 - Named schemes as sets of the colour variables the engine already uses, each with its
-  light and dark values.
+  light and dark values, for every stage and template at once: a scheme is independent of
+  the template.
 - A field to choose one; the current look stays the default.
 - A contrast check so a scheme cannot make labels unreadable.
 
-Data format: one optional field in a walkthrough and in `collection.js`.
+As built (0.8.1):
+
+- `"scheme"` in a walkthrough and in `collection.js` (the walkthrough's wins; none means
+  `paper`). The shell sets `<html data-scheme>` while the piece is shown and removes it for
+  `paper`; the home view and messages use the collection's.
+- `engine/schemes.css`: one block pair per scheme and a header listing the 156 variables a
+  scheme must set, and the optional ones. `index.html` links it, the shell loads it for a
+  collection whose `index.html` does not, and every single page carries a copy.
+- `paper` is the engine's own values, unchanged. To let a scheme reach them, a few colours
+  became variables with the same `paper` values: an accent with three text strengths (the
+  primary button, the current item and step), the strength of a zone title on the isometric
+  floor, the outline colour of the flat board, and the colours of the tables page's code card.
+- `clay`, after the palette of the tables reference: stone and near-black ink, one coral
+  accent, teal in the blue role, amber, a dark code card in both themes; in dark mode warm
+  charcoal, with dark cards on the flat board and light objects on the isometric stage.
+- `tools/check-schemes.py`, run by `build-single.py --check`: every scheme has both blocks,
+  sets every required variable, sets an optional one in both or neither, matches the
+  `SCHEMES` list in `diorama.js`, and keeps 130 text-on-surface pairs (shell, both stages,
+  both templates) at 4.5:1 or more in both themes.
+- An unknown `scheme` is a warning in Checks (both templates) or in the console
+  (`collection.js`), and `paper` is used.
+- `references/catalogue.md` lists templates, stage components and schemes; the maker, the
+  planner's outline reference and the reviewer's rubric treat template and scheme as
+  separate choices.
+
+Data format: one optional field, `scheme`, in a walkthrough and in `collection.js`. No
+existing file needs an edit and an older `index.html` still works, so under the version
+rule of 2026-12-11 this is a patch version.
 
 Acceptance:
 
-- [ ] At least two schemes besides the default, each shown on the catalog page in light and dark.
-- [ ] Node colours and tag tones keep their meanings in every scheme.
-- [ ] The automatic checks warn on an unknown scheme and on text below the contrast limit.
-- [ ] The sheet renders in the chosen scheme.
+- [ ] At least two schemes besides the default, each shown on the catalog page in light and dark. (One scheme, `clay`; there is no catalog page: initiative 6.)
+- [x] Node colours and tag tones keep their meanings in every scheme. (`clay` keeps the six roles and the seven tones; its blue is a teal. Checked by eye on four walkthroughs; the check does not measure whether two colours can be told apart.)
+- [x] The automatic checks warn on an unknown scheme and on text below the contrast limit. (The first in the page's Checks; the second in the maintainer check, since a scheme's colours are the engine's, not the walkthrough's.)
+- [x] The sheet renders in the chosen scheme.
+- [x] With no `scheme` anywhere every page is unchanged: the 31 story stills and the 7 tables stills with their whole sheet markup are byte-identical to the state before this work, and the computed colours of every element (color, background, border, outline, fill, stroke, shadow) on five pages in both themes are identical.
+- [x] Every combination works: `story` and `tables`, each in `paper` and in `clay`, light and dark, with no console message; in `clay` every text element of both pages, the home view and a sheet measures 4.5:1 or more.
+- [x] Moving between a `paper` and a `clay` walkthrough, the home view, a sheet and a message more than twenty times shows no frame with the wrong scheme, leaves the right attribute each time and the same listeners, frame rate and observer.
+- [x] `python3 tools/build-single.py --check` passes, and fails for a scheme with a variable removed, with a text colour under 4.5:1, or missing from `diorama.js` (each tried, then reverted).
+- [x] `walkthrough-schema.md`, `tables-schema.md`, `collection.md`, `visual-craft.md`, `templates.md`, `catalogue.md`, `checklist.md`, `structure.md`, the starter `AGENTS.md`, the maker's `SKILL.md` and README, the planner's `SKILL.md` and `outline.md`, the reviewer's rubric, `TEMPLATE-REFERENCES.md` and both READMEs describe the behaviour.
+- [ ] The owner has looked at `clay` in both themes on both templates and judged it against the reference.
+- [ ] A walkthrough written by an agent from the updated references chooses a template and a scheme and says why.
 
-Open question: whether a collection may also set a single accent colour of its own.
+Not verified: Safari and Firefox; a printed page; colour-vision deficiencies (in `clay`
+the teal "blue" and the green are closer than `paper`'s blue and green; every table and
+chip also carries a name or a number); a collection-level `clay` beyond a scratch copy of
+the starter; the moment before a late-loaded `schemes.css` arrives with an old `index.html`.
+
+Known limits:
+
+- `paper` has ten text pairs under 4.5:1 (secondary text on the page and cards, 3.5–4.1; a
+  zone title, 4.2; the number of the current outline item, 3.5 light and 2.3 dark; three
+  second lines on dark-mode objects, 4.0–4.2). The check pins them at those values and
+  keeps them, because changing `paper` changes every existing page. Whether to fix them is
+  the owner's decision.
+- The white sheen and bevel on isometric objects, the black shade of a pane's soft shadow,
+  the three window dots on a laptop screen and the green flash of a changed number are
+  literals; they suit light objects and are not part of a scheme.
+- A scheme cannot change a layout, a line weight, a radius or a font.
+- The reference draws a table's hard shadow in the table's colour and writes white on its
+  coral button. `clay` keeps the engine's one shadow colour and writes ink on coral, which
+  is what 4.5:1 allows.
+
+Open question: whether a collection may also set a single accent colour of its own. The
+accent is now one variable with three text strengths, so this would be a small step; it
+needs a contrast rule for a colour the check has not seen.
 
 ### 8. A 3D scene stage
 
@@ -444,7 +524,13 @@ Acceptance:
 - [ ] The planner's outline shows the template of each piece, and the reviewer's rubric asks whether the template fits the subject.
 - [ ] Tried with an agent on three requests: one naming a template, one asking for options, and one leaving the choice to the agent even though several fit.
 
-Depends on: initiative 5, and on a second template existing (initiative 10).
+Depends on: initiative 5, and on a second template existing. One does since engine 0.8.1
+(initiative 13, `tables`). The maker's `SKILL.md` says in a few lines which of the two suits
+which subject, `catalogue.md` lists every template, stage component and scheme, the
+planner's outline reference asks for a template and a scheme per item, and the reviewer's
+rubric asks whether both serve the reader. That is guidance, not this initiative's
+workflow: no maintainer check ties the catalogue to the engine, and nothing was tried with
+an agent, so the boxes above stay open.
 
 ### 10. The trace template
 
@@ -483,8 +569,8 @@ Scope of the first version:
 
 Data format: a new shape for this template, in the same kind of file as a walkthrough.
 
-Version: a patch version if the contracts in `templates.md` hold as they are; a minor
-version if building it shows a contract has to change.
+Version: a patch version unless building it breaks existing data or an existing template
+or stage, which would make it a minor version.
 
 Automatic checks, at least: every sender, receiver and path exists; times never go
 backwards; every message has a label; a field note over its word budget; a phase with no
@@ -643,10 +729,106 @@ Out of scope: the reference's challenge, sandbox and case-file modes; reading al
 template; several motions on one object; a motion on a link other than the two styles; a
 picture or a photograph as an object.
 
+### 13. The tables template
+
+- [ ] **Active:** a second template, `tables`, tells a step story on a flat board of tables, code and an app screen. Built on the owner's request of 2026-12-10 as engine 0.8.1, together with initiative 7. Waits for the owner's check.
+
+Why: the isometric stage draws machines and the messages between them. A subject where the
+thing that moves is rows (a query and its result, a join, a write that changes what a
+screen shows) had to be told with cylinders and dots, and the rows themselves could not be
+shown. The reference is [Well-Structured Queries](https://well-structured-queries.vercel.app)
+(see [Template references](TEMPLATE-REFERENCES.md)).
+
+Scope, as built:
+
+- A stage, `flat` (`engine/stage-flat.js`, `.css`): a pannable, zoomable flat board on a
+  grid, with zones, table cards (glyph, name, count badge, columns, rows, key chips whose
+  colour follows the key's value, a dashed NULL chip, one colour per table), one or more app
+  windows (address bar, heading, filter chips, item cards, footer; empty, loading and
+  filled), dashed notes, links of three kinds between rows, cards and nodes with an optional
+  travelling dot, and bubbles pinned above a node in three tones. Four row states: picked,
+  dim, new, gone. One camera for the whole walkthrough. Text alternative and stills.
+- A template, `tables` (`engine/template-tables.js`, `.css`): the story's header,
+  explanation (two paragraphs, callout, what changed, Back and Next in one place, goals,
+  sources), `explain` as `"inside"` or `"side"`, a one-line step strip, a code card (numbered
+  lines, a band that slides to the lines the step is about, an optional strip of phases) and
+  a result card that mirrors one table. Sheet, automatic checks (rules 1–7 of
+  `tables-schema.md`, sources, word budgets), search, positions and keys as in the story.
+- The starter page `assets/walkthrough-tables.html` with `assets/example-tables.json`, and
+  one example in the starter collection, `walkthroughs/who-may-open.js`, status `drafted`.
+  `tools/build-single.py` builds and checks a starter page for every template that has an
+  example.
+
+Data format: `references/tables-schema.md`. No existing file needs an edit; no contract in
+`templates.md` changed (the `flat` stage's own additions are listed there), so this is a
+patch version. The template's colours are variables listed in
+`engine/schemes.css` (one more, `--fl-edge`, for outlines; seventeen for the code card), so
+it is drawn in every colour scheme.
+
+Acceptance:
+
+- [x] `python3 tools/build-single.py --check` passes, and the single page built with `--template tables` opens from disk with no console output and no request.
+- [x] In the starter collection opened from `file://`: the outline lists the example; it opens by a direct link, by a link to step 3 and at `#/who-may-open/sheet`; search finds "key finds" in it; going story → tables → story → tables without a reload works; no console message; its Checks block shows 0 warnings and 0 notes.
+- [x] The three story examples are unchanged: all 31 sheet stills, the whole sheet markup and every step's text alternative and explanation are byte-for-byte those of 0.8.0 (compared against a copy of the folder taken before the work).
+- [x] The example shows every board element at least once: zones, tables with key chips and NULL cells, the app empty, loading and filled, a note, `key`, `feed` and `scan` links, travelling dots, bubbles in all three tones, the four row states, highlighted code lines with phases, a step with its own code text, and the result card.
+- [x] Pause stops the travelling dots, the marching dashes and an entrance half way; Replay plays the step's arrival again; with reduced motion the board is drawn settled, with no entrance, dot or running animation.
+- [x] Text on the new surfaces has a contrast of at least 4.5 to 1 in the light and the dark theme (73 colour pairs computed from the theme's variables, lowest 5.08, and every text element of the board and the panes measured on step 5).
+- [x] At 1440 × 900, 1024 × 768 and 390 × 844 no region overlaps another, the controls cover no node, and the page does not scroll sideways, with `"inside"` and with `"side"`, and for a walkthrough with no code and no result.
+- [x] Switching between walkthroughs ten times leaves the same number of listeners, the same frame-loop rate and one resize observer; the home view and the sheet run no frame loop.
+- [x] A walkthrough with broken references, an unknown state, kind or tone, a wrong count in a bubble, overlapping tables, a line number past the end of the code and an unknown `result` reports each in Checks and still draws.
+- [x] `tables-schema.md`, `walkthrough-schema.md`, `visual-craft.md`, `templates.md`, `checklist.md`, `structure.md`, `collection.md`, the starter `AGENTS.md`, the maker's `SKILL.md` and README, the reviewer's rubric, `TEMPLATE-REFERENCES.md` and both READMEs describe the behaviour.
+- [ ] The owner has read the example and judged the drawings (table cards, rows, chips, the app window, links, bubbles) and the page's layout: the code and the result under the board, the explanation beside it, the one-line strip.
+- [ ] The owner has watched the motion at full frame rate: rows arriving, links drawing, dots, the code band, the count badges.
+- [ ] The example has had an independent review; it was written by the agent that built the template.
+- [ ] A walkthrough written by an agent from `tables-schema.md` alone uses the format sensibly.
+
+Not verified: Safari and Firefox (a link that comes in is uncovered through an SVG mask
+whose stroke is animated; only Chromium was tried); a real screen reader; touch on a real
+phone (pinch, double-tap); widths between 601 and 1099 px other than 1024; right-to-left
+text; text wider than a Latin letter in table cells beyond what the width measurement gives;
+a board much larger than the example's.
+
+Known limits:
+
+- At a page about 1,100 px wide and 900 px tall (a 1440 × 900 window with the map open) the
+  board is drawn at about 0.72×, so 12 px row text shows at under 9 px, and the code card
+  shows three or four lines before it scrolls. The reader can zoom; a larger window shows more.
+- A link is one curve between two anchors chosen by where its ends lie; it is not routed
+  around other cards, and the overlap check does not look at links or at travelling dots.
+- The count badge is counted by the board, not written by the author, so there is nothing
+  to check it against; the check covers counts stated in bubbles.
+- The automatic check of "every number is in `sources`" is the story's: a note when a
+  walkthrough has neither `sources` nor `note`. Matching each number to an entry is the
+  reviewer's work.
+- A step's scene is complete in itself; nothing carries over, so scenes repeat their `show`
+  and `state` lists.
+
+Relation to other initiatives: this is a second **template** on a second **stage**, and it
+gives initiative 9 (choosing a template) the second template it depends on; the maker now
+carries a short "which template" note, and initiative 9 itself stays Proposed. It is not
+the second **format** of initiative 10: a tables walkthrough is still a step story, and the
+trace, where the reader plays back a recorded exchange, is still to build. The trace can
+reuse the code card (lines with a sliding band) for a message's fields. Initiative 5's
+contracts carried the template without a change to the shell, the story or the isometric stage.
+
+Out of scope: the reference's practice, cheatsheet, challenge and progress modes; tree and
+B-tree drawings; charts in the app window; try steps; hovering a row to trace its links;
+free input of a query.
+
 ## Collected for later
 
 Found while collecting, not agreed, not scheduled. An item moves up into an initiative when
 the owner decides to build it.
+
+### Mixing across stages
+
+- **Components of one stage on the other:** a table card beside an isometric server, or an
+  isometric object on the flat board. Not possible today: each stage owns its scene format,
+  its projection, its camera and its overlap check, and a template is bound to one stage
+  (`defineTemplate(name, { stage })`). It would take either a way to mount two stages in
+  one picture under one camera, or drawing the flat components inside the isometric stage
+  (a table as a flat card standing on the floor), plus one overlap check for both. Raised by
+  the owner's "mix any of them" model on 2026-12-11; templates and schemes already mix freely.
 
 ### Templates
 

@@ -3,10 +3,21 @@
 How the page, the collection and a single walkthrough are laid out. The layout is the same for every
 subject so that the reader learns the interface once and then spends attention on the idea.
 
-This file describes the step story, the `story` template and the only one today: its page,
+This file describes the step story on the isometric stage, the `story` template: its page,
 its arcs and its controls. `templates.md` holds the contracts between the shell, a template
 and a stage. A few rules here hold for any template: the question stated in the header,
 a link to every state, keyboard control, the sheet, and state drawn on the picture.
+
+The `tables` template is a step story too, with the same header, explanation, goals,
+sources and keys, on a different picture: a flat board of tables and an app screen, with a
+code card and a result card under it and a one-line step strip. Its page and data are in
+`tables-schema.md`. Choose it when the thing that moves is rows: a query and its result, a
+join, a write that changes what a screen shows. Choose `story` when the question is why a
+system behaves as it does: who talks to whom, where the time goes, what breaks.
+
+The colours are a third thing, chosen apart from the template: a colour scheme (`"scheme"`).
+Any scheme goes with any template, and a collection may mix both. `catalogue.md` lists the
+templates, the components of each stage and the schemes.
 
 ## The four regions
 

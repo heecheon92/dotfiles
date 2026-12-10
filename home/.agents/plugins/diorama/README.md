@@ -263,8 +263,9 @@ If you remember three things:
 
 ## Limits
 
-- The stage draws machines, stored data, devices, people, buildings, crowds, queues and zones, with
-  links and moving dots or small objects between them. It does not draw charts, timelines, formulas or 3D
+- The isometric stage draws machines, stored data, devices, people, buildings, crowds, queues and zones, with
+  links and moving dots or small objects between them. The flat board draws tables with their rows and
+  keys, an app window, notes and the links between rows. Neither draws charts, timelines, formulas or 3D
   objects. A walkthrough that needs those needs a custom stage; `diorama-maker` describes
   how such stages are built but does not provide one.
 - Try-it steps offer preset values only. There is no free input, no open exercise and
@@ -274,29 +275,42 @@ If you remember three things:
   against their sources. Neither replaces your reading: whether a walkthrough clicks for a
   newcomer is yours to judge.
 - Reading progress in a collection is kept in the reader's browser only.
-- There is one way to present a walkthrough today: the step story on the isometric stage.
-  Since engine 0.4.0 the engine can hold more such templates, and more are planned, but
-  none exists yet.
+- There are two ways to present a walkthrough: the step story on the isometric stage
+  (`story`), and since engine 0.8.1 a step story on a flat board of tables, code and an app
+  screen (`tables`), for data that moves through tables. The tables board draws tables,
+  rows, keys, one app window, notes and links; it has no try steps, charts or tree
+  drawings. More templates are planned.
+- There are two colour schemes, `paper` (the default) and `clay`, each light and dark. A
+  walkthrough or a collection names one with `"scheme"`; any scheme goes with either
+  template. A scheme changes colours only, and there is no page yet that shows the schemes
+  side by side.
 
 ## Maintaining
 
 The engine has one source, `skills/diorama-maker/assets/collection/engine/` (version
-0.8.0), in three layers. The shell (`diorama.js`, `diorama.css`) is the page around a
-walkthrough: the collection, search, progress and links. The stage (`stage-iso.*`) draws
-the isometric picture. The template (`template-story.*`) is the step story, the only
-template today. `skills/diorama-maker/references/templates.md` describes the contracts
-between the layers and how to add a template or a stage.
+0.8.1), in three layers. The shell (`diorama.js`, `diorama.css`) is the page around a
+walkthrough: the collection, search, progress and links. A stage draws the picture:
+`stage-iso.*` the isometric one, `stage-flat.*` the flat board. A template is a way of
+presenting a piece on a stage: `template-story.*` is the step story on the isometric stage,
+`template-tables.*` the tables story on the flat board.
+`schemes.css` holds the colour schemes other than the default, for every stage and template.
+`skills/diorama-maker/references/templates.md` describes the contracts between the layers
+and how to add a template or a stage; `references/catalogue.md` lists what exists.
 
-The single page `skills/diorama-maker/assets/walkthrough.html` contains a copy of all three
-layers. After changing the engine, regenerate and check that copy:
+The single pages `skills/diorama-maker/assets/walkthrough.html` (story) and
+`walkthrough-tables.html` (tables) each contain a copy of the shell, one stage and one
+template. After changing the engine, regenerate and check those copies:
 
 ```bash
-python3 tools/build-single.py          # rewrite walkthrough.html from the engine
+python3 tools/build-single.py          # rewrite both single pages from the engine
 python3 tools/build-single.py --check  # fail if anything is out of date
+python3 tools/check-schemes.py -v      # the colour schemes alone: complete, and text at 4.5:1 or more
 ```
 
-`--template <name>`, `--template-dir <folder>` and `--out <path>` build a single page for
-another template, from another folder, into another file. `tools/test-template/` holds
+`--check` runs the scheme check as well.
+
+`--template <name>` builds one of them; with `--template-dir <folder>` and `--out <path>`
+it builds a page for a template in another folder, into another file. `tools/test-template/` holds
 `plain`, a template with no steps and no stage that exists only to test that the layers
 are separate; `templates.md` shows how to run it.
 

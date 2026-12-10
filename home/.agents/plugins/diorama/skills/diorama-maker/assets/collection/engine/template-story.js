@@ -271,6 +271,7 @@ ${side ? `
       shapes.forEach(warn);
       if (typeof w.id !== 'string' || !KEBAB.test(w.id)) warn(`id ${JSON.stringify(w.id)} should be a kebab-case string`);
       if (w.explain !== undefined && w.explain !== 'inside' && w.explain !== 'side') warn(`explain ${JSON.stringify(w.explain)} is not "inside" or "side"; the explanation is shown inside the stage card`);
+      if (w.scheme !== undefined && !kit.schemes.includes(w.scheme)) warn(`scheme ${JSON.stringify(w.scheme)} is not one of ${kit.schemes.join(', ')}; the paper scheme is used`);
       picture.wiring().forEach(warn);
       picture.values().forEach(warn);
       LEGEND.forEach((l, k) => {

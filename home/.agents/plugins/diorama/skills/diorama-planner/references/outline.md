@@ -42,15 +42,35 @@ each, the item is not ready:
 7. **Size it small.** Offer the smallest set that serves the stated purpose and list the
    rest as "later". It is easier to add an item than to finish forty.
 
+## Choose a template and a colour scheme for each item
+
+The engine holds sets to mix from: templates (a layout with its components) and colour
+schemes. `diorama-maker`'s `references/catalogue.md` lists them. They are two separate
+choices, made per item:
+
+- **Template:** `story` when the item's question is why a system behaves as it does;
+  `tables` when what moves is rows through tables, code and a screen.
+- **Scheme:** `paper` or `clay`, for the reader and the setting. Any scheme goes with any
+  template.
+
+A collection may mix templates and schemes. Mixing is welcome when it serves an item, and
+so is keeping one scheme throughout so the reader learns the page once; set that one as
+`scheme` in `collection.js` and name another only on the items that differ. Show both
+choices in the outline with a few words of reason, and use what the owner names. Keep what
+is about meaning: one colour per kind of thing across the collection, in every scheme.
+
 ## Check each item against the stage
 
-Before proposing an item, picture its scene with the objects the stage can draw: machines
+Before proposing an item, picture its scene with the objects its template's stage can draw.
+The isometric stage (`story`) draws machines
 and services, stored data, a device, a person, a building, a crowd, a queue, a zone, links between them,
 dots or small objects (an envelope, a key, a document) moving along the links, and state on
 each object (how busy, in trouble, failed, a tag, what it is doing).
 
 - If the idea is something **moving between things, filling up, waiting, failing or being
-  copied**, the stage can show it.
+  copied**, the isometric stage can show it.
+- If it is **rows being read, matched, filtered, written or shown on a screen**, the flat
+  board (`tables`) can: tables with rows and keys, an app window, notes, links between rows.
 - If it needs a **chart, a formula building up, a timeline, a tree, a physical object in 3D
   or bytes inside a packet**, the standard stage cannot. Either choose a case that shows the
   same idea through objects and flows, or mark the item "needs a custom stage" in the
@@ -87,6 +107,7 @@ Example world: one office, card 0412, the door "Lab A", round-number timings.
 |---|---|---|---|---|---|---|
 | 3 | A Morning Rush | What happens when 200 people arrive at 08:55? | One entrance, a growing queue | People joining and leaving one queue | People waiting at 09:00 | 1 |
 
+**Templates and schemes:** all `story` in `paper`; item 4, if added, as `tables` in `clay`: it follows rows, and the darker code card sets the query apart.
 **Later, if useful:** visitor badges; fire-alarm release; audit trail.
 **Needs a custom stage:** none.
 

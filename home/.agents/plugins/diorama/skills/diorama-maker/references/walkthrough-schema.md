@@ -4,8 +4,11 @@ A walkthrough is data, not prose. Write it as one JSON object first; the page (o
 reply) is a rendering of it. This keeps every step the same shape and makes gaps obvious.
 
 Everything in this file after the `template` field is the data shape of the `story`
-template: the step story on the isometric stage, the only template today. `templates.md`
-holds the contracts a template and a stage follow.
+template: the step story on the isometric stage, and the default. The `tables` template,
+for data moving through tables, code and an app screen, has its own file,
+`tables-schema.md`; it shares the fields `id`, `title`, `question`, `summary`, `minutes`,
+`level`, `note`, `sources`, `goals`, `labels`, `explain` and `scheme`, and the two levels of
+checks described here. `catalogue.md` lists every template, stage component and colour scheme. `templates.md` holds the contracts a template and a stage follow.
 
 `assets/walkthrough.html` renders exactly this format on an illustrated isometric stage.
 `assets/example-walkthrough.json` is a complete walkthrough that follows it.
@@ -22,7 +25,7 @@ how several walkthroughs are put together into one site.
 
 | Field | Type | Rule |
 |---|---|---|
-| `template` | string, optional | the name of the template that presents this walkthrough, in kebab-case. Leave it out for a step story: no field means `story`, the only name the engine knows today |
+| `template` | string, optional | the name of the template that presents this walkthrough, in kebab-case: `story` (the step story on the isometric stage) or `tables` (a step story on the flat board: `tables-schema.md`). Leave it out for a step story: no field means `story` |
 
 A walkthrough written before this field existed needs no edit. A name the engine has no
 template for is not drawn as a story instead: the page shows "This walkthrough cannot be
@@ -43,6 +46,7 @@ is not a kebab-case string gets the same message.
 | `sources` | entry[], optional | the ledger: where every fact and number comes from (see below). Give one whenever the walkthrough shows numbers |
 | `goals` | `{text, step}`[], optional | 4–6 things the reader will be able to say afterwards; `step` is the 0-based step index that shows it. Omit to hide the checklist. The page shows it collapsed at the end of the explanation pane, with a count of how many are covered so far |
 | `labels` | object, optional | override the page's headings (see below) |
+| `scheme` | string, optional | the colour scheme: `"paper"` (the default) or `"clay"` (`catalogue.md` lists them with what each suits). It changes colours only, works with every template, and overrides the collection's `scheme`. An unknown name is reported in Checks and drawn as `paper` |
 | `explain` | string, optional | where the explanation sits: `"inside"` (default) as a pane inside the stage card, beside the picture; `"side"` as a column of three cards beside the stage card: the step, the running numbers, the goals and sources. Overrides the collection's `explain`. Any other value is reported in Checks and shown as `"inside"` |
 | `metrics` | `{id, label, unit, icon?}`[] | 0–5 running numbers, shown above the stage (in the numbers card with `"side"`); the last is the total. A number the step changed stays tinted until the next step |
 | `legend` | `{kind, label}`[] | one entry per flow kind used |

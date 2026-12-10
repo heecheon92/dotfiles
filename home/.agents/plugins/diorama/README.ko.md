@@ -264,8 +264,9 @@ Diorama는 다른 것 없이 동작합니다. 다음 스킬 묶음은 함께 쓰
 
 ## 한계
 
-- 무대는 기계, 저장된 데이터, 기기, 사람, 건물, 군중, 대기열, 구역과 그 사이의 연결선, 그
-  위를 움직이는 점이나 작은 물체를 그립니다. 차트, 타임라인, 수식, 3D 물체는 그리지 않습니다. 이런
+- 아이소메트릭 무대는 기계, 저장된 데이터, 기기, 사람, 건물, 군중, 대기열, 구역과 그 사이의 연결선, 그
+  위를 움직이는 점이나 작은 물체를 그립니다. 평면 보드는 행과 키가 있는 테이블, 앱 창, 메모, 행 사이의
+  연결선을 그립니다. 어느 쪽도 차트, 타임라인, 수식, 3D 물체는 그리지 않습니다. 이런
   것이 필요한 walkthrough에는 전용 무대가 있어야 합니다. `diorama-maker`는 그런 무대를
   만드는 방법을 설명하지만 무대 자체를 제공하지는 않습니다.
 - 직접 해 보는 단계는 미리 정해 둔 값만 제공합니다. 자유 입력, 열린 연습 과제, 나중에
@@ -275,30 +276,44 @@ Diorama는 다른 것 없이 동작합니다. 다음 스킬 묶음은 함께 쓰
   쪽도 사용자가 직접 읽는 일을 대신하지는 않습니다. 처음 보는 사람에게 설명이
   와닿는지는 사용자가 판단해야 합니다.
 - collection의 읽기 진행 상황은 독자의 브라우저에만 저장됩니다.
-- 지금 walkthrough를 보여 주는 방식은 하나뿐입니다. 아이소메트릭 무대 위의 단계별
-  스토리입니다. 엔진 0.4.0부터는 엔진에 이런 템플릿을 더 넣을 수 있고 추가할 계획도
-  있지만, 아직 다른 템플릿은 없습니다.
+- walkthrough를 보여 주는 방식은 두 가지입니다. 아이소메트릭 무대 위의 단계별
+  스토리(`story`)와, 엔진 0.8.1부터 추가된 평면 보드 위의 단계별 스토리(`tables`)입니다.
+  `tables`는 테이블, 코드, 앱 화면 사이로 데이터가 움직이는 주제에 씁니다. 이 보드는
+  테이블, 행, 키, 앱 창 하나, 메모, 연결선을 그리며, 직접 해 보는 단계나 차트, 트리
+  그림은 없습니다. 템플릿은 더 추가할 계획입니다.
+- 색 구성표는 `paper`(기본값)와 `clay` 두 가지이며, 각각 밝은 테마와 어두운 테마가
+  있습니다. walkthrough나 collection에서 `"scheme"`으로 고르며, 어느 구성표든 두 템플릿
+  모두와 함께 쓸 수 있습니다. 구성표는 색만 바꿉니다. 구성표들을 나란히 보여 주는
+  페이지는 아직 없습니다.
 
 ## 유지보수
 
-엔진의 원본은 `skills/diorama-maker/assets/collection/engine/` 한 곳이며(버전 0.8.0),
+엔진의 원본은 `skills/diorama-maker/assets/collection/engine/` 한 곳이며(버전 0.8.1),
 세 층으로 나뉩니다. 셸(`diorama.js`, `diorama.css`)은 walkthrough를 둘러싼 페이지로,
-collection, 검색, 진행 상황, 링크를 맡습니다. 무대(`stage-iso.*`)는 아이소메트릭 그림을
-그립니다. 템플릿(`template-story.*`)은 단계별 스토리이며, 지금 있는 유일한 템플릿입니다.
+collection, 검색, 진행 상황, 링크를 맡습니다. 무대는 그림을 그립니다. `stage-iso.*`는
+아이소메트릭 그림을, `stage-flat.*`는 평면 보드를 그립니다. 템플릿은 무대 위에서 설명을
+보여 주는 방식입니다. `template-story.*`는 아이소메트릭 무대 위의 단계별 스토리이고,
+`template-tables.*`는 평면 보드 위의 테이블 스토리입니다.
+`schemes.css`에는 기본값 외의 색 구성표가 모든 무대와 템플릿용으로 들어 있습니다.
 층 사이의 계약과 템플릿이나 무대를 추가하는 방법은
-`skills/diorama-maker/references/templates.md`에 있습니다.
+`skills/diorama-maker/references/templates.md`에 있고, 지금 있는 것의 목록은
+`references/catalogue.md`에 있습니다.
 
-단일 페이지 `skills/diorama-maker/assets/walkthrough.html`에는 세 층 모두의 복사본이 들어
+단일 페이지 `skills/diorama-maker/assets/walkthrough.html`(story)과
+`walkthrough-tables.html`(tables)에는 각각 셸, 무대 하나, 템플릿 하나의 복사본이 들어
 있습니다. 엔진을 고친 뒤에는 복사본을 다시 만들고 확인하세요.
 
 ```bash
-python3 tools/build-single.py          # 엔진으로 walkthrough.html을 다시 만듭니다
+python3 tools/build-single.py          # 엔진으로 단일 페이지 두 개를 다시 만듭니다
 python3 tools/build-single.py --check  # 최신 상태가 아닌 것이 있으면 실패합니다
+python3 tools/check-schemes.py -v      # 색 구성표만 검사합니다: 빠진 변수가 없고 글자 대비가 4.5:1 이상인지
 ```
 
-`--template <name>`, `--template-dir <folder>`, `--out <path>`를 쓰면 다른 템플릿의 단일
-페이지를, 다른 폴더의 파일로, 다른 경로에 만듭니다. `tools/test-template/`에는 `plain`이
-있습니다. 단계도 무대도 없는 템플릿으로, 층이 제대로 분리되었는지 시험하는 용도로만
+`--check`는 색 구성표 검사도 함께 실행합니다.
+
+`--template <name>`을 쓰면 둘 중 하나만 만듭니다. `--template-dir <folder>`와
+`--out <path>`를 함께 쓰면 다른 폴더에 있는 템플릿의 단일 페이지를 다른 경로에 만듭니다.
+`tools/test-template/`에는 `plain`이 있습니다. 단계도 무대도 없는 템플릿으로, 층이 제대로 분리되었는지 시험하는 용도로만
 씁니다. 실행 방법은 `templates.md`에 있습니다.
 
 `tools/`는 유지보수용이며 어떤 스킬에도 포함되지 않습니다.

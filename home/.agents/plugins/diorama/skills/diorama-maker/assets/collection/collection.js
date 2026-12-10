@@ -56,6 +56,14 @@ Diorama.collection({
           "status": "drafted",
           "minutes": 7,
           "level": "beginner"
+        },
+        {
+          "id": "who-may-open",
+          "title": "Three Rows, One Card",
+          "summary": "Follow one permission row through a join of three tables to a card on the door access screen.",
+          "status": "drafted",
+          "minutes": 5,
+          "level": "beginner"
         }
       ]
     }

@@ -3,18 +3,24 @@
 
 The engine has one source of truth, assets/collection/engine/. It is split in three layers:
 the shell (diorama.css, diorama.js), templates (template-<name>.css/.js) and stages
-(stage-<name>.css/.js). A single-file page inlines the shell plus one template and the stage that
-template names, and embeds one walkthrough, so it opens from disk as one file.
+(stage-<name>.css/.js), plus the colour schemes (schemes.css). A single-file page inlines the shell,
+one template, the stage that template names and the schemes, and embeds one walkthrough, so it
+opens from disk as one file.
 
-Without arguments this writes assets/walkthrough.html: the step story ("story") on the isometric
-stage, with assets/example-walkthrough.json. --template builds a page for another template, from
-the engine folder or from --template-dir (for example tools/test-template), into --out.
+Without arguments this writes every starter page the skill ships: assets/walkthrough.html, the
+step story ("story") on the isometric stage with assets/example-walkthrough.json, and
+assets/walkthrough-<name>.html for each other template that has an assets/example-<name>.json
+(today "tables"). --template builds one of them, or a page for a template in --template-dir (for
+example tools/test-template) into --out.
+
+--check also runs tools/check-schemes.py: every colour scheme is complete and its text readable.
 
 This is a maintainer tool: it is not shipped inside the skill and uses only the Python 3
 standard library.
 """
 
 import argparse
+import importlib.util
 import json
 import re
 import sys
@@ -27,8 +33,23 @@ COLLECTION = ASSETS / "collection"
 ENGINE = COLLECTION / "engine"
 SINGLE = ASSETS / "walkthrough.html"
 EXAMPLE = ASSETS / "example-walkthrough.json"
-EXAMPLE_IN_COLLECTION = COLLECTION / "walkthroughs" / "badge-tap.js"
 DEFAULT_TEMPLATE = "story"
+
+
+def starter_page(template):
+    """The starter single page the skill ships for an engine template."""
+    return SINGLE if template == DEFAULT_TEMPLATE else ASSETS / f"walkthrough-{template}.html"
+
+
+def starter_example(template):
+    """The walkthrough a template's starter page embeds."""
+    return EXAMPLE if template == DEFAULT_TEMPLATE else ASSETS / f"example-{template}.json"
+
+
+def shipped_templates():
+    """The engine templates that have a starter page: story, then each with assets/example-<name>.json."""
+    names = sorted(p.stem[len("example-"):] for p in ASSETS.glob("example-*.json") if p != EXAMPLE)
+    return [DEFAULT_TEMPLATE] + [n for n in names if (ENGINE / f"template-{n}.js").exists()]
 
 TEMPLATE = """<!doctype html>
 <html lang="en">
@@ -166,10 +187,10 @@ def inline(path, closing):
 
 
 def example_data(template, template_dir, data):
-    """The walkthrough to embed: --data, else the starter example (story) or the template's example."""
+    """The walkthrough to embed: --data, else the starter example or the template's own example."""
     if data is None:
-        if template == DEFAULT_TEMPLATE and template_dir == ENGINE:
-            data = EXAMPLE
+        if template_dir == ENGINE and starter_example(template).exists():
+            data = starter_example(template)
         else:
             found = [p for p in (template_dir / f"example-{template}.json", template_dir / f"example-{template}.js") if p.exists()]
             if not found:
@@ -194,14 +215,22 @@ def build(template, template_dir, data):
     layers = layer_files(template, template_dir)
     return TEMPLATE.format(
         version=engine_version(),
-        css="\n".join(inline(css, "style") for css, _ in layers),
+        css="\n".join([inline(css, "style") for css, _ in layers] + [inline(ENGINE / "schemes.css", "style")]),
         js="\n".join(inline(js, "script") for _, js in layers),
         data=example_data(template, template_dir, data),
     )
 
 
+def check_schemes():
+    """The findings of tools/check-schemes.py: incomplete schemes and text below the contrast limit."""
+    spec = importlib.util.spec_from_file_location("check_schemes", Path(__file__).resolve().parent / "check-schemes.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.check()[0]
+
+
 def check_starter():
-    """Every starter data file is one strict call; the example matches badge-tap.js."""
+    """Every starter data file is one strict call; each example matches its walkthrough in the collection."""
     problems = []
     try:
         outline = data_call(COLLECTION / "collection.js", "collection")
@@ -227,64 +256,74 @@ def check_starter():
             problems.append(f"collection.js lists {item_id!r} as {status!r} but walkthroughs/{item_id}.js does not exist")
     for name in sorted(names - set(listed)):
         problems.append(f"walkthroughs/{name}.js is not listed in collection.js")
-    try:
-        example = strict_json(read(EXAMPLE), rel(EXAMPLE))
-        if example != data_call(EXAMPLE_IN_COLLECTION, "walkthrough"):
-            problems.append(f"{rel(EXAMPLE)} and {rel(EXAMPLE_IN_COLLECTION)} hold different data; keep them identical")
-    except Problem as p:
-        problems.append(str(p))
+    for template in shipped_templates():
+        path = starter_example(template)
+        try:
+            example = strict_json(read(path), rel(path))
+            twin = COLLECTION / "walkthroughs" / f"{example.get('id') if isinstance(example, dict) else None}.js"
+            if not twin.exists():
+                problems.append(f"{rel(path)} has the id {example.get('id')!r}, which is not a walkthrough of the starter collection")
+            elif example != data_call(twin, "walkthrough"):
+                problems.append(f"{rel(path)} and {rel(twin)} hold different data; keep them identical")
+        except Problem as p:
+            problems.append(str(p))
     return problems
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Regenerate a single-file walkthrough page from the engine: by default "
-        "skills/diorama-maker/assets/walkthrough.html, the step story with assets/example-walkthrough.json.",
+        description="Regenerate the single-file walkthrough pages from the engine: by default every starter page in "
+        "skills/diorama-maker/assets/ (walkthrough.html for the step story, walkthrough-<name>.html for each other template).",
         epilog="Edit the engine in assets/collection/engine/, then run this without arguments. "
-        "Run with --check before committing: it exits 1 when the page is out of date, when "
-        "example-walkthrough.json differs from collection/walkthroughs/badge-tap.js, or when a starter "
-        "data file (collection.js, walkthroughs/*.js) is not a single Diorama.<fn>(<strict JSON>); call. "
+        "Run with --check before committing: it exits 1 when a starter page is out of date, when an "
+        "example (example-walkthrough.json, example-<name>.json) differs from its walkthrough in collection/walkthroughs/, or when a starter "
+        "data file (collection.js, walkthroughs/*.js) is not a single Diorama.<fn>(<strict JSON>); call, or when "
+        "a colour scheme is incomplete or puts text below 4.5:1 (tools/check-schemes.py). "
         "Another template: --template plain --template-dir tools/test-template --out /tmp/plain.html",
     )
     parser.add_argument("--check", action="store_true", help="change nothing; report problems and exit 1 if there are any")
-    parser.add_argument("--template", default=DEFAULT_TEMPLATE, help="the template to build the page for (default: story)")
+    parser.add_argument("--template", default=None, help="the template to build the page for (default: every template with a starter page)")
     parser.add_argument("--template-dir", type=Path, default=None,
                         help="folder holding template-<name>.js/.css and its example (default: the engine folder); stages always come from the engine folder")
     parser.add_argument("--data", type=Path, default=None,
                         help="walkthrough to embed: a .json object or a .js Diorama.walkthrough({...}); file "
-                        "(default: example-walkthrough.json for story, else <template-dir>/example-<name>.json or .js)")
-    parser.add_argument("--out", type=Path, default=None, help="where to write the page (default: assets/walkthrough.html; required for another template)")
+                        "(default: the template's starter example in assets/, else <template-dir>/example-<name>.json or .js)")
+    parser.add_argument("--out", type=Path, default=None, help="where to write the page (default: the template's starter page in assets/; required for a template outside the engine folder or with --data)")
     args = parser.parse_args()
 
     template_dir = (args.template_dir or ENGINE).resolve()
     data = args.data.resolve() if args.data else None
     out = args.out.resolve() if args.out else None
-    if out is None:
-        if args.template != DEFAULT_TEMPLATE or template_dir != ENGINE or data is not None:
-            print("error: pass --out for a page other than the starter walkthrough.html", file=sys.stderr)
-            return 1
-        out = SINGLE
-
-    try:
-        page = build(args.template, template_dir, data)
-    except Problem as p:
-        print(f"error: {p}", file=sys.stderr)
-        return 1
-
-    if not args.check:
-        out.write_text(page, encoding="utf-8")
-        print(f"wrote {rel(out)} ({len(page.encode('utf-8')):,} bytes)")
-        problems = check_starter()
+    if args.template is None and template_dir == ENGINE and data is None and out is None:
+        jobs = [(name, starter_page(name)) for name in shipped_templates()]
     else:
-        problems = check_starter()
-        current = out.read_text(encoding="utf-8") if out.exists() else None
-        if current != page:
-            problems.insert(0, f"{rel(out)} is out of date; run tools/build-single.py")
+        template = args.template or DEFAULT_TEMPLATE
+        if out is None:
+            if template_dir != ENGINE or data is not None or not starter_example(template).exists():
+                print("error: pass --out for a page other than a starter page", file=sys.stderr)
+                return 1
+            out = starter_page(template)
+        jobs = [(template, out)]
+
+    problems = []
+    for template, page_path in jobs:
+        try:
+            page = build(template, template_dir, data)
+        except Problem as p:
+            print(f"error: {p}", file=sys.stderr)
+            return 1
+        if not args.check:
+            page_path.write_text(page, encoding="utf-8")
+            print(f"wrote {rel(page_path)} ({len(page.encode('utf-8')):,} bytes)")
+        elif (page_path.read_text(encoding="utf-8") if page_path.exists() else None) != page:
+            problems.append(f"{rel(page_path)} is out of date; run tools/build-single.py")
+    problems += check_starter()
+    problems += check_schemes()
 
     for p in problems:
         print(f"problem: {p}", file=sys.stderr)
     if args.check and not problems:
-        print(f"ok: {out.name} is current and the starter data is well formed")
+        print(f"ok: {', '.join(p.name for _, p in jobs)} {'is' if len(jobs) == 1 else 'are'} current, the starter data is well formed and the colour schemes are complete and readable")
     return 1 if problems else 0
 
 

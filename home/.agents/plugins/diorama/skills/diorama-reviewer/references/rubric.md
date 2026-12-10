@@ -40,6 +40,45 @@ Read on the sheet first, then in the walkthrough for transitions.
 | One thing is highlighted per step: what changed | C |
 | A step that compresses time or scale says so in a tag or in the text | S |
 
+## Template and scheme
+
+The template (layout and components) and the colour scheme are separate choices, made per
+walkthrough; any combination is allowed and a collection may mix them. Judge whether each
+choice serves this reader and this subject, not whether it matches the collection's default
+or the other walkthroughs.
+
+| Check | If it fails |
+|---|---|
+| The template fits the subject: `story` for why a system behaves as it does, `tables` for rows moving through tables, code and a screen | S |
+| The scheme serves the reader and the setting; nothing is harder to read or to tell apart than it would be in another scheme | S |
+| A walkthrough whose template or scheme differs from its neighbours does so for a reason a reader could guess | C |
+| Each kind of thing keeps one colour across the collection, in whatever scheme; tones keep their meanings (green fine, amber warning, red trouble) | S |
+| No colour is set outside the scheme (a walkthrough's own styles), and the `scheme` name is one the engine has (an unknown one is a warning in Checks) | B |
+
+## Tables walkthroughs
+
+For a walkthrough with `"template": "tables"`, use these rows in place of "Stage" and "Try
+steps", and read "8–14 steps; the last is a recap…" under "Arc" as "5–8 steps; the last
+changes one row and shows what that does to the screen, or is a recap". The other sections
+apply as written. The format is in `diorama-maker`'s `references/tables-schema.md`.
+
+| Check | If it fails |
+|---|---|
+| The template fits: the thing that moves is rows through tables, code and a screen. A question about why a system behaves as it does belongs in a `story` | S |
+| The Checks block lists no warnings, and the console shows no errors | B |
+| Each note in Checks | the severity of the matching row under "Words"; S for a note about small labels or a step that changes nothing |
+| No tile shows cards, bubbles or zone titles covering each other, or text that is cut off | B if it hides information, else S |
+| The result card and the result table hold exactly the rows the code returns for the rows on the board, in that order (work one row out by hand; write the working in the review) | B |
+| Every `key` link joins two rows whose key values are equal; every `feed` link joins a result row to the card drawn from it | B |
+| The highlighted code lines are the ones the step's text explains, and the lit phases are those that have run by then, in the order the code really runs | B if the order is wrong, else S |
+| Picked rows are the rows the text is about; dim rows are the ones it sets aside; a `new` or `gone` row is really written or removed in that step | B if it shows something false, else S |
+| The screen shows what the result gives it: one card per row unless the walkthrough says otherwise, `loading` only between the request and the answer | S |
+| Each bubble states a count or a fact the board itself shows | B if false, else S |
+| Equal keys share a colour in every table; each table keeps one colour | S |
+| No table changes place and no card changes size between steps | B |
+| Every "what changed" line is visible on the board, the code card or the result card | S |
+| Stepping through: rows arrive before their links, cards after their rows; Pause stops the dots; Replay plays the arrival again | S |
+
 ## Try steps
 
 Choose every option of every try step before judging these.

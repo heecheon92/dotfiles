@@ -4,10 +4,18 @@ Run this against the walkthrough data before rendering, and again against the re
 result on its sheet (`#/<id>/sheet`, described in `walkthrough-schema.md`). Fix every "no" or
 state in the handoff why it stands.
 
-This list reviews a step story, the `story` template and the only one today. "Question and
+This list reviews a step story on the isometric stage, the `story` template. "Question and
 case", "Numbers" and "Facts" hold for every template, as do the lines on stated
 simplifications, keyboard use and links; the steps, try steps and word budgets are the
-story's. `templates.md` holds the contracts a template follows.
+story's. For a `tables` walkthrough use "Question and case", "Words", "Orientation",
+"Newcomer test", "Numbers" (without the lines on counters and totals) and "Facts" from this
+list, and "Tables walkthroughs" at the end in place of "Arc", "Try steps", "Stage" and
+"Transitions". `templates.md` holds the contracts a template follows.
+
+## Template and scheme
+
+- [ ] The template suits the subject and the scheme suits the reader and the setting; the handoff says in one line which were chosen and why (`catalogue.md`).
+- [ ] Across the collection each kind of thing keeps one colour and each tone its meaning, whatever the scheme.
 
 ## Question and case
 
@@ -96,3 +104,22 @@ story's. `templates.md` holds the contracts a template follows.
 - [ ] Every technical claim was checked against the real system, its code or its documentation.
 - [ ] Every `data` entry in `sources` says what its named source says.
 - [ ] Anything not verified is an `assumption` entry when it is a value, and is listed as unverified in the handoff either way.
+
+## Tables walkthroughs
+
+For the `tables` template (`tables-schema.md`), read on the sheet and then step through once.
+
+- [ ] The subject is data moving through tables, code and a screen; a question about why a system behaves as it does is a `story`.
+- [ ] 5–8 steps. Step 1 shows the tables and a screen with nothing on it; the last step changes one row and shows what that does to the screen, or is a recap.
+- [ ] The Checks block lists no warnings. Every note is fixed or explained in the handoff.
+- [ ] No tile shows cards, bubbles or zone titles covering each other, a link running through a card it has nothing to do with, or text that is cut off.
+- [ ] Each table has one colour for the whole collection, and each key column names its key, so equal keys share a colour in every table.
+- [ ] In every step the picked rows are the rows the text is about, the dim rows are the ones it says are not involved, and a `new` or `gone` row is one the step really writes or removes.
+- [ ] Each link says something true: a `key` link joins two rows whose key values are equal, a `feed` link joins a result row to the card drawn from it, a `scan` link starts at rows that are being read.
+- [ ] The highlighted code lines are the lines the step's text explains, and the lit phases are the ones that have run by then. Phases are in the order the code runs, which is stated where it differs from the order it is written in.
+- [ ] The result card holds exactly the rows the code would return for the rows on the board, in that order; work one row out by hand and put the working in the handoff.
+- [ ] The screen shows one card per result row it was given (or the walkthrough says why not), and `loading` only between the request and the answer.
+- [ ] Each bubble is a count or a short fact about the node it sits above, and the count is the one the board shows.
+- [ ] Every row is invented or real, and `sources` says which: how many rows each table holds is an entry.
+- [ ] Every "what changed" line is visible on the board, the code card or the result card.
+- [ ] Stepping through: rows arrive before the links that touch them, cards after the rows that feed them; Pause stops the dots and Replay plays the step's arrival again; `←` `→` `R` `Space` `+` `-` `F` work.

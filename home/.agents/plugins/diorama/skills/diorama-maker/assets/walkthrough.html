@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Walkthrough</title>
 <!--
-  Diorama single-file walkthrough, engine 0.8.0. Opens from disk: no server, no network.
+  Diorama single-file walkthrough, engine 0.8.1. Opens from disk: no server, no network.
   The styles and code are generated copies of the engine; only the data block below is edited.
 -->
 <style>
@@ -14,7 +14,10 @@
    collection shell and the frame of a contact sheet. Each template and stage brings its own
    stylesheet (template-<name>.css, stage-<name>.css), which loads after this one.
    Paper, ink borders and hard offset shadows. Light values sit in :root and dark ones in
-   :root[data-theme="dark"]; the shell sets data-theme from the reader's choice (diorama.js). */
+   :root[data-theme="dark"]; the shell sets data-theme from the reader's choice (diorama.js).
+   These values are the colour scheme "paper", the default. The other schemes are in
+   schemes.css, which lists the variables a scheme sets; a colour used by a rule is always a
+   variable, so that a scheme can change it. */
 
 :root {
   color-scheme: light;
@@ -31,6 +34,12 @@
   --line: #e3d8c9;
   --drop: #1e1b18;
   --focus: #2f6fdf;
+  /* The one accent: the primary button, the item and the step the reader is on, and the three
+     strengths of text written on it. */
+  --accent: #ddefd3;
+  --accent-ink: #23201c;
+  --accent-ink-2: #4d463d;
+  --accent-mut: #857a6c;
 
   /* Tones for pills, badges and callouts: -b background, -f text */
   --paper-b: #fcf7f0;  --paper-f: #23201c;
@@ -53,6 +62,10 @@
     --line: #293c63;
     --drop: #050403;
     --focus: #8fb2f0;
+    --accent: #415c33;
+    --accent-ink: #dae1ef;
+    --accent-ink-2: #bdc9e2;
+    --accent-mut: #7e8fb0;
 
     --paper-b: #172238;  --paper-f: #dae1ef;
     --red-b: #5c3931;    --red-f: #ebb2ad;
@@ -119,8 +132,8 @@ button { font-family: inherit; }
 .btn { font: 700 13px/1.2 var(--mono); padding: 8px 13px; border-radius: 10px; border: 1.3px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; box-shadow: 0 2.5px 0 var(--drop); transition: transform .08s, box-shadow .08s, background .15s; }
 .btn:hover:not(:disabled) { background: var(--card-2); }
 .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 .5px 0 var(--drop); }
-.btn.primary { background: var(--green-b); }
-.btn.primary:hover:not(:disabled) { background: var(--green-b); filter: brightness(.97); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(.97); }
 .btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
 .btn.small { padding: 5px 10px; font-size: 12px; border-radius: 9px; }
 .btn.icon { padding: 5px 7px; }
@@ -203,8 +216,9 @@ mark { background: var(--amber-b); color: inherit; border-radius: 3px; }
 .map-items { list-style: none; margin: 0; padding: 0; }
 .map-item { display: flex; align-items: flex-start; gap: 7px; margin: 1px 0; padding: 6px 8px; border: 1.2px solid transparent; border-radius: 9px; font-size: 12.5px; line-height: 1.4; color: var(--ink-2); text-decoration: none; }
 a.map-item:hover { background: var(--card-2); color: var(--ink); }
-.map-item[aria-current] { background: var(--green-b); border-color: var(--ink); color: var(--ink); font-weight: 800; box-shadow: 0 2px 0 var(--drop); }
+.map-item[aria-current] { background: var(--accent); border-color: var(--ink); color: var(--accent-ink); font-weight: 800; box-shadow: 0 2px 0 var(--drop); }
 /* The item a search result led to flashes once. */
+.map-item[aria-current] .num { color: var(--accent-mut); }
 .map-item.found { animation: found 1.6s ease-out; }
 @keyframes found { 0%, 35% { background-color: var(--amber-b); border-color: var(--ink); } }
 .map-item.planned { color: var(--muted); cursor: default; }
@@ -284,7 +298,9 @@ a.item-card:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--drop)
 .search-results:empty { display: none; }
 .hit { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border: 1.2px solid transparent; border-radius: 10px; color: var(--ink); text-decoration: none; }
 .hit:hover { background: var(--card-2); }
-.hit:focus { background: var(--green-b); border-color: var(--ink); }
+.hit:focus { background: var(--accent); border-color: var(--ink); color: var(--accent-ink); }
+.hit:focus .hit-where { color: var(--accent-mut); }
+.hit:focus .hit-sub { color: var(--accent-ink-2); }
 .hit-where { font-size: 10.5px; font-weight: 700; color: var(--muted); }
 .hit-title { font-size: 13.5px; font-weight: 800; }
 .hit-sub { font-size: 12px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -360,6 +376,7 @@ a.item-card:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--drop)
   --spot: #4aa95c;
   --dead: #9b958d;
   --zone: #fffaf2;
+  --zone-t-o: .6;
 
   /* Illustrated people, buildings, packets drawn as objects, motion and the tunnel */
   --fig-dark: #4a4038; --fig-legs: #6a7388; --fig-hair: #5b3d2a; --fig-ink: #2b2723;
@@ -454,7 +471,7 @@ a.item-card:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--drop)
 .face-t { fill: var(--face-ink); font-weight: 800; text-anchor: middle; }
 .face-s { fill: var(--face-ink-2); font-weight: 600; text-anchor: middle; }
 .zone { fill: var(--zone); fill-opacity: .55; stroke: var(--ink); stroke-opacity: .55; stroke-width: 1.4; stroke-dasharray: 6 5; }
-.zone-t { fill: var(--ink); fill-opacity: .6; font-size: 10.5px; font-weight: 800; letter-spacing: 1.6px; }
+.zone-t { fill: var(--ink); fill-opacity: var(--zone-t-o); font-size: 10.5px; font-weight: 800; letter-spacing: 1.6px; }
 .glow { fill: var(--heat); }
 .tint { fill: var(--heat-tint); }
 .wash.dim { fill: var(--dim, var(--stage)); }
@@ -861,7 +878,7 @@ a.item-card:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--drop)
 .step-btn:hover .dot-n { border-color: var(--ink); color: var(--ink); }
 .step-btn.past .dot-n { border-color: var(--ink); color: var(--ink); background: var(--card-2); }
 .step-btn.past .step-short { color: var(--ink-2); }
-.step-btn.current .dot-n { border-color: var(--ink); color: var(--ink); background: var(--green-b); transform: scale(1.1); box-shadow: 0 2px 0 var(--drop); }
+.step-btn.current .dot-n { border-color: var(--ink); color: var(--accent-ink); background: var(--accent); transform: scale(1.1); box-shadow: 0 2px 0 var(--drop); }
 .step-btn.current .step-short { color: var(--ink); font-weight: 800; }
 .step-btn .try-mark { position: absolute; top: 0; left: calc(50% + 7px); width: 10px; height: 10px; border: 1.3px solid var(--ink); border-radius: 2.5px; background: var(--amber-b); transform: rotate(45deg); }
 
@@ -884,6 +901,225 @@ a.item-card:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--drop)
 .tile-words { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 0; font-size: 11.5px; color: var(--muted); }
 .tile-words .over { color: var(--red-f); font-weight: 800; }
 /* ===== END engine/template-story.css ===== */
+/* ===== BEGIN engine/schemes.css (generated copy: edit assets/collection/engine/schemes.css, then run tools/build-single.py) ===== */
+/* Diorama colour schemes. A scheme is one set of values for the engine's colour variables, for
+   the light and the dark theme. A walkthrough or collection.js chooses one with "scheme"; the
+   shell then sets <html data-scheme="<name>"> next to data-theme. index.html loads this file
+   after diorama.css, and a single-file page carries a copy.
+
+   The default scheme, "paper", is not in this file: it is the values the engine's stylesheets
+   give in their own :root and :root[data-theme="dark"] blocks (diorama.css, stage-iso.css,
+   stage-flat.css, template-tables.css), and it sets no data-scheme attribute.
+
+   Schemes in this file, in the order of the SCHEMES list in diorama.js:
+     clay    warm stone, ink outlines, one coral accent, teal and amber beside it; a dark code card
+
+   To add a scheme: copy a whole scheme (both blocks), rename it, change the values, add the name
+   to the list above and to SCHEMES in diorama.js, then run `python3 tools/check-schemes.py -v`.
+   Rules the check enforces:
+     - a scheme has two blocks, :root[data-scheme="x"] and :root[data-scheme="x"][data-theme="dark"];
+     - both set every required variable below (a scheme never leans on paper's dark values);
+     - an optional variable is set in both blocks or in neither;
+     - colours are #rrggbb (or var(--another-variable)), opacities plain numbers;
+     - every text colour has a contrast of at least 4.5:1 on each surface the engine draws it on.
+   A colour keeps its meaning in every scheme: "blue" objects, tables and tones are the scheme's
+   blue, green is fine, amber is a warning or a highlight, red is trouble.
+
+   REQUIRED VARIABLES
+
+   Shell (diorama.css), used by every page:
+     --page                         the page behind everything
+     --card  --card-2               a card, and the quieter surface inside one (fields, past steps)
+     --stage                        the ground of the stage inside its card
+     --ink  --ink-2  --muted        text: headings and outlines, body text, secondary text
+     --line                         hairlines between parts of a card
+     --drop                         the hard offset shadow under cards, buttons and pills
+     --focus                        the keyboard focus ring
+     --accent                       the primary button, the current item in the outline, the current step
+     --accent-ink  --accent-ink-2  --accent-mut
+                                    text on the accent: main, second line, quiet (an item's number)
+     --paper-b --paper-f  --red-b --red-f  --green-b --green-f  --amber-b --amber-f
+     --violet-b --violet-f  --gray-b --gray-f  --blue-b --blue-f
+                                    the seven tones of pills, badges, tags, callouts and bubbles:
+                                    -b the background, -f the text and the outline of a tag
+
+   Isometric stage (stage-iso.css):
+     --grid  --grid-o               floor grid lines and their opacity
+     --shadow  --rf                 the soft shadow under an object; the shade laid on a recessed face
+     --blue-t1 --blue-t2 --blue-s1 --blue-s2      --orange-t1 --orange-t2 --orange-s1 --orange-s2
+     --yellow-t1 --yellow-t2 --yellow-s1 --yellow-s2  --green-t1 --green-t2 --green-s1 --green-s2
+     --violet-t1 --violet-t2 --violet-s1 --violet-s2  --gray-t1 --gray-t2 --gray-s1 --gray-s2
+                                    the six object colours: a top face runs t1 to t2, a side s1 to s2
+     --pawn-blue --pawn-orange --pawn-yellow --pawn-green --pawn-violet --pawn-gray
+                                    the body of a person in each colour
+     --face-ink  --face-ink-2       name and second line written on an object's own face
+     --link  --link-off             a link and its arrowhead; a link that is not in use
+     --cut  --beat                  a cut or attacked link and a cross; a heartbeat link
+     --pk-request --pk-response --pk-heavy --pk-signal --pk-write --pk-message
+                                    the six kinds of moving dot
+     --pk-sealed  --pk-file         the sealed envelope and the document that travel as objects
+     --liq-green --liq-green-s --liq-amber --liq-amber-s --liq-red --liq-red-s
+                                    the fill of a store at each load, and its surface line
+     --g-track  --g-green --g-amber --g-red       a gauge's track and its three levels
+     --heat  --heat-tint            the glow under an object in trouble, and the tint on it
+     --spot                         the ring that marks what a step changed
+     --dead                         the wash on a failed object
+     --zone  --zone-t-o             the fill of a floor zone; the strength of its title (ink at this opacity)
+     --signal  --halo  --lamp       motions: radio arcs and rings, the glow, the lamp
+     --tunnel                       the sleeve of an encrypted link
+
+   Flat board (stage-flat.css):
+     --fl-grid  --fl-grid-o  --fl-grid5-o         grid lines, their opacity, that of every fifth
+     --fl-paper  --fl-paper-2       a card (table, app window, note); a plain row, a badge, the address bar
+     --fl-ink  --fl-edge            text and glyphs on a card; the outlines of cards, rows and chips
+     --fl-ink-2  --fl-mut           quieter text; column names, sub-lines, NULL, rows not involved
+     --fl-rule  --fl-skel           hairlines on a card; the placeholders of a loading screen
+     --fl-zone  --fl-zone-o  --fl-zone-s  --fl-zone-t
+                                    a zone's fill and its opacity, its dashed outline, its title
+     --fl-link  --fl-case           a link; the casing under it (the colour of the floor)
+     --fl-dot                       the dot that travels along a link
+     --fl-new  --fl-cut  --fl-spot  the plus on a new row; the strike through a removed one; the ring on a picked one
+     --fl-blue-1 --fl-blue-2  --fl-orange-1 --fl-orange-2  --fl-yellow-1 --fl-yellow-2
+     --fl-green-1 --fl-green-2  --fl-violet-1 --fl-violet-2  --fl-gray-1 --fl-gray-2
+                                    the six table colours: -1 the glyph tile and avatars,
+                                    -2 a picked row and a cell taken from that table
+     --fl-k0 --fl-k1 --fl-k2 --fl-k3 --fl-k4 --fl-k5 --fl-k6 --fl-k7
+                                    key chips, one colour per key value (--fl-ink is written on them)
+
+   Tables page (template-tables.css):
+     --tt-dim                       secondary text of the page
+     --tt-orange-b                  a result cell taken from an orange table
+     --tt-code-bg  --tt-code-ink  --tt-code-dim   the code card: ground, text, line numbers
+     --tt-code-hl  --tt-code-edge  --tt-code-on   the band behind the lines a step is about, its edge, the text on it
+     --tt-code-k --tt-code-s --tt-code-n --tt-code-c --tt-code-c-on
+                                    keywords, strings, numbers, comments, a comment on the band
+     --tt-code-blue --tt-code-orange --tt-code-yellow --tt-code-green --tt-code-violet --tt-code-gray
+                                    a table's name in the code, in that table's colour
+
+   OPTIONAL VARIABLES
+
+   A scheme may leave these to paper; they colour drawings that sit on an object and read the
+   same on any page. Isometric stage: --rf-o --sheen-o --bev-o (strength of shade, sheen and
+   bevel), --head (a person's head), --lid-1 --lid-2 --lid-3 --screen --hero-1 --hero-2
+   --screen-line --led --dark-glass (laptops, phones, readers), --fig-dark --fig-legs --fig-hair
+   --fig-ink (illustrated people), --bld-stone --bld-glass --bld-door --roof-o (buildings),
+   --pk-paper (the paper of an envelope or a document), and --dim (the wash on an object a step
+   sets aside; paper uses the stage colour in light and a slate in dark). */
+
+/* ================= clay ================= */
+/* After https://well-structured-queries.vercel.app (design by Dilum Sanjaya): its page, surfaces,
+   ink, coral, teal, amber and code card; the other values are derived to sit with them. */
+:root[data-scheme="clay"] {
+  /* Shell: page, surfaces, ink, the accent, the seven tones */
+  --page: #f3f0e9; --card: #fbfaf6; --card-2: #f5f2eb; --stage: #f8f6f0;
+  --ink: #1f1d1a; --ink-2: #47443e; --muted: #6b665b; --line: #e5e0d5; --drop: #1f1d1a;
+  --focus: #1e6e64; --accent: #e8714f; --accent-ink: #1f1d1a; --accent-ink-2: #2a1a14; --accent-mut: #3d2017;
+  --paper-b: #fbfaf6;  --paper-f: #1f1d1a;
+  --red-b: #fbe1de;    --red-f: #9c2f27;
+  --green-b: #dcf1e3;  --green-f: #235c38;
+  --amber-b: #fbeecf;  --amber-f: #7a520c;
+  --violet-b: #ebe3f4; --violet-f: #553b80;
+  --gray-b: #ece8de;   --gray-f: #57534b;
+  --blue-b: #d7eeea;   --blue-f: #1a5f57;
+  /* Isometric stage: floor, the six object colours, links, packets, state */
+  --grid: #1f1d1a; --grid-o: .1; --shadow: #4a443a; --rf: #2b2620;
+  --blue-t1: #d7eeea; --blue-t2: #c1e3de; --blue-s1: #a9d8d1; --blue-s2: #93cdc5;
+  --orange-t1: #fde6dd; --orange-t2: #f9d6c9; --orange-s1: #f6c4b4; --orange-s2: #f2b4a0;
+  --yellow-t1: #fbeecf; --yellow-t2: #f6e1b2; --yellow-s1: #f2d595; --yellow-s2: #edc878;
+  --green-t1: #e0f0d4; --green-t2: #cee6bf; --green-s1: #bbdca8; --green-s2: #a9d293;
+  --violet-t1: #ebe3f4; --violet-t2: #ded3ed; --violet-s1: #d2c3e5; --violet-s2: #c5b3de;
+  --gray-t1: #f4f1e9; --gray-t2: #eae6dc; --gray-s1: #e0dbd0; --gray-s2: #d6d0c3;
+  --pawn-blue: #93cdc5; --pawn-orange: #f2b4a0; --pawn-yellow: #edc878; --pawn-green: #a9d293; --pawn-violet: #c5b3de; --pawn-gray: #d6d0c3;
+  --face-ink: #1f1d1a; --face-ink-2: #47443e;
+  --link: #1f1d1a; --link-off: #b3ada1; --cut: #d6544a; --beat: #3f9a62;
+  --pk-request: #ee8c6f; --pk-response: #6dbfb3; --pk-heavy: #d65d3b;
+  --pk-signal: #3f9a62;  --pk-write: #5a564e;    --pk-message: #e0a030;
+  --pk-sealed: #8a6bb0;  --pk-file: #5fa9a0;
+  --liq-green: #dcf1e3; --liq-green-s: #3f9a62;
+  --liq-amber: #fbeecf; --liq-amber-s: #e0a030;
+  --liq-red: #fbe1de;   --liq-red-s: #d6544a;
+  --g-track: #e5e0d5; --g-green: #5fb37e; --g-amber: #e0a030; --g-red: #d6544a;
+  --heat: #e8714f; --heat-tint: #d6544a; --spot: #3f9a62; --dead: #9f998d; --zone: #fbfaf6; --zone-t-o: .72;
+  --signal: #3f9a62; --halo: #e0a030; --lamp: #3f9a62; --tunnel: #d9cdea;
+  --dim: #f8f6f0;
+  /* Flat board: floor, cards, the six table colours, key chips */
+  --fl-grid: #1f1d1a; --fl-grid-o: .055; --fl-grid5-o: .1;
+  --fl-paper: #fffdf9; --fl-paper-2: #f7f4ed; --fl-ink: #1f1d1a; --fl-edge: #1f1d1a;
+  --fl-ink-2: #47443e; --fl-mut: #6b665b; --fl-rule: #e5e0d5; --fl-skel: #e7e2d6;
+  --fl-zone: #fbfaf6; --fl-zone-o: .55; --fl-zone-s: #a39c8e; --fl-zone-t: #6b665b;
+  --fl-link: #1f1d1a; --fl-case: #f8f6f0; --fl-dot: #e8714f; --fl-new: #8fd3a6; --fl-cut: #c0392f; --fl-spot: #3f9a62;
+  --fl-blue-1: #93cdc5; --fl-blue-2: #d7eeea;
+  --fl-orange-1: #f2b4a0; --fl-orange-2: #fde6dd;
+  --fl-yellow-1: #edc878; --fl-yellow-2: #fbeecf;
+  --fl-green-1: #a9d293; --fl-green-2: #e0f0d4;
+  --fl-violet-1: #c5b3de; --fl-violet-2: #ebe3f4;
+  --fl-gray-1: #d6d0c3; --fl-gray-2: #f4f1e9;
+  --fl-k0: #f6c3b1; --fl-k1: #a9dcd4; --fl-k2: #f1b9c6; --fl-k3: #bfe0ad;
+  --fl-k4: #f3d58e; --fl-k5: #d3c4ea; --fl-k6: #b9cdea; --fl-k7: #ddd7ca;
+  /* Tables page: secondary text, the orange result cell, the code card */
+  --tt-dim: #6b665b; --tt-orange-b: #fde6dd;
+  --tt-code-bg: #24221f; --tt-code-ink: #d9d2c5; --tt-code-dim: #9a9486;
+  --tt-code-hl: #4a2a24; --tt-code-edge: #e8714f; --tt-code-on: #f6f1e7;
+  --tt-code-k: #f6f1e7; --tt-code-s: #a8d8b0; --tt-code-n: #cdb9ec; --tt-code-c: #9a9486; --tt-code-c-on: #c4bdaf;
+  --tt-code-blue: #6fd0c3; --tt-code-orange: #f6a58a; --tt-code-yellow: #f0c26a;
+  --tt-code-green: #8fd6a6; --tt-code-violet: #cdb9ec; --tt-code-gray: #c4bdaf;
+}
+:root[data-scheme="clay"][data-theme="dark"] {
+    /* Shell: page, surfaces, ink, the accent, the seven tones */
+    --page: #141311; --card: #1c1b18; --card-2: #22201d; --stage: #181715;
+    --ink: #f1ede5; --ink-2: #cbc5b9; --muted: #979185; --line: #34312c; --drop: #0a0908;
+    --focus: #6fd0c3; --accent: #e8714f; --accent-ink: #1f1d1a; --accent-ink-2: #2a1a14; --accent-mut: #3d2017;
+    --paper-b: #22201d;  --paper-f: #f1ede5;
+    --red-b: #3d1d1a;    --red-f: #f5a79f;
+    --green-b: #163222;  --green-f: #8fd6a6;
+    --amber-b: #3a2e14;  --amber-f: #f0c26a;
+    --violet-b: #2c2340; --violet-f: #cdb9ec;
+    --gray-b: #2a2824;   --gray-f: #b3ada1;
+    --blue-b: #16302c;   --blue-f: #6fd0c3;
+    /* Isometric stage: floor, the six object colours, links, packets, state */
+    --grid: #f1ede5; --grid-o: .07; --shadow: #000000; --rf: #000000;
+    --blue-t1: #c1e3de; --blue-t2: #a9d8d1; --blue-s1: #93cdc5; --blue-s2: #89bfb7;
+    --orange-t1: #f9d6c9; --orange-t2: #f6c4b4; --orange-s1: #f2b4a0; --orange-s2: #e1a795;
+    --yellow-t1: #f6e1b2; --yellow-t2: #f2d595; --yellow-s1: #edc878; --yellow-s2: #dcba70;
+    --green-t1: #cee6bf; --green-t2: #bbdca8; --green-s1: #a9d293; --green-s2: #9dc389;
+    --violet-t1: #ded3ed; --violet-t2: #d2c3e5; --violet-s1: #c5b3de; --violet-s2: #b7a6ce;
+    --gray-t1: #eae6dc; --gray-t2: #e0dbd0; --gray-s1: #d6d0c3; --gray-s2: #c7c1b5;
+    --pawn-blue: #93cdc5; --pawn-orange: #f2b4a0; --pawn-yellow: #edc878; --pawn-green: #a9d293; --pawn-violet: #c5b3de; --pawn-gray: #d6d0c3;
+    --face-ink: #1f1d1a; --face-ink-2: #3d3a35;
+    --link: #f1ede5; --link-off: #5d594f; --cut: #ef7a70; --beat: #5fbf84;
+    --pk-request: #f39a7d; --pk-response: #6fd0c3; --pk-heavy: #e8714f;
+    --pk-signal: #5fbf84;  --pk-write: #b9b2a4;    --pk-message: #f0c26a;
+    --pk-sealed: #b49ade;  --pk-file: #7fc7be;
+    --liq-green: #dcf1e3; --liq-green-s: #3f9a62;
+    --liq-amber: #fbeecf; --liq-amber-s: #e0a030;
+    --liq-red: #fbe1de;   --liq-red-s: #d6544a;
+    --g-track: #2a2824; --g-green: #5fb37e; --g-amber: #e0a030; --g-red: #e0655b;
+    --heat: #f0805f; --heat-tint: #e0655b; --spot: #5fbf84; --dead: #8d877b; --zone: #22201d; --zone-t-o: .7;
+    --signal: #5fbf84; --halo: #f0c26a; --lamp: #5fbf84; --tunnel: #4b3d63;
+    --dim: #8d877b;
+    /* Flat board: floor, cards, the six table colours, key chips */
+    --fl-grid: #f1ede5; --fl-grid-o: .045; --fl-grid5-o: .08;
+    --fl-paper: #23211e; --fl-paper-2: #2a2824; --fl-ink: #f1ede5; --fl-edge: #a8a194;
+    --fl-ink-2: #cbc5b9; --fl-mut: #b5afa2; --fl-rule: #3b3833; --fl-skel: #37342f;
+    --fl-zone: #1c1b18; --fl-zone-o: .6; --fl-zone-s: #6f6a5f; --fl-zone-t: #a39d90;
+    --fl-link: #cbc5b9; --fl-case: #181715; --fl-dot: #e8714f; --fl-new: #2f7a4c; --fl-cut: #ef7a70; --fl-spot: #5fbf84;
+    --fl-blue-1: #1f6a61;   --fl-blue-2: #1b3f3a;
+    --fl-orange-1: #8a412b; --fl-orange-2: #4a2a1f;
+    --fl-yellow-1: #7a5a1c; --fl-yellow-2: #473713;
+    --fl-green-1: #2c6a3c;  --fl-green-2: #1f3f27;
+    --fl-violet-1: #5a4285; --fl-violet-2: #372b52;
+    --fl-gray-1: #55514a;   --fl-gray-2: #3b3833;
+    --fl-k0: #8a412b; --fl-k1: #1f6a61; --fl-k2: #8a3a52; --fl-k3: #3b6a2c;
+    --fl-k4: #7a5a1c; --fl-k5: #5a4285; --fl-k6: #2f5688; --fl-k7: #5d594f;
+    /* Tables page: secondary text, the orange result cell, the code card */
+    --tt-dim: #a39d90; --tt-orange-b: #3b231b;
+    --tt-code-bg: #0f0e0d; --tt-code-ink: #d9d2c5; --tt-code-dim: #9a9486;
+    --tt-code-hl: #3a1f1a; --tt-code-edge: #e8714f; --tt-code-on: #f6f1e7;
+    --tt-code-k: #f6f1e7; --tt-code-s: #a8d8b0; --tt-code-n: #cdb9ec; --tt-code-c: #9a9486; --tt-code-c-on: #c4bdaf;
+    --tt-code-blue: #6fd0c3; --tt-code-orange: #f6a58a; --tt-code-yellow: #f0c26a;
+    --tt-code-green: #8fd6a6; --tt-code-violet: #cdb9ec; --tt-code-gray: #c4bdaf;
+}
+/* ===== END engine/schemes.css ===== */
 </style>
 </head>
 <body>
@@ -1236,7 +1472,7 @@ a.item-card:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--drop)
 (() => {
   'use strict';
 
-  const VERSION = '0.8.0';
+  const VERSION = '0.8.1';
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
   const warn = (m) => console.warn(`[diorama] ${m}`);
   const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -1372,6 +1608,24 @@ a.item-card:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--drop)
     const b = e.target.closest ? e.target.closest('.theme-btn') : null;
     if (b) setTheme(themeAfter(themeChoice), b);
   });
+
+  /* ================= Colour schemes ================= */
+
+  // A walkthrough or a collection may name a colour scheme ("scheme"). The shell writes it to
+  // <html data-scheme="<name>"> while that piece is shown, next to data-theme; engine/schemes.css
+  // holds each scheme's colours for both themes. "paper", the default, is the stylesheets' own
+  // values and sets no attribute. tools/check-schemes.py keeps this list and schemes.css in step.
+  const SCHEMES = ['paper', 'clay'];
+  // The first of `names` that is set, when it is a scheme the engine has; otherwise "paper".
+  function schemeOf(...names) {
+    const named = names.find((n) => n !== undefined && n !== null);
+    return SCHEMES.includes(named) ? named : 'paper';
+  }
+  function applyScheme(name) {
+    const root = document.documentElement;
+    if (name === 'paper') delete root.dataset.scheme;
+    else root.dataset.scheme = name;
+  }
 
   /* ================= Shared page pieces ================= */
 
@@ -1684,6 +1938,7 @@ a.item-card:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--drop)
     };
     const labels = mergeLabels(tpl.labels, w.labels);
     let view = null;
+    applyScheme(schemeOf(w.scheme));
     const show = (to) => {
       if (view) view.v.destroy();
       main.scrollTop = 0;
@@ -1773,6 +2028,7 @@ a.item-card:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--drop)
     const sections = Array.isArray(c.sections) ? c.sections : [];
     if (!sections.length) warn('collection.js has no sections');
     if (sections.length > 9) warn(`collection.js has ${sections.length} sections; use at most 9`);
+    if (c.scheme !== undefined && !SCHEMES.includes(c.scheme)) warn(`collection.js: scheme ${JSON.stringify(c.scheme)} is not one of ${SCHEMES.join(', ')}; the paper scheme is used`);
     if (c.explain !== undefined && c.explain !== 'inside' && c.explain !== 'side') warn(`collection.js: explain ${JSON.stringify(c.explain)} is not "inside" or "side"; the explanation is shown inside the stage card`);
     const byId = new Map(), shown = [];
     sections.forEach((sec, si) => {
@@ -1867,6 +2123,13 @@ a.item-card:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--drop)
         body: '<p>The file <code>collection.js</code> next to <code>index.html</code> is missing, has a syntax error, or does not call <code>Diorama.collection({...})</code>. The browser console names the problem.</p>',
       })}</main>`;
       return;
+    }
+    // A collection whose index.html predates colour schemes does not link them itself.
+    if (!document.querySelector('link[href$="schemes.css"]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = `${ENGINE}schemes.css`;
+      document.head.appendChild(link);
     }
     createShell(app, collectionData);
   }
@@ -2017,8 +2280,11 @@ a.item-card:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--drop)
 
     /* ---------- Main area ---------- */
 
+    // Leaving a view also returns the page to the collection's own scheme: the home view and the
+    // messages use it, and a walkthrough that names another sets it as it is mounted.
     function teardown() {
       if (view) { view.v.destroy(); view = null; }
+      applyScheme(schemeOf(c.scheme));
     }
 
     function resetScroll() {
@@ -2217,6 +2483,7 @@ a.item-card:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--drop)
         if (w.summary !== e.summary) warn(`collection.js and ${file} give different summaries for "${id}"; keep them identical`);
       }
       const labels = mergeLabels(tpl.labels, c.labels, w.labels);
+      applyScheme(schemeOf(w.scheme, c.scheme));
       if (at === 'sheet') {
         resetScroll();
         view = { id, sheet: true, v: tpl.mountSheet($('main'), w, { labels, crumb: crumbOf(e), docTitle: `${w.title || e.title} · contact sheet · ${c.title || ''}` }) };
@@ -2412,6 +2679,7 @@ a.item-card:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--drop)
     esc, clamp, lerp, n1, n2, linear, inOut, outCubic, outBack, plural,
     isObject, KEBAB, warn, plainText, typingIn,
     GLYPH: Object.freeze(GLYPH), FALLBACK_GLYPH, iconHtml, pillHtml, tagHtml, TONES, toneOf,
+    schemes: Object.freeze(SCHEMES.slice()),
     motion: motionQuery,
     restartAnim, lifetime, sheetChecks,
   });
@@ -5689,6 +5957,7 @@ ${side ? `
       shapes.forEach(warn);
       if (typeof w.id !== 'string' || !KEBAB.test(w.id)) warn(`id ${JSON.stringify(w.id)} should be a kebab-case string`);
       if (w.explain !== undefined && w.explain !== 'inside' && w.explain !== 'side') warn(`explain ${JSON.stringify(w.explain)} is not "inside" or "side"; the explanation is shown inside the stage card`);
+      if (w.scheme !== undefined && !kit.schemes.includes(w.scheme)) warn(`scheme ${JSON.stringify(w.scheme)} is not one of ${kit.schemes.join(', ')}; the paper scheme is used`);
       picture.wiring().forEach(warn);
       picture.values().forEach(warn);
       LEGEND.forEach((l, k) => {

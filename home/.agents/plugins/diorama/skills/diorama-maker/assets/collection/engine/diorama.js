@@ -19,7 +19,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.8.0';
+  const VERSION = '0.8.1';
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
   const warn = (m) => console.warn(`[diorama] ${m}`);
   const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -155,6 +155,24 @@
     const b = e.target.closest ? e.target.closest('.theme-btn') : null;
     if (b) setTheme(themeAfter(themeChoice), b);
   });
+
+  /* ================= Colour schemes ================= */
+
+  // A walkthrough or a collection may name a colour scheme ("scheme"). The shell writes it to
+  // <html data-scheme="<name>"> while that piece is shown, next to data-theme; engine/schemes.css
+  // holds each scheme's colours for both themes. "paper", the default, is the stylesheets' own
+  // values and sets no attribute. tools/check-schemes.py keeps this list and schemes.css in step.
+  const SCHEMES = ['paper', 'clay'];
+  // The first of `names` that is set, when it is a scheme the engine has; otherwise "paper".
+  function schemeOf(...names) {
+    const named = names.find((n) => n !== undefined && n !== null);
+    return SCHEMES.includes(named) ? named : 'paper';
+  }
+  function applyScheme(name) {
+    const root = document.documentElement;
+    if (name === 'paper') delete root.dataset.scheme;
+    else root.dataset.scheme = name;
+  }
 
   /* ================= Shared page pieces ================= */
 
@@ -467,6 +485,7 @@
     };
     const labels = mergeLabels(tpl.labels, w.labels);
     let view = null;
+    applyScheme(schemeOf(w.scheme));
     const show = (to) => {
       if (view) view.v.destroy();
       main.scrollTop = 0;
@@ -556,6 +575,7 @@
     const sections = Array.isArray(c.sections) ? c.sections : [];
     if (!sections.length) warn('collection.js has no sections');
     if (sections.length > 9) warn(`collection.js has ${sections.length} sections; use at most 9`);
+    if (c.scheme !== undefined && !SCHEMES.includes(c.scheme)) warn(`collection.js: scheme ${JSON.stringify(c.scheme)} is not one of ${SCHEMES.join(', ')}; the paper scheme is used`);
     if (c.explain !== undefined && c.explain !== 'inside' && c.explain !== 'side') warn(`collection.js: explain ${JSON.stringify(c.explain)} is not "inside" or "side"; the explanation is shown inside the stage card`);
     const byId = new Map(), shown = [];
     sections.forEach((sec, si) => {
@@ -650,6 +670,13 @@
         body: '<p>The file <code>collection.js</code> next to <code>index.html</code> is missing, has a syntax error, or does not call <code>Diorama.collection({...})</code>. The browser console names the problem.</p>',
       })}</main>`;
       return;
+    }
+    // A collection whose index.html predates colour schemes does not link them itself.
+    if (!document.querySelector('link[href$="schemes.css"]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = `${ENGINE}schemes.css`;
+      document.head.appendChild(link);
     }
     createShell(app, collectionData);
   }
@@ -800,8 +827,11 @@
 
     /* ---------- Main area ---------- */
 
+    // Leaving a view also returns the page to the collection's own scheme: the home view and the
+    // messages use it, and a walkthrough that names another sets it as it is mounted.
     function teardown() {
       if (view) { view.v.destroy(); view = null; }
+      applyScheme(schemeOf(c.scheme));
     }
 
     function resetScroll() {
@@ -1000,6 +1030,7 @@
         if (w.summary !== e.summary) warn(`collection.js and ${file} give different summaries for "${id}"; keep them identical`);
       }
       const labels = mergeLabels(tpl.labels, c.labels, w.labels);
+      applyScheme(schemeOf(w.scheme, c.scheme));
       if (at === 'sheet') {
         resetScroll();
         view = { id, sheet: true, v: tpl.mountSheet($('main'), w, { labels, crumb: crumbOf(e), docTitle: `${w.title || e.title} · contact sheet · ${c.title || ''}` }) };
@@ -1195,6 +1226,7 @@
     esc, clamp, lerp, n1, n2, linear, inOut, outCubic, outBack, plural,
     isObject, KEBAB, warn, plainText, typingIn,
     GLYPH: Object.freeze(GLYPH), FALLBACK_GLYPH, iconHtml, pillHtml, tagHtml, TONES, toneOf,
+    schemes: Object.freeze(SCHEMES.slice()),
     motion: motionQuery,
     restartAnim, lifetime, sheetChecks,
   });

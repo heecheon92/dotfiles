@@ -32,6 +32,17 @@ For a single page the agent copies `assets/walkthrough.html` and replaces the wa
 data embedded in it. The page opens in any browser without a server or internet access.
 `assets/example-walkthrough.json` is a complete example.
 
+There are two templates. The step story (`story`, the default) draws machines, people and
+the messages between them on an isometric stage, for a question about why a system behaves
+as it does. The tables story (`tables`) draws tables, code, a result and an app screen on a
+flat board, for data that moves: a query, a join, a write that changes a screen. Its page
+is `assets/walkthrough-tables.html` and its example `assets/example-tables.json`. The rest
+of this file describes the step story.
+
+The colours are a separate choice: a walkthrough may name a colour scheme, `paper` (the
+default) or `clay`, and any scheme goes with either template. `references/catalogue.md`
+lists the templates, the components of each stage and the schemes.
+
 Add `#/<id>/sheet` to the page's address to see every step as a still picture on one page,
 with the results of the automatic checks. The agent reviews its work there; you can too.
 
@@ -66,15 +77,18 @@ with the results of the automatic checks. The agent reviews its work there; you 
 | `references/techniques.md` | The explaining moves with reasons, and what the format lacks |
 | `references/visual-craft.md` | How the stage is drawn and animated; fixing overlaps |
 | `references/walkthrough-schema.md` | The data format of one walkthrough, the automatic checks, the sheet |
+| `references/tables-schema.md` | The data format of a `tables` walkthrough |
+| `references/catalogue.md` | The templates, stage components and colour schemes to mix from |
 | `references/collection.md` | The collection folder and its shell |
 | `references/checklist.md` | Review list |
 | `references/text-mode.md` | The chat rendering |
-| `assets/` | The single-page template, an example, and the collection starter |
+| `assets/` | The single page and an example for each template, and the collection starter |
 
 ## Limits
 
-- The template draws step-driven walkthroughs on an isometric stage. A hands-on lab where
-  the reader clicks parts of an object, or a 3D scene, needs a custom stage.
+- Both templates draw step-driven walkthroughs: on an isometric stage, or on a flat board
+  of tables. A hands-on lab where the reader clicks parts of an object, or a 3D scene,
+  needs a custom stage.
 - The format is built for first understanding. A try step lets the reader choose among
   preset values and see what happens. It has no free input, no open practice and nothing
   that brings the reader back later; add those separately when retention matters.

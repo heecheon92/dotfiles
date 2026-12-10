@@ -12,9 +12,28 @@ This skill works alone. It needs no other skill, no installs and no network.
 
 ## What every template keeps
 
-A **template** is a way of presenting a piece on a way of drawing it. There is one today:
-the step story (`story`) on the isometric stage. More are planned and none exists yet, so
-everything below this section describes the step story. Whatever its template, a piece:
+A **template** is a way of presenting a piece on a way of drawing it. There are two:
+
+- **`story`**, the step story on the isometric stage: machines, people, stored data and the
+  messages between them. Use it when the question is why a system behaves as it does: who
+  talks to whom, where the time goes, what breaks. It is the default.
+- **`tables`**, a step story on a flat board: tables with their rows and keys, the code that
+  reads or writes them, the result, and an app screen that shows it. Use it when the thing
+  that moves is data: a query and its result, a join, a write that changes a screen.
+
+The **colour scheme** is a separate choice: `paper` (the default: warm paper, soft colours)
+or `clay` (stone and near-black ink with one coral accent, a dark code card). Any scheme
+goes with any template, and a collection may mix both from one walkthrough to the next.
+Templates, stage components and schemes are sets to mix from; `references/catalogue.md`
+lists all of them with what each suits.
+
+Use what the user names. Otherwise choose the template for the subject and the scheme for
+the reader and the setting, each on its own, and say in one line which you chose and why.
+Keep what is about meaning: one colour per kind of thing across a collection, tones as they
+are (green fine, amber warning, red trouble), and no colours of your own on top of a
+scheme. More templates and schemes are planned. Everything below this section describes the step
+story; `references/tables-schema.md` gives what differs for `tables`. Whatever its
+template, a piece:
 
 - answers one question and follows one concrete case;
 - lists where its numbers come from, data apart from assumption;
@@ -24,8 +43,9 @@ everything below this section describes the step story. Whatever its template, a
 
 ## Core rules
 
-Rules 4, 6, 7 and 8 belong to the step story, as do the step counts, word budgets, chapters
-and step strip in the references. The other rules apply the list above.
+Rules 4, 7 and 8 belong to the `story` template, as do its step counts and try steps. A
+`tables` walkthrough keeps rule 6 and the word budgets, has 5–8 steps on a board that does
+not grow, and ends by changing one row. The other rules apply the list above.
 
 1. Start from **one question** with one thing that moves and one number that answers it.
 2. **Numbers before the stage.** List every value with where it comes from. Never invent a
@@ -58,7 +78,8 @@ and step strip in the references. The other rules apply the list above.
 5. **Choose the case.** One scenario, named actors, values from the ledger that add up.
    Decide the 0–5 running numbers and the one variable that will be set too low and too high.
    Work out one derived value by hand and keep the working.
-6. **Write the walkthrough as data** following `references/walkthrough-schema.md`: `question`,
+6. **Write the walkthrough as data** following `references/walkthrough-schema.md` (for the
+   `tables` template, `references/tables-schema.md`): `question`,
    `sources` (the ledger), then the step list with chapters and titles. Read the titles in
    order as a story, then write the bodies. Where the reader should choose the value
    themselves, make that step a `try` step.
@@ -83,14 +104,15 @@ read it before building or changing any stage, and when a result looks plain.
 | Mode | Use when | How |
 |---|---|---|
 | Chat | A quick explanation inside a conversation | `references/text-mode.md`. Same steps, a small diagram per step |
-| Single page | Something to keep, share or present | Copy `assets/walkthrough.html`, replace the embedded walkthrough JSON, review it on its sheet |
+| Single page | Something to keep, share or present | Copy `assets/walkthrough.html` (`assets/walkthrough-tables.html` for the `tables` template), replace the embedded walkthrough JSON, review it on its sheet |
 | In a collection | The walkthrough belongs to a set (a course, a guide, a library) | `references/collection.md`. Add `walkthroughs/<id>.js` and its entry in `collection.js` |
 | Custom stage | An object lab, a 3D scene or a packet-level trace | Build in the user's stack following `references/structure.md` and `references/visual-craft.md` |
 
 Default to chat mode for a question asked in passing and to a single page when the user
 says "make", "build", "page", "share" or names an audience. The `story` template draws an
 illustrated isometric stage for story walkthroughs, and for traces or procedures told as
-steps. A custom stage is a project of its own, outside the engine; say so before starting.
+steps; the `tables` template draws a flat board of tables, code and a screen. A custom
+stage is a project of its own, outside the engine; say so before starting.
 
 On the stage, show state instead of describing it: a gauge for how busy, a glow for the
 node in trouble, a cut link for a broken path, more dots for more traffic, a tag for a value.
@@ -112,16 +134,19 @@ Only the collection's owner approves.
 ## Files
 
 - `references/structure.md` — the step story's page regions and arcs, walkthrough families, collection shape, navigation, visual language.
-- `references/visual-craft.md` — how the isometric stage and custom 3D stages are drawn and animated, with reference values; fixing overlaps.
+- `references/visual-craft.md` — how the isometric stage, the flat board and custom 3D stages are drawn and animated, with reference values; fixing overlaps; colour schemes and how to add one.
 - `references/wording.md` — word budgets, voice, question, title, callout and verdict patterns, with examples.
 - `references/techniques.md` — the explaining moves and why they work; what the format does not do.
 - `references/walkthrough-schema.md` — the optional `template` field, the data format of a `story` walkthrough, its consistency rules, the automatic checks and the sheet.
+- `references/tables-schema.md` — the data format of a `tables` walkthrough: zones, tables, an app, notes, code, the result, each step's scene, its rules and checks.
 - `references/collection.md` — the collection folder, `collection.js`, statuses, the shell.
-- `references/checklist.md` — review list for the data and the rendered result of a step story.
+- `references/checklist.md` — review list for the data and the rendered result of a step story, with a section for `tables` walkthroughs.
 - `references/text-mode.md` — the chat rendering.
+- `references/catalogue.md` — everything there is to mix from: the templates, each stage's components and the colour schemes, with what each suits.
 - `references/templates.md` — the engine's three layers (shell, stage, template) and their contracts; read it before adding or changing a template or a stage.
 - `assets/walkthrough.html` — one self-contained page that renders a `story` walkthrough from embedded JSON.
 - `assets/example-walkthrough.json` — a complete walkthrough in the format.
+- `assets/walkthrough-tables.html`, `assets/example-tables.json` — the same pair for the `tables` template.
 - `assets/collection/` — starter folder for a collection: shell, engine, example outline and walkthroughs.
 
 ## Optional companion skills

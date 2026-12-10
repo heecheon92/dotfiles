@@ -4,9 +4,11 @@ The engine has three layers. Read this before adding a template (such as the tra
 
 - **Format:** how a piece is presented and moved through: numbered steps, a single page, a
   timeline. **Stage:** how its picture is drawn: the isometric diagram, later a 3D scene.
-  **Template:** a format on a stage (or on none). Today: `story`, the step story on the `iso` stage.
-- **Shell** (`engine/diorama.js`, `diorama.css`): the single-file page, the collection (outline,
-  drawer, search, progress, routing), status messages, labels, and the registries and loader
+  **Template:** a format on a stage (or on none). Today: `story`, the step story on the `iso`
+  stage, and `tables`, a step story on the `flat` stage (a flat board of tables, an app
+  screen, code and a result).
+- **Shell** (`engine/diorama.js`, `diorama.css`, `schemes.css`): the single-file page, the collection (outline,
+  drawer, search, progress, routing), status messages, labels, colour schemes, and the registries and loader
   below. It knows nothing of steps, nodes or links; it calls templates through the format contract.
 - **Stage** (`engine/stage-<name>.js`, `.css`): draws scenes. **Template** (`engine/template-<name>.js`,
   `.css`): everything else about the piece, using its stage through the stage contract.
@@ -21,8 +23,8 @@ The engine has three layers. Read this before adding a template (such as the tra
 - A stage file is `Diorama.defineStage('<name>', (kit) => { ...; return {...}; });`.
 - Factories run once, on first use. `kit` holds the shell's helpers: `esc`, `clamp`, `lerp`,
   `n1`, `n2`, the easings, `plural`, `isObject`, `KEBAB`, `warn`, `plainText`, `typingIn`,
-  `GLYPH`, `iconHtml`, `pillHtml`, `tagHtml`, `TONES`, `toneOf`, `motion` (the reduced-motion
-  query), `restartAnim`, `lifetime()` (`later`, `frame`, `listen`, `end`) and `sheetChecks`.
+  `GLYPH`, `iconHtml`, `pillHtml`, `tagHtml`, `TONES`, `toneOf`, `schemes` (the names of the
+  colour schemes, `paper` first), `motion` (the reduced-motion query), `restartAnim`, `lifetime()` (`later`, `frame`, `listen`, `end`) and `sheetChecks`.
 - Every template and stage has both a `.js` and a `.css` file; the CSS may be empty. Its rules
   stay in the page after the reader moves on, so scope them to the template's own class names.
 - **Colours and themes:** put light values in `:root` and dark values in
@@ -33,7 +35,18 @@ The engine has three layers. Read this before adding a template (such as the tra
   in the top right corner of a single page, so a template never adds one. On a single page,
   start with the shell's `.wt-head`, which leaves room for the button, or keep the top right
   46 px of the page clear.
-- **Collection:** `index.html` loads only `engine/diorama.css` and `engine/diorama.js`. When a
+- **Colour schemes:** a scheme is a named set of values for the engine's colour variables, chosen
+  with `"scheme"` in a walkthrough or in `collection.js` and independent of the template. The shell
+  sets `<html data-scheme="<name>">` while the piece is shown (no attribute for the default,
+  `paper`). A template or stage takes part by following three rules. Every colour a rule uses is a
+  variable, never a literal (a white sheen or a black shade at an opacity may stay). Its own
+  variables get their `paper` values in its `:root` and `:root[data-theme="dark"]` blocks, as
+  `#rrggbb`. And each one is listed in the header of `engine/schemes.css` as required or optional,
+  given a value in every scheme there, and, when it colours text or a surface under text, added
+  to the pairs in `tools/check-schemes.py`. Report an unknown `w.scheme` in the template's checks
+  (`kit.schemes` holds the names); the shell falls back to `paper`. `visual-craft.md`, "Colour
+  schemes", says how to add a scheme.
+- **Collection:** `index.html` loads only `engine/diorama.css`, `engine/schemes.css` and `engine/diorama.js`. When a
   walkthrough opens, the shell loads `engine/template-<name>.js`, then the stage's CSS and JS and
   the template's CSS (stage CSS first), with `<script>`/`<link>` tags, and waits for them. A
   missing or broken file shows "This walkthrough cannot be shown", naming the template and the
@@ -110,19 +123,45 @@ The factory returns: `unusable(data)`, `model(data)`, `parts(opts)`, `mount(host
   collection's `explain` to the template's `mount` in `opts.explain`).
 - `mount(host, model, opts)` binds to those parts inside `host`, measures the room and starts its
   frame loop; call it once the page around them is in place. `opts`: `titleOf(k)` (the title in
-  the scene's text alternative), `onReplay()` (the Replay button). The stage view:
+  the scene's text alternative), `onReplay()` (the Replay button), and whatever else the stage
+  documents for itself. The stage view:
   `show(k, { instant, fit })` → ms until the move ends (`-1` empties the stage; the first scene
   opens framed); `replay(k, from)` (scene `from` at once, then animate to `k`); `text(k)` (writes
   the text alternative); `inline(k, animate)` (the summary card under a narrow stage);
   `untrace()`; `pause(v)` and `paused`; `after(ms, fn)` on the stage clock; `zoom(dir)`; `fit()`;
   `destroy()`. The reader's zoom, pan and tracing stay inside the stage.
 
+### The `flat` stage
+
+The `flat` stage follows the contract above with these differences, all its own:
+
+- Its nodes are `zone`, `table`, `app` and `note` (the `tables` template passes its four maps as
+  one `nodes` map, each node with a `type`); it has no top-level `links`, and `groups` is ignored:
+  one camera frames everything any scene shows, so the board holds still.
+- A scene's keys are `show`, `rows`, `state`, `links`, `apps`, `notes` and `bubbles`
+  (`tables-schema.md`). `rules(k)` reports broken references in scene `k`, `wiring()` those that
+  belong to no one scene, `values()` too many key colours; `spacing()` and `flowLabels(k)` are
+  empty, and `kinds(k)` lists the link kinds.
+- Besides `bubble(k)` (the first) it offers `bubbles(k)` (`{ at, text, tone }` each),
+  `table(k, id)` (the columns, rows, cells, states and count a table has in scene `k`, or `null`),
+  `app(k, id)` (`{ heading, state, items }`) and `has(id, type)`. The factory also returns `colors`.
+- `mount` takes one more option, `inset` (`{ top, right, bottom, left }` in px): room the framing
+  leaves free at an edge, for controls the template lays over the board. `inline(k)` and
+  `untrace()` do nothing.
+- It sets the board's height itself on a page that scrolls, from the board's shape, and fills the
+  element that holds `scene` where the template pins it (`position: absolute`).
+
 ## Single-file pages
 
-`python3 tools/build-single.py` writes `assets/walkthrough.html` (story); `--check` exits 1 when it
-is out of date. For another template: `--template <name>`, `--out <path>`, and `--template-dir`
-when its files are not in the engine folder. The page inlines the shell, the template's stage and
-the template, each between `BEGIN`/`END` markers, and embeds `--data` or else
+`python3 tools/build-single.py` writes the starter pages the skill ships: `assets/walkthrough.html`
+(story, with `assets/example-walkthrough.json`) and `assets/walkthrough-<name>.html` for each other
+engine template that has an `assets/example-<name>.json` (today `walkthrough-tables.html`). `--check`
+exits 1 when one of them is out of date, when an example differs from the walkthrough of the
+same id in `assets/collection/walkthroughs/`, or when `tools/check-schemes.py` finds a scheme
+that is incomplete or puts text below 4.5:1. `--template <name>` builds one of them; with `--out
+<path>`, and `--template-dir` when the template's files are not in the engine folder, it builds any
+page. The page inlines the shell, the template's stage, the template and the colour schemes, each
+between `BEGIN`/`END` markers, and embeds `--data`, else the starter example, else
 `<template-dir>/example-<name>.json` or `.js` (a `Diorama.walkthrough({...});` file).
 
 ## Adding a template or a stage
@@ -130,13 +169,19 @@ the template, each between `BEGIN`/`END` markers, and embeds `--data` or else
 1. Write `engine/template-<name>.js` and `.css` (or `stage-<name>.*`) with the contract above. Do
    not edit `diorama.js`, another template or another stage; if you need something the contract
    lacks, change the contract here and in every layer that uses it.
-2. Give it a walkthrough with `"template": "<name>"` and build a single page for it.
+2. Give it a walkthrough with `"template": "<name>"` in `assets/collection/walkthroughs/`, list it
+   in `collection.js`, copy its data to `assets/example-<name>.json`, and build its single page
+   (`assets/walkthrough-<name>.html`).
 3. Check it in a copy of the collection: outline, a direct link, `#/<id>/sheet`, search, going to a
    story walkthrough and back (the story page must look exactly as before), and no console errors.
-4. Raise the version in `plugin.json` and `engine/VERSION` together. Adding a template, a
-   component or a colour scheme is a **patch** version, as is a fix. Changing the shell, a
-   contract in this file, a data format or the existing behaviour of a stage or a template is
-   a **minor** version.
+4. Add its entry to `catalogue.md`, and its colour variables to `engine/schemes.css` and
+   `tools/check-schemes.py` (see "Colour schemes" above); check it in every scheme and both themes.
+5. Raise the version in `plugin.json` and `engine/VERSION` together. A **patch** version covers
+   anything that leaves existing walkthroughs and collections working and looking the same
+   without an edit: a fix, a new template, stage, component or colour scheme, a new optional
+   data field, an addition to the shell or to a contract in this file. A **minor** version is
+   only for a change that makes valid data need an edit, breaks a template or stage written
+   to the old contract, or changes the default look or behaviour of a shipped page.
 
 ## Run the test template
 

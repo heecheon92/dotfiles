@@ -22,11 +22,13 @@ browser to read it; nothing needs to be installed, built or served.
 | `reviews/<id>.md` | Review notes and the owner's decision for one walkthrough | Yes |
 | `sources/` | Material that facts and numbers come from | Add to it; do not rewrite what is there |
 | `index.html` | The page that opens the collection. It loads only `engine/diorama.css` and `engine/diorama.js` | No. It is copied from the diorama-maker skill |
-| `engine/` | The engine, in three layers, plus `VERSION` (its version). `diorama.js`, `diorama.css`: the shell (outline, search, progress, links). `stage-iso.js`, `stage-iso.css`: the isometric stage. `template-story.js`, `template-story.css`: the step story | No. To update, copy the skill's `assets/collection/engine/` over it, every file |
+| `engine/` | The engine, in three layers, plus `VERSION` (its version). `diorama.js`, `diorama.css`: the shell (outline, search, progress, links). `schemes.css`: the colour schemes. `stage-iso.js`, `stage-iso.css`: the isometric stage. `template-story.js`, `template-story.css`: the step story. `stage-flat.*`: the flat board. `template-tables.*`: the tables story | No. To update, copy the skill's `assets/collection/engine/` over it, every file |
 
 The shell loads the stage and template files when a walkthrough opens, so `index.html`
-never needs an edit. The step story is the only template today; a walkthrough needs no
-`template` field to use it.
+never needs an edit. The template (layout and components) and the colour scheme (`"scheme"`:
+`paper` or `clay`) are separate choices, made per walkthrough; any combination is allowed. A walkthrough with no `template` field is a step story on the
+isometric stage. One with `"template": "tables"` is a step story on the flat board, for
+data moving through tables, code and an app screen.
 
 ## Rules
 
@@ -59,7 +61,8 @@ never needs an edit. The step story is the only template today; a walkthrough ne
 ## How to write a walkthrough
 
 The format, the wording budgets and the checklist are in the `diorama-maker` skill
-(`references/walkthrough-schema.md`, `wording.md`, `checklist.md`). If that skill is not
+(`references/walkthrough-schema.md`, or `tables-schema.md` for the `tables` template,
+`wording.md`, `checklist.md`). If that skill is not
 installed, read an existing file in `walkthroughs/` as the model and keep to its shape:
 one question, one concrete case, one scene that grows by at most two objects per step, two
 short paragraphs per step, numbers that add up and are listed in `sources`, a recap with

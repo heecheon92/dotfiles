@@ -39,6 +39,7 @@
   --spot: #4aa95c;
   --dead: #9b958d;
   --zone: #fffaf2;
+  --zone-t-o: .6;
 
   /* Illustrated people, buildings, packets drawn as objects, motion and the tunnel */
   --fig-dark: #4a4038; --fig-legs: #6a7388; --fig-hair: #5b3d2a; --fig-ink: #2b2723;
@@ -133,7 +134,7 @@
 .face-t { fill: var(--face-ink); font-weight: 800; text-anchor: middle; }
 .face-s { fill: var(--face-ink-2); font-weight: 600; text-anchor: middle; }
 .zone { fill: var(--zone); fill-opacity: .55; stroke: var(--ink); stroke-opacity: .55; stroke-width: 1.4; stroke-dasharray: 6 5; }
-.zone-t { fill: var(--ink); fill-opacity: .6; font-size: 10.5px; font-weight: 800; letter-spacing: 1.6px; }
+.zone-t { fill: var(--ink); fill-opacity: var(--zone-t-o); font-size: 10.5px; font-weight: 800; letter-spacing: 1.6px; }
 .glow { fill: var(--heat); }
 .tint { fill: var(--heat-tint); }
 .wash.dim { fill: var(--dim, var(--stage)); }
