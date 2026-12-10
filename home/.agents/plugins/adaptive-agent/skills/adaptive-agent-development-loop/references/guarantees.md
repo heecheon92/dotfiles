@@ -162,12 +162,15 @@ These are habits, not guarantees. They were learned from real turns, not from te
 
 ### 10. Tools the model can connect
 
-Nothing links one tool to another. The model has each tool's description with the inputs
-it needs, and each result handed back as text. It connects them by what the words mean,
-one step at a time: after every result it decides again with everything so far in front
-of it. Calls that do not depend on each other can go out together; a call that needs a
-value from a result waits for it. An assistant that chooses once at the start never sees
-a result before deciding the next thing, which is why it cannot do this.
+No table says "after the list, call the detail". The model has its instructions, the
+context, the conversation so far, each tool's description with the inputs it needs, and
+each result handed back as text; a result may also carry a line code wrote that points at
+a next call ("more rows on the next page"). The model connects a value in one result to
+an input of another tool by what the words mean, one step at a time: after every result
+it decides again with everything so far in front of it. Calls that do not depend on each
+other can be asked for together; a call that needs a value from a result waits for it. An
+assistant that chooses once at the start never decides from a value inside a result,
+which is why it cannot do this.
 
 - Say in a description where an input comes from: "by the shipment number from an order
   row".
@@ -185,10 +188,13 @@ a result before deciding the next thing, which is why it cannot do this.
 - *How to find it:* in real turns read the arguments of each call and ask where each value
   came from. The same question may be answered by two different chains in two runs: that
   is the model deciding, not a fault.
-- A model usually connects tools correctly, not always. A wrong link costs a refused call
-  or a poorer answer, because the gateway decides whether a call runs (rule 2). How often
-  it goes right is a rate, measured by repeats (`evidence.md`, "Pass rates, and
-  qualifying a model").
+- A model usually connects tools correctly, not always. The gateway decides whether a call
+  runs (rule 2), so a wrong link never makes a read the user is not allowed: a value of
+  the wrong shape is refused, and one that names nothing finds nothing. But a wrong value
+  that names a real record the user may read is read and handed back, and no code checks
+  that it came from the right row. The answer is then about the wrong thing. How often
+  that happens is a rate, measured by repeats (`evidence.md`, "Pass rates, and qualifying
+  a model"), and a reason to keep a case whose answer depends on the right link.
 
 ### 11. Tools the model can correct itself with
 
