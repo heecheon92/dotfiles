@@ -152,6 +152,12 @@ seen and not fixed. Add a line to its house rules for anything the owner correct
 will apply again, and to its "Notes for the skill" for anything this skill got wrong or
 did not cover.
 
+When the finding would help on the next feature, or on another agent, add it to the
+project's building notes (`assets/building-notes.md`): the tip as one sentence someone
+could act on, what happened here that showed it, and where it stops applying. A tip with
+nothing behind it in the project is an opinion; leave it out. The owner may be learning to
+build agents from this project, and these notes are what they take to the next one.
+
 **Done when** someone with no memory of this session could continue from the state file.
 
 **Easy mistake:** treating a full pass as the end. A full pass means the checks have

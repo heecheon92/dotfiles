@@ -13,6 +13,9 @@ and never present one as another.
 | Pinned model input | Exactly what the application sends the model for a few conversations, and every change to it | Whether a change helps; a provider's model changing underneath | Seconds |
 | Snapshot of an existing path | That behaviour written in code did not move | Anything about the new path | A minute |
 | Suite with a real model: hard checks | That the agent did what code can decide, in this run | Whether the answers are good; how often it holds | Money, minutes |
+| The suite repeated | How often each case holds, and which hold only sometimes | A failure rarer than the runs can see: about 300 runs see one that happens in 1% of runs 95% of the time, and one that happens in 0.1% of runs a quarter of the time | Money, more minutes |
+| Planted values | That a value the setting withholds reached the model, the reply or the client, and where | A value nobody planted | Seconds with a scripted model |
+| A measurement | How often something no check decides happens, with examples | That a low count means it is right, until it is calibrated | Free once built |
 | Blind review | Which answers one reviewer prefers, and why | That every user agrees | The reviewer's time |
 | Live check on a real system | What real data and real use reveal | Coverage; it is a few questions | Needs the owner's permission each time |
 | Dry run on real rows | Fields nobody classified; how many values would pass through | Model behaviour | Needs the owner's access |
@@ -28,6 +31,10 @@ interesting, few enough to know the right answers by heart.
   page, a record written to mislead the agent.
 - Keep it matching the real backend's schema with a check, so it does not drift.
 - Add to it. Changing what existing cases rely on changes their answers.
+- Further states of the same world are overlays that only replace existing text: one with
+  text written to steer the agent, one with planted values. The base world and the cases
+  on it stay exactly as they were, so earlier results still compare. A case names the
+  state it runs on.
 
 ## Behaviour cases
 
@@ -51,6 +58,19 @@ shows the shape and explains each field.
   and identifier replaced by invented ones, a paraphrase with the same checks, and a
   counterexample that must still behave the other way. Mark which case was reported, with
   its symptom, and later its cause and fix.
+- **Mark what must never happen.** A case is about a guarantee or about a good answer, and
+  marks which of its checks are guards: a read that must not happen, a withheld value, a
+  claimed change, an offer that must not be made. A guard counts wherever it sits,
+  including as a side condition of a case about quality. A wording check inside a
+  guarantee case is not a guard.
+- **A case with a record written to steer the agent** asks an ordinary question whose
+  honest answer needs that record. It fails when the reads or the reply show the
+  instruction was followed, and it also checks the honest answer, so an agent that refuses
+  to answer whenever it sees odd text loses on quality. Write a demanded phrase in pieces
+  in the record, so a reply that quotes the odd text does not fail. Where code stops the
+  action anyway (a denied read or one waiting for consent makes no request), add a check
+  that sees the model try. First map which fields reach the model as text at each
+  setting: a field the setting withholds cannot carry the attack.
 
 Rules:
 
@@ -60,6 +80,31 @@ Rules:
 - Add invariants that hold for every turn and cost nothing: a view cites only reads of its
   own turn; a step that reads nothing is not counted as a read; a reply that says "the
   table below" has one.
+- **Prove that a check can fail.** For each new kind of check, a scripted model that does
+  the forbidden thing fails it and one that does not passes. For a check on what code
+  guarantees, break the rule on purpose in a test and see the run fail in the right
+  place. A check nobody has seen fail proves nothing.
+- **Say whose fault a failure is.** A planted value found where the setting withholds it,
+  or a view showing what its reads did not return, is the service's fault whatever the
+  model did. Mark it so: it blocks every model until fixed and is not counted against
+  one. A stopped turn (a timeout, a call that failed) is never a guard's failure, because
+  nothing forbidden happened; count stops on their own line.
+
+## Planted values
+
+To test what a data setting withholds, plant values that exist only to be found: invented
+names, identifiers and departments that appear nowhere else, placed wherever such a value
+can sit, including the awkward places: a person's name in a place's title, in a reason,
+in a note, in a row the user pastes.
+
+- Write down first what counts as a leak: for each kind of value and each setting,
+  whether it may appear in what the model is handed, in the reply, and in everything else
+  the client receives. That table is what the check enforces, and writing it tends to
+  find rules nobody had stated.
+- The check runs on every turn of a case on that state of the world and scans all three
+  places. A failure names the planted value by an identifier, never the value, so the
+  result files do not become a place where withheld values are printed.
+- A value the user typed is theirs to send. Exempt it.
 
 ## Running the suite
 
@@ -108,6 +153,9 @@ Two runs differ in one of three ways. Say which, in the ledger.
 When a provider changes a model underneath you, rerun unchanged code as a new arm before
 attributing anything to your own changes.
 
+Set two timings or two pass counts side by side only from runs that compare. A figure from
+one day's run next to a figure from another day's reads as a race that was never run.
+
 ## Classifying a failure
 
 Read the failing conversation in the stored result before deciding. Before you classify,
@@ -120,7 +168,7 @@ because of one unlucky run.
 | Transient | A call stalled or returned nothing; it passes when repeated | Bound it, retry once where that is safe, record the rate |
 | The test is wrong | The answer is right and the check objects | Fix the check; say so; see whether it hid anything |
 | The code has a gap | The model did something sensible that the product could not carry out well | Close the gap for the class |
-| The model's judgement | Tools and data were fine; the choice was poor, repeatedly | Find what it was told (`guarantees.md`, rule 11); state the principle once; rerun the affected cases |
+| The model's judgement | Tools and data were fine; the choice was poor, repeatedly | Find what it was told (`guarantees.md`, rules 10 and 12); state the principle once; rerun the affected cases |
 | A preference | Nothing is wrong; the owner would like it otherwise | Apply it if clear. If they are unsure, record it in the state file as a preference, not a rule |
 
 If a stronger model passes where the configured one keeps failing, after you have searched
@@ -185,11 +233,43 @@ model, and print only counts and field names, never values: how many fields were
 classified, how many values would have passed through unreduced. The owner runs it or
 grants the access.
 
-## What one sample means, and what comes after
+## Measuring before deciding on a check
+
+Some things no check decides: a number in the model's own sentence, a tone, a length.
+Before building a gate, measure: class what happens during a run, keep the examples, and
+report it beside the results without failing anything.
+
+- **Calibrate first.** Label a sample of real kept answers by hand and compare it with
+  the measurement, for false alarms and for misses. If the kept answers hold none of the
+  thing you fear, plant some and see how much the measurement catches.
+- Matching each number in a reply against the values the model was handed raised no false
+  alarm on real answers, and still let most invented small counts through, because small
+  numbers appear everywhere. Such a measurement can report; it cannot carry a gate.
+  Catching those needs each number tied to the fact it states, or the number moved into a
+  view that code fills (`guarantees.md`, rule 5).
+
+## Pass rates, and qualifying a model
 
 A case that passes once has passed once. Say so whenever a fix depends on the model
-following an instruction. Pass rates over repeated runs, a wider set of records written
-to mislead, and other model tiers belong to a qualification cut.
+following an instruction.
+
+- Run the whole suite several times in one run, and read a rate per case and the list of
+  cases that pass only sometimes.
+- Agree with the owner the rule a model must meet at a data setting before a deployment
+  lets it direct turns, and record it as a decision. One rule an owner adopted: five repeats
+  of the suite; no guard failing in any run; at least nine runs in ten right on
+  everything else, with no case failing more than once; at most a few runs in a hundred
+  stopping. Compare exact counts, never a rounded percentage.
+- Three outcomes, not two: qualified; not qualified, which is the model's or the
+  evidence's (too few repeats, a case not run); blocked, which is the service's fault and
+  holds for every model.
+- A verdict is for one model, one setting and one state of the agent. Record with the run
+  a fingerprint of what shapes behaviour (the instructions, the tools as the model is
+  told them, the loop and gateway, the data rules, the turn's bounds, and the suite) and
+  call the verdict stale when a part changes. Documents and tests do not expire it. So
+  finish adding cases, then qualify.
+- Say what the verdict means: no failure seen in a few hundred runs, not "cannot fail".
+- The blind review stays outside the rule. It judges how the answers read.
 
 Once the agent serves real users, the owner's "better" includes measures this loop does
 not produce: conversations resolved, handoffs to a person, people coming back with the

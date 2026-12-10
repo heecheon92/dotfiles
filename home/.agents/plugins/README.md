@@ -75,3 +75,18 @@ route needs a marketplace catalog, which this repository does not provide.
   the skill names them, says when they help, and works the same without them.
 - No network access, package installs or build steps are needed to use a skill. Maintainer
   tooling lives in the plugin's `tools/` folder, outside `skills/`.
+
+## Versions
+
+A plugin's version is in its `plugin.json`, as `major.minor.patch`. Take the smallest step
+that is true (owner, 2026-12-11).
+
+| Step | When |
+|---|---|
+| Patch (`0.1.0` to `0.1.1`) | Something added or sharpened that leaves existing use as it was: guidance, a reference section, a starter file, a template or component, a fix. Renumbering inside a reference is a patch as long as nothing outside the skill cites the numbers |
+| Minor (`0.1.1` to `0.2.0`) | A change that makes an agent already using the plugin behave differently, or that changes a format others rely on: the steps of a process, what waits for the owner's word, the shape of a file the skill keeps in a project, a data format, an engine or a contract |
+| `1.0.0` | The owner's call, when the plugin has held up in use beyond the project it came from |
+
+A version goes up only in the commit that changes the plugin, never ahead of it, and never
+down. A plugin may state what counts as its contracts: Diorama does in its
+[roadmap](./diorama/ROADMAP.md).

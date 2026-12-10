@@ -86,6 +86,7 @@ project's conventions, or under `docs/agent-loop/` where there are none:
 | Behaviour cases and kept results | The test conversations, and every result of a real-model run, never overwritten |
 | Results ledger | One row per run and what each run showed |
 | Contract | What another codebase receives, when there is one |
+| Building notes | What the project taught about building the agent, each tip with what showed it |
 
 Starters for each are in the skill's `assets/` folder.
 
@@ -123,17 +124,25 @@ Restart skill-aware agents afterwards if they discover skills only at startup.
 ## Where it comes from
 
 The loop was distilled from one project: an assistant that only reads, moved from picking
-prepared answers to directing its own reading and choosing tables and charts, with one
-owner who reviewed every round. Creating an agent from nothing, agents that change data,
-repeated runs for pass rates, and several reviewers follow the same cycle but have not
-been exercised with it yet. `references/worked-example.md` in the skill tells that
-project's pass with the product's details removed.
+prepared answers to directing its own reading and choosing tables and charts, then given a
+suite that reports pass rates, tests records written to steer it and values planted to be
+found, and a written rule for qualifying a model, with one owner who reviewed every
+round. Creating an agent from nothing, agents that change data, and several reviewers
+follow the same cycle but have not been exercised with it yet.
+`references/worked-example.md` in the skill tells that project's first pass with the
+product's details removed.
 
 ## Improving it
 
-The skill is revised from use. An agent following it keeps a "Notes for the skill" section
-in the project's state file; the useful ones are copied, without anything that identifies
-the project, into [`FIELD-NOTES.md`](FIELD-NOTES.md).
+The skill is revised from use. An agent following it keeps two records in the project: a
+"Notes for the skill" section in the state file, for where the skill was wrong or silent,
+and building notes, for what the project taught about building the agent. The useful
+ones are copied, without anything that identifies the project, into
+[`FIELD-NOTES.md`](FIELD-NOTES.md), and the skill is changed from there.
+
+Versions follow the [plugins' convention](../README.md#versions). For this plugin a minor
+version is a change to the loop's steps, to what waits for the owner's word, or to the
+shape of a file the loop keeps in a project; added or sharpened guidance is a patch.
 
 ## Roadmap
 

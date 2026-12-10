@@ -25,6 +25,40 @@ customer or site names, and no figures that would. The repository is public.
 
 Keep an entry to what would change the skill. A note that only agrees with it is one line.
 
+## 2026-12 · the same read-only assistant: a qualification cut and a first offered action · model-driven
+
+- **Used for:** one cut of six slices that adds no feature (pass rates from repeats,
+  records written to steer the agent, planted values, a measurement of numbers in the
+  model's sentences, a rule for qualifying a model); before it, a control the model can
+  offer that starts an existing guided flow; and an illustrated explainer of the agent
+  for its owner. One owner; builders and independent reviewers on a second model.
+- **Worked as written:** the proof named first; the lead rerunning every proof; a finding
+  from a test slice fixed in its own change, with the finding as its test; contract first
+  and receiver before sender; a tool refusing with the one thing to change.
+- **Missing or wrong:**
+  - nothing said how a model comes to connect one tool's result to the next call. The
+    owner asked, having found it "almost magical", and wanted the answer kept;
+  - "what one sample means" was three sentences where a cut's worth of method was needed:
+    guards apart from quality, whose fault a failure is, stops, when a verdict goes stale;
+  - planted values, and writing down what counts as a leak, were not mentioned;
+  - measuring before a check was advised with no word on calibrating the measurement. The
+    one built raised no false alarm and could not see most invented small numbers;
+  - a field passed as it is was treated as classified. It carried text nothing had checked;
+  - plans were kept in the lead's working folder, and the owner's answers to their
+    questions were in no file the project owned;
+  - the lead's brief for the explainer stated two things about the earlier path that the
+    project's own results contradicted. A reviewer who traced every fact to its source
+    caught them;
+  - the skill had a place for where it was wrong, and none for what a project teaches.
+- **Changed in the skill because of it:** `guarantees.md` rule 10 (new) and rules 6 and 7;
+  `evidence.md`: guards, cases with steering records, proving a check can fail, whose
+  fault, planted values, measuring, pass rates and qualifying; building notes kept in the
+  project (`assets/building-notes.md`, `loop.md` step 8). The cut plan's place was already
+  stated in `SKILL.md`; the lead had not followed it.
+- **Still unproven:** a model taken through the qualifying rule with real runs; smaller
+  and locally served models under it; and everything in the entry below except the
+  tooling for repeated runs.
+
 ## 2026-12 · a read-only assistant for staff over a product's records · fixed in code
 
 - **Used for:** rung 1 to rung 3 in three cuts; one owner reviewing every round; a second

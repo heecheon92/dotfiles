@@ -97,10 +97,21 @@ nobody classified is dropped.
 - The requested setting and the applied one are different. Whoever has authority sets a
   limit on the server; the product applies the lower of the two and tells the user when it
   lowered it. A choice stored in a browser or sent by a client is a request, never proof.
+- No text passes unclassified. A field passed as it is may hold only a number or a flag. A
+  field that holds text names what the text may be: one of a closed list of values, a
+  shape (letters, digits and a few separators, a length, no spaces), or free text with
+  people's names reduced. A value that fits none is dropped and the rest of the record
+  still arrives. A code field passed as it was let a person's name, and a sentence written
+  to steer the model, reach the model inside a door's code.
+- A name inside free text can be reduced only once the agent knows it is a name. If it
+  learns who the people are from the records a conversation has read, a name in a place's
+  title that is read first passes as written. State that limit where the data decision is
+  recorded, and test it with planted values (`evidence.md`, "Planted values").
 - *Prevents:* a new backend field leaking because nobody thought about it, and identity
   reaching an outside model by default.
 - *How to hold it:* a fixture of the table, with a check that fails when the backend's
-  schema gains a field the table does not classify.
+  schema gains a field the table does not classify, and a check that the table itself
+  cannot pass a string no rule describes.
 
 ### 7. A reference grants nothing
 
@@ -110,6 +121,10 @@ Reading the record still passes the gateway.
 
 - A handle that stands for a record is random, tied to the user, scope and conversation it
   was issued in, short-lived, and never shown to the model.
+- It holds in the other direction too. When the client has shown the user something the
+  agent should know about (the result of another workflow on the same screen), the client
+  sends a reference and the agent reads its own record of it. What a client says was on
+  the screen is not a fact the model may be given.
 - *Prevents:* access by copy and paste, and a handle working in another conversation.
 
 ### 8. Bound the turn and stop honestly
@@ -145,7 +160,37 @@ owner that it goes beyond what this skill has been used for.
 
 These are habits, not guarantees. They were learned from real turns, not from tests.
 
-### 10. Tools the model can correct itself with
+### 10. Tools the model can connect
+
+Nothing links one tool to another. The model has each tool's description with the inputs
+it needs, and each result handed back as text. It connects them by what the words mean,
+one step at a time: after every result it decides again with everything so far in front
+of it. Calls that do not depend on each other can go out together; a call that needs a
+value from a result waits for it. An assistant that chooses once at the start never sees
+a result before deciding the next thing, which is why it cannot do this.
+
+- Say in a description where an input comes from: "by the shipment number from an order
+  row".
+- One name for one thing, across tools, results and what the user sees. Handed a group
+  with no name, which the screen labelled one way, a model made up a second label for it.
+- A result carries the identifiers the next call will need.
+- Different outcomes arrive as different states (rule 8), so a denial is not read as
+  "none".
+- Where a tool can check a precondition itself, it checks, and refuses with the reason. An
+  offer to walk the user through a period was made for a period with nothing in it,
+  because counting first had been left to the model. A check in code holds for every
+  model; a sentence asking for it holds for the model it was written against.
+- *Prevents:* chains that work only with the model they were tuned on, a second name for
+  something the user already sees, and offers of something empty.
+- *How to find it:* in real turns read the arguments of each call and ask where each value
+  came from. The same question may be answered by two different chains in two runs: that
+  is the model deciding, not a fault.
+- A model usually connects tools correctly, not always. A wrong link costs a refused call
+  or a poorer answer, because the gateway decides whether a call runs (rule 2). How often
+  it goes right is a rate, measured by repeats (`evidence.md`, "Pass rates, and
+  qualifying a model").
+
+### 11. Tools the model can correct itself with
 
 A refusal says the one thing to change. An acceptance says exactly what is now settled, so
 the model stops adjusting. A result with nothing more to offer says so.
@@ -154,7 +199,7 @@ the model stops adjusting. A result with nothing more to offer says so.
   be refused.
 - *How to find it:* read the sequence of calls in real turns, not only the final answer.
 
-### 11. One instruction, one place
+### 12. One instruction, one place
 
 Each thing the model is told lives in the place that owns it: what a tool is for, in that
 tool's description; what the situation is, in the context; how to behave, in the system
@@ -169,17 +214,17 @@ text. State the principle, with its reason, once.
 - *How to hold it:* pin the full model input for a few conversations in a fixture. Any
   change to what the application sends then shows up in review.
 
-### 12. Do not tune to one model
+### 13. Do not tune to one model
 
 Write the principle and its reason. An instruction keyed to one question's wording, or to
 one model's habit, will not survive the next model, and it hides the real cause.
 
-- If a stronger model does it right and the configured one does not, after rule 11's
+- If a stronger model does it right and the configured one does not, after rule 12's
   search, the finding is about which model tier the behaviour is reliable at.
 
 ## Part 3: Optional
 
-### 13. A core that knows nothing about the domain
+### 14. A core that knows nothing about the domain
 
 The turn itself (its order of steps, the gateway's order, bounds, stops, the presentation
 choice) lives in a package that imports nothing from the product. The product supplies the

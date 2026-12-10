@@ -181,6 +181,7 @@ where the state file is, so the next session finds it.
 | Kept results | One file per run, never overwritten or edited; in the repository when its policy allows, otherwise in a store the state file names | `assets/result.example.json` |
 | Results ledger | One row per run, and what each run showed | `assets/results-ledger.md` |
 | Contract | What another codebase receives, when there is one | `assets/contract-revision.md` |
+| Building notes | What this project taught about building the agent: a tip someone could act on, what showed it, where it stops applying | `assets/building-notes.md` |
 
 Never keep any of this inside the skill's own folder.
 
@@ -211,9 +212,14 @@ verified from what you infer.
 ## What this has been used for
 
 One project so far: an assistant that only reads, moved from picking prepared answers to
-directing its own reading and choosing tables and charts, with one owner who reviewed
-every round. Starting an agent from nothing, agents that change data, repeated runs for
-pass rates, and several reviewers are covered by the same cycle but have not been
-exercised with it. Where the skill turns out wrong, missing or unclear, write it under
-"Notes for the skill" in the state file and tell the owner at the next pause: the skill is
-improved from those notes.
+directing its own reading and choosing tables and charts, then given a suite that reports
+pass rates over repeats, records written to steer it, planted values and a written rule
+for qualifying a model, with one owner who reviewed every round. That rule and its
+command exist; no model had been run through it with a real model when this was written.
+Starting an agent from nothing, agents that change data, and several reviewers are
+covered by the same cycle but have not been exercised with it.
+
+Two records feed the next version of this skill. Where the skill turns out wrong, missing
+or unclear, write it under "Notes for the skill" in the state file. What the project
+teaches about building the agent goes in its building notes. Tell the owner about both at
+the next pause.
