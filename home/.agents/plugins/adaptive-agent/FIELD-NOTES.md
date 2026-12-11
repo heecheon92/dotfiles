@@ -25,6 +25,32 @@ customer or site names, and no figures that would. The repository is public.
 
 Keep an entry to what would change the skill. A note that only agrees with it is one line.
 
+## 2026-12 · the same read-only assistant: its first qualification round and report · model-driven
+
+- **Used for:** two small models qualified at two data settings with five repeats each,
+  a frontier model run once beside them as a reference, and a report of the round
+  published for the owner and the people choosing a model. One owner; builders on a
+  second model.
+- **Worked as written:** the rule with its three outcomes; guards apart from quality;
+  the fingerprint, which marked the verdicts stale when one case later changed.
+- **Missing or wrong:**
+  - nothing said how to report a round. The owner found the report built for it "clean,
+    easy to understand" and asked for it in the plugin;
+  - cost was estimated at list price. The bills were a fifth to a twentieth of the
+    estimates, because repeated input is billed at a cached rate; an estimate five times
+    too high had nearly ruled out qualifying the reference model;
+  - every model failed one case, the reference included; the rule measured the wrong
+    thing, and the owner changed it after the round. Nothing said to read such a case
+    before the models;
+  - the first draft of the report was written for the lead: tool names, case ids and
+    product rules left unexplained. The owner asked for wording for someone who knows the
+    product, not the agent.
+- **Changed in the skill because of it:** a second skill, `model-test-report`, with the
+  format, examples and a page renderer; `evidence.md`: the reference model, a case every
+  model fails, billed cost; `SKILL.md` step 7 and the files the loop keeps.
+- **Still unproven:** a model that qualifies; a locally served model under the rule; a
+  report read by someone other than the owner.
+
 ## 2026-12 · the same read-only assistant: a qualification cut and a first offered action · model-driven
 
 - **Used for:** one cut of six slices that adds no feature (pass rates from repeats,

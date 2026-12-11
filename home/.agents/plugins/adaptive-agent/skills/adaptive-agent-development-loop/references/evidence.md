@@ -270,6 +270,15 @@ following an instruction.
   finish adding cases, then qualify.
 - Say what the verdict means: no failure seen in a few hundred runs, not "cannot fail".
 - The blind review stays outside the rule. It judges how the answers read.
+- Run the strongest model once beside the models being qualified, as a reference with no
+  verdict. A case every model fails, the reference included, is probably the case's or
+  the rule's fault: read it before blaming the models, and when the owner changes it,
+  the round's verdicts stand as measured.
+- Estimate cost from what was billed, not from token counts at list price: providers
+  bill repeated input at a cached rate. In one round the bill was a fifth to a twentieth
+  of the list-price estimate, which changed what the owner could afford to qualify.
+  Record cached input tokens with each run where the provider reports them.
+- Report each round with the `model-test-report` skill.
 
 Once the agent serves real users, the owner's "better" includes measures this loop does
 not produce: conversations resolved, handoffs to a person, people coming back with the

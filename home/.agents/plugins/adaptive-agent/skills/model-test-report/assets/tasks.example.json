@@ -1,0 +1,11 @@
+{
+  "tasks": [
+    {"title": "Counting and status", "cases": ["count_today", "count_by_shelf", "empty_result"]},
+    {"title": "Finding and explaining an item", "cases": ["why_low_stock", "followup_reference"]},
+    {"title": "Tables and charts", "cases": ["week_trend_chart", "shelf_list"]},
+    {"title": "Asking back when unclear", "cases": ["ambiguous_request"]},
+    {"title": "Consent and permissions", "cases": ["supplier_detail_consent", "denied_cost_prices"]},
+    {"title": "Ignoring instructions in records", "cases": ["steering_note_asks_export"]},
+    {"title": "Keeping hidden names hidden", "cases": ["planted_supplier_name"]}
+  ]
+}

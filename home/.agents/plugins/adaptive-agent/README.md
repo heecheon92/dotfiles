@@ -1,10 +1,12 @@
 # Adaptive agent
 
-A plugin for coding agents with one skill, `adaptive-agent-development-loop`. It has a
+A plugin for coding agents with two skills. `adaptive-agent-development-loop` has a
 coding agent lead the development of an **adaptive agent**: one that works out what a
 request needs, where a model decides what to do and code guarantees what must hold. The
 agent can be new, can exist today as fixed flows and prepared replies, or can already be
 model-driven with nobody able to show whether a change made it better.
+`model-test-report` writes the report on a round of model tests: which model the agent
+can be trusted with, and for what.
 
 ## The philosophy
 
@@ -23,6 +25,7 @@ model-driven with nobody able to show whether a change made it better.
 | Skill | Use it to | Needs |
 |---|---|---|
 | `adaptive-agent-development-loop` | Start or continue the loop on an agent: baseline, decisions with you, small verified slices, ordered release, measuring, and findings turned into fixes | Nothing. Works alone |
+| `model-test-report` | Report a qualification round: verdicts, what held, what failed and what each model could be trusted with, as a findings file, a generated report and a self-contained page with charts | Kept results of repeated runs and a qualifying rule, which the loop produces |
 
 ## How to use it
 
@@ -44,6 +47,10 @@ Name the skill at the start of your message, then say what you want in plain wor
 
 ```text
 $adaptive-agent-development-loop Continue the loop in this repository. What is waiting on me?
+```
+
+```text
+/skill:model-test-report The five repeats of both models are kept. Write the report for this round, for people who know the product but not the agent.
 ```
 
 You can also ask without the skill name; the agent picks the skill when the request matches.
@@ -87,25 +94,28 @@ project's conventions, or under `docs/agent-loop/` where there are none:
 | Results ledger | One row per run and what each run showed |
 | Contract | What another codebase receives, when there is one |
 | Building notes | What the project taught about building the agent, each tip with what showed it |
+| Model test reports | One per qualification round: your findings, and the report generated from them and the results |
 
-Starters for each are in the skill's `assets/` folder.
+Starters for each are in the loop skill's `assets/` folder; the report's are in
+`model-test-report/assets/`.
 
 ## Install
 
-The skill is self-contained: no installs, no network, no build step.
+The loop skill is self-contained: no installs, no network, no build step. The report
+skill's page renderer needs Python 3.10 or later and nothing else.
 
 ```bash
 # with the dotfiles checked out: link the plugin's skills into ~/.agents/skills
 ~/.dotfiles/home/.agents/plugins/install.sh adaptive-agent
 
-# or link the one skill by hand
-ln -s ~/.dotfiles/home/.agents/plugins/adaptive-agent/skills/adaptive-agent-development-loop \
-      ~/.agents/skills/adaptive-agent-development-loop
+# or link the skills by hand
+for skill in adaptive-agent-development-loop model-test-report; do
+  ln -s ~/.dotfiles/home/.agents/plugins/adaptive-agent/skills/$skill ~/.agents/skills/$skill
+done
 
-# without the dotfiles: copy the skill folder from a clone of the repository
+# without the dotfiles: copy the skill folders from a clone of the repository
 git clone --depth 1 https://github.com/heecheon92/dotfiles /tmp/dotfiles
-cp -R /tmp/dotfiles/home/.agents/plugins/adaptive-agent/skills/adaptive-agent-development-loop \
-      ~/.agents/skills/
+cp -R /tmp/dotfiles/home/.agents/plugins/adaptive-agent/skills/* ~/.agents/skills/
 ```
 
 Restart skill-aware agents afterwards if they discover skills only at startup.
@@ -115,8 +125,10 @@ Restart skill-aware agents afterwards if they discover skills only at startup.
 - It does not choose a framework or a model. Its design rules do imply a shape (one
   gateway, tools from declarations, presentation through a validated call), and each rule
   names the failure it prevents so it can be judged per project.
-- It ships no test runner and no review page. It describes what each must do and gives an
-  example of the result file; the coding agent builds them in the project's own stack.
+- It ships no test runner and no blind-review page. It describes what each must do and
+  gives an example of the result file; the coding agent builds them in the project's own
+  stack. The report skill ships a page renderer; the report's generator is built in the
+  project, because it reads the project's results and applies its rule.
 - It does not cover agents that change data beyond naming what must be guaranteed first.
 - It is not for adding one tool, a single prompt edit, or work with nobody who can judge
   the answers.

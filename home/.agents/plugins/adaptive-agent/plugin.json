@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "adaptive-agent",
-  "version": "0.1.2",
-  "description": "Leads the development of an adaptive agent, where a model decides what to do and code guarantees what must hold, in small verified steps whose effect its owner can see: from scratch, from a scripted assistant, or from an LLM agent nobody can show is improving.",
+  "version": "0.2.0",
+  "description": "Leads the development of an adaptive agent, where a model decides what to do and code guarantees what must hold, in small verified steps whose effect its owner can see: from scratch, from a scripted assistant, or from an LLM agent nobody can show is improving; and reports which model it can be trusted with.",
   "author": {
     "name": "Heecheon Park"
   },

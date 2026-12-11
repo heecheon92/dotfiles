@@ -82,7 +82,8 @@ Each step's detail, its "done when" and its usual mistake are in `references/loo
    (`references/collaboration.md`).
 7. **Measure.** With the owner's approval, run the suite with a real model under a new
    name, keep the result, build the blind review for the owner, and check a live answer
-   where the owner has named a system for it.
+   where the owner has named a system for it. After a round that qualifies models, write
+   its report with the `model-test-report` skill.
 8. **Learn.** Turn each finding into a fix for its class at the layer that owns it, a new
    case, or a recorded gap. Update the state file. Start again at 1.
 
@@ -182,6 +183,7 @@ where the state file is, so the next session finds it.
 | Results ledger | One row per run, and what each run showed | `assets/results-ledger.md` |
 | Contract | What another codebase receives, when there is one | `assets/contract-revision.md` |
 | Building notes | What this project taught about building the agent: a tip someone could act on, what showed it, where it stops applying | `assets/building-notes.md` |
+| Model test reports | One per qualification round: the lead's findings and the report generated from them and the kept results | `model-test-report` skill |
 
 Never keep any of this inside the skill's own folder.
 
@@ -214,8 +216,10 @@ verified from what you infer.
 One project so far: an assistant that only reads, moved from picking prepared answers to
 directing its own reading and choosing tables and charts, then given a suite that reports
 pass rates over repeats, records written to steer it, planted values and a written rule
-for qualifying a model, with one owner who reviewed every round. That rule and its
-command exist; no model had been run through it with a real model when this was written.
+for qualifying a model, with one owner who reviewed every round. Its first round
+qualified two small models and ran a frontier model once beside them as a reference;
+neither small model qualified, and the round's report is what `model-test-report`
+describes.
 Starting an agent from nothing, agents that change data, and several reviewers are
 covered by the same cycle but have not been exercised with it.
 
