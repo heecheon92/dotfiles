@@ -5,7 +5,7 @@ spawns: scout
 model:
   - "anthropic/claude-fable-5-2:medium"
   - "anthropic/claude-opus-5-5:high"
-  - "openai-codex/gpt-6.2-astra:medium"
+  - "openai-codex/gpt-6.3-astra:medium"
   - "openai-codex/gpt-6.2-sol:high"
 ---
 

@@ -113,7 +113,7 @@ Control, Claude in Chrome, computer use는 쓸 수 없습니다. 끄려면 값�
   Sol 대신 Opus를 선택했습니다. `model-service-tier.ts` 훅은 `config.yml`의
   `disabledExtensions`로 꺼 두었으며, Ultrafast를 다시 쓸 수 있게 되면 그 항목을 지워 켭니다.
   속도를 이유로 정확성이나 필요한 검증을 생략하지 않습니다.
-- `reviewer`: 번들 정의의 `@slow`, `openai-codex/gpt-6.2-astra:xhigh`.
+- `reviewer`: 번들 정의의 `@slow`, `openai-codex/gpt-6.3-astra:xhigh`.
   코드 리뷰의 기본 경로이며 읽기 전용 범위는 그대로입니다.
 - `security-reviewer`: `@mythos, @daybreak, @advisor` 순서 목록. 기본은 Mythos
   `high`이고, 실패하면 Daybreak(GPT-6 Sol `max`), 그다음 Astra `high`로 넘어갑니다.
@@ -170,7 +170,7 @@ OpenRouter `judge`(`openrouter/~typesafe/jev-latest`)
 제한합니다.
 
 - `openai-codex/gpt-6.2-sol`
-- `openai-codex/gpt-6.2-astra`
+- `openai-codex/gpt-6.3-astra`
 - `anthropic/claude-opus-5-5`
 - `anthropic/claude-fable-5-2`
 - `openai-codex/gpt-6.1-terra`
@@ -229,7 +229,7 @@ Anthropic 로그인으로 `claude-mythos-5-2`와 `claude-mythos-5-1`이 응답�
   (Opus `high`), 코드 리뷰는 `reviewer`(Astra `xhigh`)입니다.
 - 계획은 `@plan`(Fable `high`)을 씁니다. `task`에 위임하는 계획 작업에는
   `anthropic/claude-fable-5-2:high`를 명시합니다.
-- 리뷰 이외의 Astra(`openai-codex/gpt-6.2-astra:medium`)와 `fast-task` 이외의 Opus(`anthropic/claude-opus-5-5:high`)는
+- 리뷰 이외의 Astra(`openai-codex/gpt-6.3-astra:medium`)와 `fast-task` 이외의 Opus(`anthropic/claude-opus-5-5:high`)는
   코딩 작업이나 독립적인 두 번째 접근이 필요하고 작업별 근거가 있을 때만 명시적으로 선택하는 대안입니다.
   Sol·Opus·Fable 기본값을 자동으로 대체하지 않습니다. Astra는 Codex 구독 사용량을 많이 소모합니다.
 - Deploy DeepSeek는 사용자의 명시적 요청이나 구체적인 작업별 이유가 있을 때

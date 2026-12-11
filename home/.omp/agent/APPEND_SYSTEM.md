@@ -63,8 +63,8 @@ for its own conversation. Keep the shared AGENTS.md harness-neutral.
   approach when task-specific evidence favors it.
 - **Astra (review):** use the normal `reviewer` route (`@slow`, Astra xhigh) for
   code review. Omit `model` for that default; an explicit selection uses
-  `openai-codex/gpt-6.2-astra:xhigh`. The reviewer's read-only scope still applies.
-- **Astra elsewhere:** outside review, use `openai-codex/gpt-6.2-astra:medium` only
+  `openai-codex/gpt-6.3-astra:xhigh`. The reviewer's read-only scope still applies.
+- **Astra elsewhere:** outside review, use `openai-codex/gpt-6.3-astra:medium` only
   as an explicit selection when task-specific evidence favors it; it draws heavily
   on the Codex subscription. Do not automatically replace the Sol/Opus/Fable defaults.
 - **Deploy DeepSeek:** retain for explicit user requests, concrete task-specific

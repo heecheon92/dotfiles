@@ -304,7 +304,7 @@ Service tier is another independent control: `tier.subagent` and per-agent `task
 
 The `model-service-tier.ts` extension applies a model-based rule in the main
 session and extension-enabled workers: Codex GPT‑6.2 Sol requests Ultrafast
-and GPT‑6.2 Astra requests Fast (`priority`). It reapplies the rule at prompt
+and GPT‑6.3 Astra requests Fast (`priority`). It reapplies the rule at prompt
 start and on retry fallback, overriding inherited tiers and manual `/fast`
 choices for these two models. OMP still omits tiers the selected model doesn't
 advertise. This does not change reasoning effort or advisor tier settings.
@@ -312,7 +312,7 @@ The extension is currently disabled through `disabledExtensions` in
 `config.yml` because the Codex plan no longer includes Sol Ultrafast; delete
 that entry to turn it back on.
 
-### Writing style for Codex GPT-6.2 Sol and Astra
+### Writing style for Codex GPT-6.2 Sol and GPT-6.3 Astra
 
 Both selectors use [one system prompt template](system-templates/gpt-6.2.md).
 It is the [OMP 19.4.9 baseline](https://github.com/can1357/oh-my-pi/blob/v19.4.9/packages/coding-agent/src/prompts/system/system-prompt.md)

@@ -6,7 +6,7 @@ export default function registerModelServiceTier(pi: ExtensionAPI) {
 
     if (model.id === "gpt-6.2-sol") {
       pi.setServiceTier("openai", "ultrafast");
-    } else if (model.id === "gpt-6.2-astra") {
+    } else if (model.id === "gpt-6.3-astra") {
       pi.setServiceTier("openai", "priority");
     }
   };

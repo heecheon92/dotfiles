@@ -4,7 +4,7 @@ modelRoles:
   default: anthropic/claude-opus-5-5:high
   smol: openai-codex/gpt-6-luna:high
   spark: openai-codex/gpt-6-luna:medium
-  slow: openai-codex/gpt-6.2-astra:xhigh
+  slow: openai-codex/gpt-6.3-astra:xhigh
   vision: openai-codex/gpt-6.1-terra:medium
   image: openai/gpt-image-2.6-sunburst
   plan: anthropic/claude-fable-5-2:high
@@ -13,7 +13,7 @@ modelRoles:
   # high-volume role. Opus takes the bounded fast-task work.
   task: openai-codex/gpt-6.2-sol:high
   fast_task: anthropic/claude-opus-5-5:high
-  advisor: openai-codex/gpt-6.2-astra:high
+  advisor: openai-codex/gpt-6.3-astra:high
   tiny: local/lfm2.5-230m
   memory: openai-codex/gpt-6-luna
   judge: openrouter/~typesafe/jev-latest
@@ -22,7 +22,7 @@ modelRoles:
 
   # Explicit model selection — available for deliberate per-call choices.
   deepseek: deploy/deepseek-ai/deepseek-v4.1-flash-1017:high
-  astra: openai-codex/gpt-6.2-astra:medium
+  astra: openai-codex/gpt-6.3-astra:medium
   sol: openai-codex/gpt-6.2-sol:high
   fable: anthropic/claude-fable-5-2:medium
   opus: anthropic/claude-opus-5-5:high
@@ -38,7 +38,7 @@ modelRoles:
   mythos: anthropic/claude-mythos-5-2:high
 systemPromptTemplates:
   openai-codex/gpt-6.2-sol: ~/.omp/agent/system-templates/gpt-6.2.md
-  openai-codex/gpt-6.2-astra: ~/.omp/agent/system-templates/gpt-6.2.md
+  openai-codex/gpt-6.3-astra: ~/.omp/agent/system-templates/gpt-6.2.md
 prewalk:
   # Opt in with /prewalk: plan on the current model, then hand off to @task.
   enabled: false
@@ -121,7 +121,7 @@ retry:
     # OpenRouter GLM, and OpenRouter DeepSeek. OpenRouter uses API credits.
     # Main session: keep Astra as the only alternative to Fable.
     default:
-      - openai-codex/gpt-6.2-astra:medium
+      - openai-codex/gpt-6.3-astra:medium
     smol:
       - openai-codex/gpt-6.1-terra:medium
       - anthropic/claude-fable-5-2:low
@@ -134,13 +134,13 @@ retry:
       - openrouter/z-ai/glm-5.3:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:max
     vision:
-      - openai-codex/gpt-6.2-astra:high
+      - openai-codex/gpt-6.3-astra:high
       - anthropic/claude-fable-5-2:medium
       - deploy/deepseek-ai/deepseek-v4.1-flash-1017:high
       - openrouter/z-ai/glm-5.3-flash:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:high
     plan:
-      - openai-codex/gpt-6.2-astra:high
+      - openai-codex/gpt-6.3-astra:high
       - deploy/deepseek-ai/deepseek-v4.1-flash-1017:max
       - openrouter/z-ai/glm-5.3-flash:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:max
@@ -172,7 +172,7 @@ retry:
     docs:
       - anthropic/claude-fable-5-2:medium
       - anthropic/claude-opus-5-5:medium
-      - openai-codex/gpt-6.2-astra:medium
+      - openai-codex/gpt-6.3-astra:medium
 dev:
   autoqaConsent: granted
 display:
@@ -192,7 +192,7 @@ task:
   perCallModel: "on"
   perCallModelAllow:
     - openai-codex/gpt-6.2-sol
-    - openai-codex/gpt-6.2-astra
+    - openai-codex/gpt-6.3-astra
     - anthropic/claude-opus-5-5
     - anthropic/claude-fable-5-2
     - openai-codex/gpt-6.1-terra
