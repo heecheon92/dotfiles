@@ -178,7 +178,8 @@ dev:
 display:
   toolActivity: detailed
   subagentLivePreview: true
-  showTokenUsage: true
+  usage:
+    items: [turn.time, turn.tokens, turn.cost, request.stamp, request.input, request.output, request.cache, request.ttft, request.rate]
   cacheMissMarker: true
   pinnedAgents: full
 memory:
