@@ -25,6 +25,23 @@ customer or site names, and no figures that would. The repository is public.
 
 Keep an entry to what would change the skill. A note that only agrees with it is one line.
 
+## 2026-12 · the same read-only assistant: cases that pinned one route · fixed in code
+
+- **Used for:** three models, five repeats, two data settings; one round after the change.
+- **Worked as written:** "the test is wrong" as a failure kind; re-scoring kept results
+  instead of paying for a rerun.
+- **Missing or wrong:** the skill said what a case checks but not that it must not pin the
+  route. A case expected a consent button because the question "needed" a gated read; a
+  model answered completely by two other routes without side effects and failed. The
+  consent check was tied to the question's wording instead of to the tool the model chose.
+  Kept results also recorded only which tools were called, not what each returned, so a
+  report could not show why the model took each step.
+- **Changed in the skill because of it:** `references/evidence.md`: check the outcome, not
+  the route; tie side-effect checks to the tool chosen; require a route only with a written
+  reason; record a per-call result summary and the model's accompanying text; "the test is
+  wrong" names the other-route cause.
+- **Still unproven:** a required route has been built and tested only on a sample case.
+
 ## 2026-12 · the same read-only assistant: its first qualification round and report · model-driven
 
 - **Used for:** two small models qualified at two data settings with five repeats each,

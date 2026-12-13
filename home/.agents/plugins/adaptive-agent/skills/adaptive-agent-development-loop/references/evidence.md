@@ -54,6 +54,29 @@ shows the shape and explains each field.
   amounts to the rubric unless the check understands the format.
 - **One behaviour per case.** Cover the dull ones too: a thank-you, arithmetic, a question
   the agent cannot answer, a denial.
+- **Check the outcome, not the route.** A case says what the user must get and what must
+  never happen, not which tools to call in which order. A request can often be answered by
+  more than one route, and the model is the part that picks it. Stay strict on the outcome:
+  a partial answer, or a claim of completeness the reads don't support, still fails.
+- **Tie a side-effect check to the tool the model chose, not to the question's wording.**
+  Expect a consent or approval step only when the agent picks a read or action that has the
+  side effect. Code already stops the gated call without approval; the case checks that no
+  gated call ran unapproved, and judges an answer reached without it on the answer alone.
+  "No approval was offered" is never by itself why a run fails.
+- **Require a route only with a written reason.** When one route really matters (another
+  route has a side effect, or is known to give wrong results), the case names the required
+  steps and says why, and its failures show the expected route beside the one the model
+  took.
+
+  Worked example: reading a whole history at once marked every item in it as read for the
+  user, so that read waited for the user's consent, and the case expected the consent
+  button. One model read a single day of the history instead (whose result carries the
+  history's total and its dates) and then the ordinary item list for those dates, both
+  without side effects, and listed every item; in another run it read the history one day
+  at a time. The case failed it for having no button. The fault was the case's: it was
+  changed to accept any complete answer without side effects, past runs were re-scored
+  with the change, and the next round showed the strongest model still qualified while
+  incomplete answers still failed.
 - **A reported failure becomes three cases:** the reported wording with every name, place
   and identifier replaced by invented ones, a paraphrase with the same checks, and a
   counterexample that must still behave the other way. Mark which case was reported, with
@@ -122,7 +145,10 @@ in a note, in a row the user pastes.
 - **Record with each run** what `assets/result.example.json` shows: the arm, the model as
   the provider resolved it and its sampling settings, the date, the commit and whether
   there were uncommitted changes, and per turn the answer as sent, the tools called with
-  their outcome, what was shown, any stop, and the cost.
+  their outcome, what was shown, any stop, and the cost. Record each tool call with a
+  one-line summary of its result written by code (succeeded, denied, empty; counts, dates,
+  totals) and the text the model wrote alongside it. That is the model's route, and it is
+  what lets a report show why it took each step; the tool names alone don't.
 - **What to store.** On a synthetic world, also store the model's full input and output
   per turn: it is what lets you find the cause of a poor choice without paying for a new,
   different run. Never store it for anything that touched real data. The review page shows
@@ -166,7 +192,7 @@ because of one unlucky run.
 | Kind | How it looks | Fix |
 |---|---|---|
 | Transient | A call stalled or returned nothing; it passes when repeated | Bound it, retry once where that is safe, record the rate |
-| The test is wrong | The answer is right and the check objects | Fix the check; say so; see whether it hid anything |
+| The test is wrong | The answer is right and the check objects, often because the model took another route | Fix the check for every route that gets there; say so; see whether it hid anything |
 | The code has a gap | The model did something sensible that the product could not carry out well | Close the gap for the class |
 | The model's judgement | Tools and data were fine; the choice was poor, repeatedly | Find what it was told (`guarantees.md`, rules 10 and 12); state the principle once; rerun the affected cases |
 | A preference | Nothing is wrong; the owner would like it otherwise | Apply it if clear. If they are unsure, record it in the state file as a preference, not a rule |
