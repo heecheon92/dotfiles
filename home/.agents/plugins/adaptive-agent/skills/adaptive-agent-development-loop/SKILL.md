@@ -37,6 +37,11 @@ to something prepared in advance.
 3. **One step at a time, with its proof named first.** Each step changes one thing, says
    beforehand how anyone will know it worked, and is verified by someone other than the
    one who built it.
+4. **The harness adapts to the model; its guarantees do not.** Help added because a model
+   chose poorly is a compensation: record it with the failure it addresses, and treat it
+   as a candidate to measure per model, changed only on evidence and only as far as the
+   owner allows models to differ. Guarantees and principles stay the same for every model
+   (`references/adapting.md`).
 
 ## When to use it
 
@@ -209,6 +214,7 @@ verified from what you infer.
 | `references/guarantees.md` | Planning a cut, briefing a builder on anything a model can influence, reviewing a slice |
 | `references/evidence.md` | Cases, kept results, comparing runs, classifying failures, blind review, live checks |
 | `references/collaboration.md` | Asking the owner for a decision, working with builders and with a paired side |
+| `references/adapting.md` | The agent runs on more than one model, a fix for one model's mistake is about to be added, or how much freedom a model gets is in question |
 | `references/worked-example.md` | Before writing a first cut plan: one pass, and what each kind of evidence caught |
 
 ## What this has been used for
