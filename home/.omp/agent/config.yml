@@ -190,6 +190,10 @@ autolearn:
   enabled: true
   autoContinue: false
 task:
+  isolation:
+    enabled: true
+    apply: false
+    merge: patch
   perCallModel: "on"
   perCallModelAllow:
     - openai-codex/gpt-6.2-sol

@@ -163,6 +163,28 @@ OpenRouter `judge`(`openrouter/~typesafe/jev-latest`)
 그대로 진행합니다. 새 OMP 실행에서 설정을 확인할 수 있으며, 실제 안내를
 보려면 서로 독립적인 작업을 최상위 목록으로 입력하세요.
 
+### 작업별 격리와 디스크 사용량
+
+조회나 서로 다른 파일의 수정은 기존 작업 폴더를 공유합니다. Git 저장소에서
+같은 기능의 두 구현을 비교하거나 수정 범위가 겹치면 메인 에이전트가 해당
+작업에만 `isolated: true`를 지정합니다. `task.isolation.enabled: true`는
+이 선택을 허용할 뿐 모든 작업을 격리하지는 않습니다. `merge: patch`와
+`apply: false`로 패치를 자동 적용하지 않고, 메인 에이전트가 검토한 변경만
+원래 작업 폴더에 반영한 뒤 검증합니다.
+
+격리 작업이 끝나도 재개 가능한 에이전트나 패치 저장 실패로 작업 폴더가 남을
+수 있습니다. `APPEND_SYSTEM.md`는 격리 작업 후 남은 폴더와 용량을 확인해
+보고하도록 지시합니다. 자동 삭제나 주기적인 정리는 아닙니다.
+
+```sh
+omp worktree list
+omp worktree clear --dry-run
+```
+
+남은 경로는 `du -sh <경로>`로 확인합니다. 정리 대상에 복구할 변경이 없는지
+확인한 뒤에만 `omp worktree clear`를 실행하세요. `--all`은 사용 중인 작업
+폴더도 포함하므로 일반 정리에는 쓰지 않습니다.
+
 ### 호출별 모델 선택
 
 `task.perCallModel: on`은 task 및 Eval 위임에서 호출별 `model` 선택을

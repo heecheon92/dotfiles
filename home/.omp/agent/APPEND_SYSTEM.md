@@ -19,6 +19,19 @@ for its own conversation. Keep the shared AGENTS.md harness-neutral.
   per-call selection off, use normal configured routing and disclose the limit.
   Never edit settings to expand permission as part of an assignment.
 
+## Task workspaces
+
+- Share the checkout for reads and independent edits. In Git repositories,
+  use `isolated: true` when available for competing implementations or
+  overlapping edits that cannot be split safely. If isolation is unavailable,
+  serialize conflicting edits instead.
+- Isolated patches are not auto-applied. Review the results, integrate only
+  the chosen changes into the parent checkout, then verify them there.
+- After each isolated batch, check `omp worktree list` and
+  `omp worktree clear --dry-run`. If workspaces remain, report their status
+  and disk usage (`du -sh` on the relevant paths), including any recovery
+  artifacts. Never clear workspaces without explicit user approval.
+
 ## Selection policy
 
 - **Documentation:** use docs-writer for substantial documentation writing or
