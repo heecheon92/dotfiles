@@ -315,7 +315,7 @@ that entry to turn it back on.
 ### Writing style for Codex GPT-6.2 Sol and GPT-6.3 Astra
 
 Both selectors use [one system prompt template](system-templates/gpt-6.2.md).
-It is the [OMP 19.4.9 baseline](https://github.com/can1357/oh-my-pi/blob/v19.4.9/packages/coding-agent/src/prompts/system/system-prompt.md)
+It is the [OMP 19.6.1 baseline](https://github.com/can1357/oh-my-pi/blob/v19.6.1/packages/coding-agent/src/prompts/system/system-prompt.md)
 with one added section, **Writing for the user**, placed just before `⁂ Runtime`.
 When updating OMP, start again from the new bundled template and carry that
 section forward so these models also receive upstream prompt fixes. Since
