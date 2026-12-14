@@ -1,12 +1,13 @@
 # Adaptive agent
 
-A plugin for coding agents with two skills. `adaptive-agent-development-loop` has a
+A plugin for coding agents with three skills. `adaptive-agent-development-loop` has a
 coding agent lead the development of an **adaptive agent**: one that works out what a
 request needs, where a model decides what to do and code guarantees what must hold. The
 agent can be new, can exist today as fixed flows and prepared replies, or can already be
 model-driven with nobody able to show whether a change made it better.
 `model-test-report` writes the report on a round of model tests: which model the agent
-can be trusted with, and for what.
+can be trusted with, and for what. `adaptive-agent-ui` decides what the people using the
+agent see of it: its work, its controls, its stops.
 
 ## The philosophy
 
@@ -26,6 +27,7 @@ can be trusted with, and for what.
 |---|---|---|
 | `adaptive-agent-development-loop` | Start or continue the loop on an agent: baseline, decisions with you, small verified slices, ordered release, measuring, and findings turned into fixes | Nothing. Works alone |
 | `model-test-report` | Report a qualification round: verdicts, what held, what failed and what each model could be trusted with, as a findings file, a generated report and a self-contained page with charts | Kept results of repeated runs and a qualifying rule, which the loop produces |
+| `adaptive-agent-ui` | Design or review what users see: every tool call shown collapsed with its conditions, result and failure reason, consent controls tied to the tool the model chose, model-chosen views filled by code, plain stop explanations, nothing hidden leaking to the screen | Nothing. Works alone; pairs with the loop |
 
 ## How to use it
 
