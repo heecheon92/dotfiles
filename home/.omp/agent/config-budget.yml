@@ -4,11 +4,11 @@ modelRoles:
   default: openai-codex/gpt-6.1-sol:high
   smol: openai-codex/gpt-6-luna:high
   spark: openai-codex/gpt-6-luna:high
-  slow: deploy/deepseek-ai/deepseek-v4.1-flash-1017:max
+  slow: deploy/deepseek-ai/deepseek-v4.1-flash-1214:max
   vision: openai-codex/gpt-6-luna:high
-  plan: deploy/deepseek-ai/deepseek-v4.1-flash-1017:max
+  plan: deploy/deepseek-ai/deepseek-v4.1-flash-1214:max
   commit: openai-codex/gpt-6-luna:low
-  task: deploy/deepseek-ai/deepseek-v4.1-flash-1017:high
+  task: deploy/deepseek-ai/deepseek-v4.1-flash-1214:high
   advisor: openai-codex/gpt-6.1-sol:high
   judge: openrouter/~typesafe/jev-latest
 cycleOrder:
@@ -19,33 +19,33 @@ cycleOrder:
 retry:
   fallbackChains:
     default:
-      - deploy/deepseek-ai/deepseek-v4.1-flash-1017:high
+      - deploy/deepseek-ai/deepseek-v4.1-flash-1214:high
       - openrouter/z-ai/glm-5.3-flash:high
       - openrouter/deepseek/deepseek-v4.1-flash-1017:high
     smol:
-      - deploy/deepseek-ai/deepseek-v4.1-flash-1017:low
+      - deploy/deepseek-ai/deepseek-v4.1-flash-1214:low
       - openrouter/z-ai/glm-5.3-flash:low
       - openrouter/deepseek/deepseek-v4.1-flash-1017:low
     slow:
-      - deploy/deepseek-ai/deepseek-v4.1-flash-1017:max
+      - deploy/deepseek-ai/deepseek-v4.1-flash-1214:max
       - openrouter/z-ai/glm-5.3-flash:max
       - openai-codex/gpt-6-luna:xhigh
     vision:
-      - deploy/deepseek-ai/deepseek-v4.1-flash-1017:high
+      - deploy/deepseek-ai/deepseek-v4.1-flash-1214:high
       - openrouter/z-ai/glm-5.3-flash:high
       - openrouter/deepseek/deepseek-v4.1-flash-1017:high
     plan:
-      - deploy/deepseek-ai/deepseek-v4.1-flash-1017:high
+      - deploy/deepseek-ai/deepseek-v4.1-flash-1214:high
       - openrouter/z-ai/glm-5.3-flash:high
       - openai-codex/gpt-6-luna:xhigh
     commit:
-      - deploy/deepseek-ai/deepseek-v4.1-flash-1017:low
+      - deploy/deepseek-ai/deepseek-v4.1-flash-1214:low
       - openrouter/z-ai/glm-5.3-flash:low
       - openrouter/deepseek/deepseek-v4.1-flash-1017:low
     task:
       - openrouter/z-ai/glm-5.3-flash:high
       - openrouter/deepseek/deepseek-v4.1-flash-1017:high
     advisor:
-      - deploy/deepseek-ai/deepseek-v4.1-flash-1017:max
+      - deploy/deepseek-ai/deepseek-v4.1-flash-1214:max
       - openrouter/z-ai/glm-5.3-flash:max
       - openai-codex/gpt-6-luna:xhigh

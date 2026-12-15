@@ -199,7 +199,7 @@ omp worktree clear --dry-run
 - `openai-codex/gpt-6-luna`
 - `openai-codex/gpt-6-sol` (Daybreak 전용)
 - `anthropic/claude-mythos-5-2` (Mythos 전용)
-- `deploy/deepseek-ai/deepseek-v4.1-flash-1017`
+- `deploy/deepseek-ai/deepseek-v4.1-flash-1214`
 
 Astra, Opus, Fable을 새로 추가했고 Sol, Terra, Luna, Deploy DeepSeek는
 기존 항목입니다. `modelRoles`의 `astra`, `sol`, `fable`, `opus` 별칭은 이 중
@@ -409,8 +409,8 @@ Home Manager는 `~/.omp/agent/agents/web-operator.md`를 개별 연결합니다.
 
 `home/.omp/agent/models.yml`의 `deploy` 공급자는
 `https://api-cdn.deploy.com/api/v1`을 사용합니다. 모델 선택자는
-`deploy/deepseek-ai/deepseek-v4.1-flash-1017`이며 표시 이름은
-`DeepSeek V4.1 Flash 1017 (Deploy)`입니다. 기존 로컬 자격 증명과의 호환성을
+`deploy/deepseek-ai/deepseek-v4.1-flash-1214`이며 표시 이름은
+`DeepSeek V4.1 Flash 1214 (Deploy)`입니다. 기존 로컬 자격 증명과의 호환성을
 위해 `apiKey`의 환경 변수 이름은 `HIVE_API_KEY`를 유지합니다. 공급자 이름
 변경을 위해 키나 로컬 비밀 설정을 바꿀 필요는 없습니다.
 
@@ -698,8 +698,8 @@ ob
 각 overlay의 모델 선택과 세부 설정은 해당 YAML 파일을 기준으로 확인합니다.
 
 현재 budget overlay의 `default`는 `openai-codex/gpt-6.1-sol:high`,
-`task`는 `deploy/deepseek-ai/deepseek-v4.1-flash-1017:high`입니다.
-`slow`·`plan`은 `deploy/deepseek-ai/deepseek-v4.1-flash-1017:max`를 사용합니다.
+`task`는 `deploy/deepseek-ai/deepseek-v4.1-flash-1214:high`입니다.
+`slow`·`plan`은 `deploy/deepseek-ai/deepseek-v4.1-flash-1214:max`를 사용합니다.
 fallback에서는 Deploy DeepSeek를 OpenRouter GLM·DeepSeek보다 먼저 시도합니다.
 `task`는 Deploy가 primary이므로 fallback에 같은 선택을 중복하지 않습니다.
 YAML 수정은 재빌드 없이 다음 `ob` 실행에 반영됩니다.

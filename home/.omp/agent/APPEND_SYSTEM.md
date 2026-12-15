@@ -82,7 +82,7 @@ for its own conversation. Keep the shared AGENTS.md harness-neutral.
   on the Codex subscription. Do not automatically replace the Sol/Opus/Fable defaults.
 - **Deploy DeepSeek:** retain for explicit user requests, concrete task-specific
   reasons, and lower-priority automatic fallbacks, not as the default implementation
-  or review route. Use `deploy/deepseek-ai/deepseek-v4.1-flash-1017:high` unless the
+  or review route. Use `deploy/deepseek-ai/deepseek-v4.1-flash-1214:high` unless the
   assignment justifies another supported effort.
 - **Terra:** retain for visual reasoning and computer-use assignments when the
   user requests it or task-specific evidence favors it. An explicit override uses

@@ -21,7 +21,7 @@ modelRoles:
   browser: openai-codex/gpt-6.1-terra:auto
 
   # Explicit model selection — available for deliberate per-call choices.
-  deepseek: deploy/deepseek-ai/deepseek-v4.1-flash-1017:high
+  deepseek: deploy/deepseek-ai/deepseek-v4.1-flash-1214:high
   astra: openai-codex/gpt-6.3-astra:medium
   sol: openai-codex/gpt-6.2-sol:high
   fable: anthropic/claude-fable-5-2:medium
@@ -125,48 +125,48 @@ retry:
     smol:
       - openai-codex/gpt-6.1-terra:medium
       - anthropic/claude-fable-5-2:low
-      - deploy/deepseek-ai/deepseek-v4.1-flash-1017:low
+      - deploy/deepseek-ai/deepseek-v4.1-flash-1214:low
       - openrouter/z-ai/glm-5.3-flash:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:low
     slow:
       - anthropic/claude-fable-5-2:xhigh
-      - deploy/deepseek-ai/deepseek-v4.1-flash-1017:max
+      - deploy/deepseek-ai/deepseek-v4.1-flash-1214:max
       - openrouter/z-ai/glm-5.3:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:max
     vision:
       - openai-codex/gpt-6.3-astra:high
       - anthropic/claude-fable-5-2:medium
-      - deploy/deepseek-ai/deepseek-v4.1-flash-1017:high
+      - deploy/deepseek-ai/deepseek-v4.1-flash-1214:high
       - openrouter/z-ai/glm-5.3-flash:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:high
     plan:
       - openai-codex/gpt-6.3-astra:high
-      - deploy/deepseek-ai/deepseek-v4.1-flash-1017:max
+      - deploy/deepseek-ai/deepseek-v4.1-flash-1214:max
       - openrouter/z-ai/glm-5.3-flash:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:max
     commit:
       - anthropic/claude-fable-5-2:low
-      - deploy/deepseek-ai/deepseek-v4.1-flash-1017:low
+      - deploy/deepseek-ai/deepseek-v4.1-flash-1214:low
       - openrouter/z-ai/glm-5.3-flash:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:low
     task:
       - anthropic/claude-fable-5-2:high
-      - deploy/deepseek-ai/deepseek-v4.1-flash-1017:high
+      - deploy/deepseek-ai/deepseek-v4.1-flash-1214:high
       - openrouter/z-ai/glm-5.3-flash:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:high
     fast_task:
       - anthropic/claude-fable-5-2:medium
-      - deploy/deepseek-ai/deepseek-v4.1-flash-1017:high
+      - deploy/deepseek-ai/deepseek-v4.1-flash-1214:high
       - openrouter/z-ai/glm-5.3-flash:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:high
     advisor:
       - anthropic/claude-fable-5-2:high
-      - deploy/deepseek-ai/deepseek-v4.1-flash-1017:max
+      - deploy/deepseek-ai/deepseek-v4.1-flash-1214:max
       - openrouter/z-ai/glm-5.3-flash:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:max
     spark:
       - anthropic/claude-fable-5-2:low
-      - deploy/deepseek-ai/deepseek-v4.1-flash-1017:low
+      - deploy/deepseek-ai/deepseek-v4.1-flash-1214:low
       - openrouter/z-ai/glm-5.3-flash:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:low
     docs:
@@ -207,7 +207,7 @@ task:
     - openai-codex/gpt-6-sol
     # Mythos (Anthropic security access) model: same per-call use as Daybreak.
     - anthropic/claude-mythos-5-2
-    - deploy/deepseek-ai/deepseek-v4.1-flash-1017
+    - deploy/deepseek-ai/deepseek-v4.1-flash-1214
   completionProbe: true
   speculativeLaunch: false
   agentModelOverrides:
