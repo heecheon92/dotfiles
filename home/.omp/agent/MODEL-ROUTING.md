@@ -314,11 +314,19 @@ that entry to turn it back on.
 
 ### Writing style for Codex GPT-6.2 Sol and GPT-6.3 Astra
 
-Both selectors use [one system prompt template](system-templates/gpt-6.2.md).
-It is the [OMP 19.6.1 baseline](https://github.com/can1357/oh-my-pi/blob/v19.6.1/packages/coding-agent/src/prompts/system/system-prompt.md)
-with one added section, **Writing for the user**, placed just before `⁂ Runtime`.
-When updating OMP, start again from the new bundled template and carry that
-section forward so these models also receive upstream prompt fixes. Since
+Each model has its own system prompt template:
+[Sol](system-templates/gpt-6.2.md) and [Astra](system-templates/gpt-6.3-astra.md).
+GPT-6.2 Astra, when selected explicitly, uses the Sol template.
+Both are the [OMP 19.6.1 baseline](https://github.com/can1357/oh-my-pi/blob/v19.6.1/packages/coding-agent/src/prompts/system/system-prompt.md)
+with a **Writing for the user** section placed just before `⁂ Runtime`. The
+Astra template also has a **Working style** section after it, adapted from
+OpenAI's [GPT-6.3 Astra prompting guide](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra.md#prompting-best-practices):
+reconsidering challenged work on its merits, changing approach instead of
+stopping, progress updates at turning points rather than on a timer, and
+leaving internal deliberation out of messages written for others. The guide's
+animation excerpt is left out. When updating OMP, start again from the new
+bundled template and carry these sections forward so both models also receive
+upstream prompt fixes. Since
 19.4.0 templates use Jinja-style syntax (`{% if %}`, `{{ value ?? "" }}`);
 Handlebars blocks such as `{{#if}}` no longer work. Other models keep using
 OMP's bundled prompt.
