@@ -215,6 +215,7 @@ verified from what you infer.
 | `references/evidence.md` | Cases, kept results, comparing runs, classifying failures, blind review, live checks |
 | `references/collaboration.md` | Asking the owner for a decision, working with builders and with a paired side |
 | `references/adapting.md` | The agent runs on more than one model, a fix for one model's mistake is about to be added, or how much freedom a model gets is in question |
+| `references/handing-instructions.md` | A failure must be attributed to the model, the harness, the test or a limit; a tool is added or changed; a fix for a model's mistake is about to be written |
 | `references/worked-example.md` | Before writing a first cut plan: one pass, and what each kind of evidence caught |
 
 ## What this has been used for
