@@ -317,7 +317,7 @@ that entry to turn it back on.
 Each model has its own system prompt template:
 [Sol](system-templates/gpt-6.2.md) and [Astra](system-templates/gpt-6.3-astra.md).
 GPT-6.2 Astra, when selected explicitly, uses the Sol template.
-Both are the [OMP 19.6.1 baseline](https://github.com/can1357/oh-my-pi/blob/v19.6.1/packages/coding-agent/src/prompts/system/system-prompt.md)
+Both are the [OMP 19.7.0 baseline](https://github.com/can1357/oh-my-pi/blob/v19.7.0/packages/coding-agent/src/prompts/system/system-prompt.md)
 with a **Writing for the user** section placed just before `⁂ Runtime`. The
 Astra template also has a **Working style** section after it, adapted from
 OpenAI's [GPT-6.3 Astra prompting guide](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra.md#prompting-best-practices):
