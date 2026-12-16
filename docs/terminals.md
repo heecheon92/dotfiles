@@ -119,17 +119,21 @@ tern-config-sync --prefer-local /font_family --prefer-shared /cursor/trail --app
 
 | JSON pointer | 제한 |
 | --- | --- |
+| `/theme` | 화면 모드(Appearance): `System`, `Light`, `Dark` |
 | `/theme_dark`, `/theme_light` | |
+| `/color_adjustments/<항목>` | 색 보정(`brightness`, `luminance`, `contrast`, `gamma`, `saturation`, `vibrance`, `warmth`)마다 따로 동기화. -100~100 숫자 |
 | `/ui_font`, `/font_family`, `/font_size` | |
 | `/layout`, `/tab_slide`, `/composer_text`, `/surface_chat` | |
 | `/copy_on_select` | |
 | `/cursor/shape`, `/cursor/programs`, `/cursor/smooth_blink`, `/cursor/trail`, `/cursor/pulse` | |
 | `/pane_headers` | |
 | `/pane_opacity` | 0–100 정수(%). 창의 불투명도와 별개로 패인 배경이 뒤를 가리는 정도 |
+| `/pane_gap` | 패인 카드 사이 간격(px), 0–255 정수 |
 | `/widgets` | `{ "id": "…" }`처럼 `id`만 가진 항목의 배열. 배열 전체가 한 값 |
 | `/surface_tab_width` | 코드의 탭 간격(칸 수)이며 창 크기가 아님 |
 | `/file_tree/open` | |
 | `/git/external_editor` | `nvim`처럼 실행 파일 이름만. 경로나 인자가 붙은 명령은 제외 |
+| `/git/path_tree` | Git 변경 목록을 폴더 트리로 표시 |
 | `/agents/auto_acp`, `/agents/summon_needs_attention` | |
 | `/keybinds/<단축키>` | 단축키마다 따로 동기화. 값은 `new_session` 같은 기본 제공 동작 이름 또는 그런 이름의 배열 |
 

@@ -48,7 +48,8 @@
     "width": 449
   },
   "git": {
-    "external_editor": "nvim"
+    "external_editor": "nvim",
+    "path_tree": true
   },
   "agents": {
     "auto_acp": false,
@@ -67,5 +68,10 @@
     "alt+7": [],
     "alt+8": [],
     "alt+9": []
-  }
+  },
+  "color_adjustments": {
+    "brightness": 20
+  },
+  "pane_gap": 10,
+  "theme": "Dark"
 }

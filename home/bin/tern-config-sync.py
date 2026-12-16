@@ -135,10 +135,17 @@ def widget_list(value):
     )
 
 
+def adjustment(value):
+    return type(value) in (int, float) and -100 <= value <= 100
+
+
 RULES = {
+    "/theme": lambda v: v in ("System", "Light", "Dark"),
     "/theme_dark": lambda v: v is None or label(v),
     "/theme_light": lambda v: v is None or label(v),
     "/copy_on_select": lambda v: type(v) is bool,
+    **{f"/color_adjustments/{name}": adjustment for name in (
+        "brightness", "luminance", "contrast", "gamma", "saturation", "vibrance", "warmth")},
     "/cursor/shape": identifier,
     "/cursor/programs": lambda v: type(v) is bool,
     "/cursor/smooth_blink": lambda v: type(v) is bool,
@@ -149,6 +156,7 @@ RULES = {
     "/font_size": lambda v: type(v) is int and 0 <= v <= 65535,
     "/pane_headers": identifier,
     "/pane_opacity": lambda v: type(v) is int and 0 <= v <= 100,
+    "/pane_gap": lambda v: type(v) is int and 0 <= v <= 255,
     "/layout": identifier,
     "/tab_slide": lambda v: type(v) is bool,
     "/composer_text": identifier,
@@ -157,6 +165,7 @@ RULES = {
     "/surface_tab_width": lambda v: type(v) is int and 0 <= v <= 255,
     "/file_tree/open": lambda v: type(v) is bool,
     "/git/external_editor": bare_name,
+    "/git/path_tree": lambda v: type(v) is bool,
     "/agents/auto_acp": lambda v: type(v) is bool,
     "/agents/summon_needs_attention": lambda v: type(v) is bool,
 }
