@@ -148,6 +148,7 @@ RULES = {
     "/ui_font": label,
     "/font_size": lambda v: type(v) is int and 0 <= v <= 65535,
     "/pane_headers": identifier,
+    "/pane_opacity": lambda v: type(v) is int and 0 <= v <= 100,
     "/layout": identifier,
     "/tab_slide": lambda v: type(v) is bool,
     "/composer_text": identifier,

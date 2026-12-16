@@ -1,5 +1,5 @@
 {
-  "theme_light": "monokai-chat",
+  "theme_light": "prism",
   "theme_dark": "monokai-chat",
   "copy_on_select": true,
   "cursor": {

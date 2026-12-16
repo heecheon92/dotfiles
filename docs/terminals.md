@@ -46,10 +46,13 @@ daemon 상태, 계정 정보, 잠금 파일과 agent runtime은 로컬에 남깁
 레이아웃에 같은 Monokai 색상(답변의 제목·굵은 글씨·인라인 코드, 입력창 상태 줄)을
 입힙니다. 각 레이아웃의 배치와 크기는 Tern 기본값 그대로이며 Console 레이아웃은
 건드리지 않습니다. 세부 색상은 `home/.config/tern/composer-styling.md`에 정리되어
-있습니다. 시스템의 밝은 모드에서도 같은 채팅 색상을 쓰도록 `theme_light`와
-`theme_dark`를 모두 `monokai-chat`으로 지정합니다. 화면이 어둡게 보여도 밝은 모드용
-설정을 사용 중일 수 있습니다. OMP 테마를 다시 직접 따르려면 두 값을 제거하고
-Tern의 **Reload settings**를 실행합니다.
+있습니다.
+
+Monokai는 어두운 모양만 있습니다. Tern 0.9.57부터 밝은 모드에는 테마의 밝은
+모양만 쓰이므로 `theme_dark`는 `monokai-chat`, `theme_light`는 Tern의 `prism`으로
+둡니다. Tern의 **Settings → Appearance → Appearance**를 **Dark**로 두면 항상
+Monokai를 쓰고, 밝은 모드로 바꿀 때만 Prism이 보입니다. OMP 테마를 다시 직접 따르려면 `theme_light`와
+`theme_dark`를 제거하고 Tern의 **Reload settings**를 실행합니다.
 
 터미널 글꼴은 `Berkeley Mono`를 사용합니다.
 
@@ -122,6 +125,7 @@ tern-config-sync --prefer-local /font_family --prefer-shared /cursor/trail --app
 | `/copy_on_select` | |
 | `/cursor/shape`, `/cursor/programs`, `/cursor/smooth_blink`, `/cursor/trail`, `/cursor/pulse` | |
 | `/pane_headers` | |
+| `/pane_opacity` | 0–100 정수(%). 창의 불투명도와 별개로 패인 배경이 뒤를 가리는 정도 |
 | `/widgets` | `{ "id": "…" }`처럼 `id`만 가진 항목의 배열. 배열 전체가 한 값 |
 | `/surface_tab_width` | 코드의 탭 간격(칸 수)이며 창 크기가 아님 |
 | `/file_tree/open` | |
