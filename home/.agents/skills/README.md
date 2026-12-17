@@ -444,7 +444,7 @@ invoked; registering this source does not execute those workflows.
 ### Jakub Krehel's interface skills
 
 Vendored from [`jakubkrehel/skills`](https://github.com/jakubkrehel/skills) at
-[`185cb53a3035d48212cb9b553770400c89e249f3`](https://github.com/jakubkrehel/skills/tree/185cb53a3035d48212cb9b553770400c89e249f3).
+[`f8457b0f6c786ae1342d20ecd85ef8e332d652a2`](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2).
 The collection includes:
 
 - `better-interface`: combined interface review using the focused `better-*` skills, motion included.
@@ -557,7 +557,7 @@ reimport the currently recorded revisions, not the latest versions.
 
 ```bash
 (cd "$stage" && npx --yes skills@1.7.0 add \
-  https://github.com/jakubkrehel/skills/tree/185cb53a3035d48212cb9b553770400c89e249f3 \
+  https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2 \
   --skill '*' --agent codex --yes)
 ```
 
