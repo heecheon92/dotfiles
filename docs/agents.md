@@ -120,7 +120,7 @@ Control, Claude in Chrome, computer use는 쓸 수 없습니다. 끄려면 값�
 - `docs-writer`: `@docs`, Fable `medium`. 아래 문서 작성 경로처럼
   `model`을 생략해 호출합니다.
 - `ui-ux-specialist`: Fable `high`, 실패하면 Opus `xhigh`. 조사, 설계, 리뷰를 맡습니다.
-- `ui-ux-implementer`: Fable `medium`, 그다음 Opus `high`, Astra `medium`, Sol `high`
+- `ui-ux-implementer`: Opus `high`, 그다음 Fable `medium`, Astra `medium`, Sol `high`
   순서. 구현을 맡습니다. 둘 다 아래 UI/UX 경로처럼 `model`을 생략해 호출합니다.
 - `plan` 역할은 Fable `high`입니다. 이 역할은 `planner`라는 번들 에이전트가
   아니므로, 계획 작업을 `task`에 위임할 때는 호출에
@@ -332,7 +332,7 @@ Home Manager는 `~/.omp/agent/agents/docs-writer.md`만 개별 연결합니다.
 | 에이전트 | 맡는 일 | 모델 순서 |
 | --- | --- | --- |
 | `ui-ux-specialist` | 조사, 설계, 리뷰. 제품 코드는 수정하지 않습니다 | Fable `high` → Opus `xhigh` |
-| `ui-ux-implementer` | 구현과 다듬기 | Fable `medium` → Opus `high` → Astra `medium` → Sol `high` |
+| `ui-ux-implementer` | 구현과 다듬기 | Opus `high` → Fable `medium` → Astra `medium` → Sol `high` |
 
 정의 파일은 `home/.omp/agent/agents/ui-ux-specialist.md`와
 `home/.omp/agent/agents/ui-ux-implementer.md`입니다. 모델 순서는 각 정의 파일의

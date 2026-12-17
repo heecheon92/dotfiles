@@ -49,8 +49,8 @@ for its own conversation. Keep the shared AGENTS.md harness-neutral.
   - `ui-ux-specialist` for research, planning flows and states, and reviewing
     an added feature or screen. It does not change product code. Fable high,
     then Opus xhigh.
-  - `ui-ux-implementer` for building and polishing UI in code. Fable medium,
-    then Opus high, Astra medium, Sol high.
+  - `ui-ux-implementer` for building and polishing UI in code. Opus high,
+    then Fable medium, Astra medium, Sol high.
   This route takes precedence over the general model preferences below,
   including the normal `task` route for interface work. Pass the product
   decisions the user has already made, and give the implementer the plan or
