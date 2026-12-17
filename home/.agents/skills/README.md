@@ -47,7 +47,7 @@ The ten defaults are:
 - `stepwise-explainer` → `handmade/stepwise-explainer`
 - `create-readme` → `external/github-awesome-copilot/create-readme`
 
-The remaining 56 skills stay available in this registry for deliberate standalone
+The remaining 57 skills stay available in this registry for deliberate standalone
 or project installation, but are not globally linked by Home Manager. Adding a
 source to the registry does not install it automatically, even after a rebuild.
 To change the default set, add or remove entries in `selectedAgentSkills`, then
@@ -66,7 +66,7 @@ nor rewrites that lock, so it cannot reintroduce a removed standalone skill.
 
 This is the human-maintained source registry for the skills checked into this
 repository, not an inventory of every skill installed on a machine. The lists
-below cover all 66 registered skills: 12 handmade and 54 externally imported.
+below cover all 67 registered skills: 12 handmade and 55 externally imported.
 
 ### Handmade skills
 
@@ -97,7 +97,7 @@ adopt changes into individual projects deliberately.
 | Skills | Upstream source | Import record | Update procedure |
 | --- | --- | --- | --- |
 | [Jakub Krehel's 17 skills](#jakub-krehels-interface-skills) | [`jakubkrehel/skills`](https://github.com/jakubkrehel/skills), `skills/<name>/` | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#jakub-krehel), then [review and apply](#review-and-apply-the-staged-import) |
-| [Emil Kowalski's 22 skills](#emil-kowalskis-design-and-animation-skills) | [`emilkowalski/skills`](https://github.com/emilkowalski/skills), `skills/<name>/`; linked from [the author's skill page](https://emilkowal.ski/skill) | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#emil-kowalski), then [review and apply](#review-and-apply-the-staged-import) |
+| [Emil Kowalski's 23 skills](#emil-kowalskis-design-and-animation-skills) | [`emilkowalski/skills`](https://github.com/emilkowalski/skills), `skills/<name>/`; linked from [the author's skill page](https://emilkowal.ski/skill) | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#emil-kowalski), then [review and apply](#review-and-apply-the-staged-import) |
 | [CloudAI-X's 13 Three.js skills](#cloudai-x-threejs-skills) | [`CloudAI-X/threejs-skills`](https://github.com/CloudAI-X/threejs-skills), `skills/<name>/` | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#cloudai-x), then [review and apply](#review-and-apply-the-staged-import) |
 | [`diagram-design`](#diagram-design) | [`cathrynlavery/diagram-design`](https://github.com/cathrynlavery/diagram-design), `skills/diagram-design/` | Commit-pinned entry in `home/skills-lock.json` | [Stage this skill only](#cathryn-lavery), then [review and apply](#review-and-apply-the-staged-import) |
 | [`create-readme`](#create-readme) | [`github/awesome-copilot`](https://github.com/github/awesome-copilot) | Source, path, and content hash in `home/skills-lock.json`; no commit recorded | [Update this skill only](#create-readme) |
@@ -470,8 +470,8 @@ The collection includes:
 The [public skill page](https://emilkowal.ski/skill) points to a repository now
 named [`emilkowalski/skills`](https://github.com/emilkowalski/skills).
 This copy is pinned to
-[`fba220cc17cf5699e925e6b7eac006c36eed0d00`](https://github.com/emilkowalski/skills/tree/fba220cc17cf5699e925e6b7eac006c36eed0d00)
-and contains all 22 public skills at that revision:
+[`ea0f5d899893ac08b4ca2e6d7742366844f86882`](https://github.com/emilkowalski/skills/tree/ea0f5d899893ac08b4ca2e6d7742366844f86882)
+and contains all 23 public skills at that revision:
 
 - `emil-design-eng`: design-engineering and animation guidance.
 - `animate`: implement web animations with deliberate timing and easing.
@@ -494,6 +494,7 @@ and contains all 22 public skills at that revision:
 - `prototype`: compare distinct UI implementations through a visual picker.
 - `remove-animations`: identify and remove unnecessary motion.
 - `review-animations`: review existing motion against explicit standards.
+- `ui-research`: research how leading products and components solve a UI problem, then recommend one approach with exact values.
 - `write-swift`: modern Swift types, concurrency, performance, and testing.
 
 ### Activating the upstream collections
@@ -566,7 +567,7 @@ Destination: `home/.agents/skills/external/jakubkrehel/<name>/`.
 
 ```bash
 (cd "$stage" && npx --yes skills@1.7.0 add \
-  https://github.com/emilkowalski/skills/tree/fba220cc17cf5699e925e6b7eac006c36eed0d00 \
+  https://github.com/emilkowalski/skills/tree/ea0f5d899893ac08b4ca2e6d7742366844f86882 \
   --skill '*' --agent codex --yes)
 ```
 
