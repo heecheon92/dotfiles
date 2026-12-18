@@ -151,6 +151,7 @@
     <div class="toprow"><p class="keyline" id="keyline"></p></div>
     <div class="sides" id="sides"></div>
     <div class="controls">
+      <button class="btn" id="first" aria-label="First step">⏮</button>
       <button class="btn" id="prev">← Back</button>
       <button class="btn" id="play">▶ Play</button>
       <button class="btn primary" id="next">Next step →</button>
@@ -388,8 +389,8 @@ get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
   "use strict";
   var D = EXPLAINER, NS = "http://www.w3.org/2000/svg";
   var UI = Object.assign({
-    back: "← Back", next: "Next step →", restart: "↺ Start over", play: "▶ Play", pause: "❚❚ Pause",
-    step: "Step {n} of {N}", hint: "Arrow keys work too.", noStep: "No such step", inside: "inside {a}",
+    first: "First step", back: "← Back", next: "Next step →", restart: "↺ Start over", play: "▶ Play", pause: "❚❚ Pause",
+    step: "Step {n} of {N}", hint: "← → step, Home first, End last.", noStep: "No such step", inside: "inside {a}",
     table: "All steps as a list", notUsed: "not used", kinds: {}
   }, D.ui || {});
   var KIND_NAME = Object.assign({ question: "question", doc: "tool description", call: "tool request", result: "tool result",
@@ -632,6 +633,7 @@ get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
     document.querySelectorAll("#tabs button").forEach(function (b, ix) { b.setAttribute("aria-selected", String(ix + 1 === rightIx)); });
     $("counter").textContent = fmt(UI.step, { n: cur + 1, N: N });
     $("prev").disabled = cur === 0;
+    $("first").disabled = cur === 0;
     $("next").textContent = cur < N - 1 ? UI.next : UI.restart;
     $("play").textContent = playing ? UI.pause : UI.play;
     $("play").setAttribute("aria-pressed", String(playing));
@@ -666,6 +668,7 @@ get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
   rich($("lede"), D.lede);
   if (D.simulation) $("lede").after(el("p", "sim", D.simulation));
   $("prev").textContent = UI.back;
+  $("first").setAttribute("aria-label", UI.first); $("first").title = UI.first;
   $("hint").textContent = UI.hint;
   $("table-title").textContent = UI.table;
   $("play").hidden = reduced;
@@ -709,6 +712,7 @@ get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
 
   $("next").addEventListener("click", function () { go(cur < total() - 1 ? cur + 1 : 0); });
   $("prev").addEventListener("click", function () { go(cur - 1); });
+  $("first").addEventListener("click", function () { go(0); });
   $("play").addEventListener("click", function () {
     if (playing) { stop(); render(); return; }
     if (cur >= total() - 1) cur = 0;
@@ -720,6 +724,8 @@ get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
     if (t === "INPUT" || t === "TEXTAREA" || t === "SELECT") return;
     if (e.key === "ArrowRight") { e.preventDefault(); go(Math.min(total() - 1, cur + 1)); }
     if (e.key === "ArrowLeft") { e.preventDefault(); go(Math.max(0, cur - 1)); }
+    if (e.key === "Home") { e.preventDefault(); go(0); }
+    if (e.key === "End") { e.preventDefault(); go(total() - 1); }
   });
   var resizeTimer = 0;
   window.addEventListener("resize", function () {

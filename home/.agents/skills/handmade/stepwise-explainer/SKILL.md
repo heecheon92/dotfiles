@@ -11,7 +11,7 @@ Build a single self-contained HTML page that lets a person walk through a proces
 
 | Invocation | Template | What the reader sees |
 |---|---|---|
-| `stepwise-explainer` or `--motion` (default) | [`assets/template-motion.html`](assets/template-motion.html) | The familiar flow and the new flow **side by side**, as moving pictures. Actors are nodes; each step a packet of icons travels along the lit wire; the actors that hold hidden state are cards whose bars fill as they read; the step that matters rings both pictures. Under each picture: who sends to whom, the title, a sentence or two, each item that travels and the real message (JSON). Play / pause, arrow keys, and a folded list of all steps. |
+| `stepwise-explainer` or `--motion` (default) | [`assets/template-motion.html`](assets/template-motion.html) | The familiar flow and the new flow **side by side**, as moving pictures. Actors are nodes; each step a packet of icons travels along the lit wire; the actors that hold hidden state are cards whose bars fill as they read; the step that matters rings both pictures. Under each picture: who sends to whom, the title, a sentence or two, each item that travels and the real message (JSON). Play / pause, a first-step button, arrow keys (Home and End jump to the ends), and a folded list of all steps. |
 | `--diagram` | [`assets/template.html`](assets/template.html) | One flow at a time as a sequence diagram (actors as columns, one arrow per step) with the message and a state panel beside it; tabs switch flows. Use it when the reader wants to scan the whole sequence at once, the page will be printed, or motion is unwanted. |
 
 Both templates read **the same data block**, so a page can be switched between modes by copying the block. Without a flag, build the motion page.
@@ -106,7 +106,7 @@ const EXPLAINER = {
 - `adds` keys are bucket ids. `size` is 1 to 5 and sets the bar length. `tone` is `"warn"` for the cost you want noticed, `"good"` for the saving, or omitted.
 - `label` is drawn on the arrow (diagram) or the packet (motion) and cannot wrap. Keep it under about 28 characters.
 - `items[].kind` picks the packet icon: `question`, `doc`, `call`, `result`, `code`, `output`, `answer`, or `data` (default). `tone: "warn"` marks the costly thing in amber. The legend lists only the icons and bar colours the page uses.
-- `ui` keys (motion): `back`, `next`, `restart`, `play`, `pause`, `step` (`{n}`, `{N}`), `hint`, `noStep`, `inside` (`{a}`), `table`, `notUsed`, and `kinds` to rename icon labels. Set `<html lang>` to the page's language.
+- `ui` keys (motion): `first`, `back`, `next`, `restart`, `play`, `pause`, `step` (`{n}`, `{N}`), `hint`, `noStep`, `inside` (`{a}`), `table`, `notUsed`, and `kinds` to rename icon labels. Set `<html lang>` to the page's language.
 - With three or more flows, motion mode compares the first flow with the one chosen in its tabs.
 
 ## Limits to respect

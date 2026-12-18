@@ -106,10 +106,11 @@
         <div class="rows" id="rows"><svg id="diagram" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sequence of steps between the actors"></svg></div>
       </div></div>
       <div class="controls">
+        <button class="btn" id="first" title="First step" aria-label="First step">⏮</button>
         <button class="btn" id="prev">← Back</button>
         <button class="btn primary" id="next">Next step →</button>
         <span id="counter"></span>
-        <span class="hint">Arrow keys work too. Click any step to jump.</span>
+        <span class="hint">Arrow keys work too; Home goes to the first step. Click any step to jump.</span>
       </div>
     </div>
 
@@ -456,6 +457,7 @@ get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
     $("payload").textContent = s.payload || "";
     $("counter").textContent = `Step ${cur + 1} of ${flow.steps.length}`;
     $("prev").disabled = cur === 0;
+    $("first").disabled = cur === 0;
     const last = cur === flow.steps.length - 1, nextFlow = D.flows[flowIx + 1];
     $("next").textContent = !last ? "Next step →" : nextFlow ? `Now see: ${nextFlow.tab} →` : "Start over";
     // Scroll only the step list, and only when the current row is outside it.
@@ -476,6 +478,7 @@ get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
     render(); settle();
   }
   function prev() { if (cur > 0) { cur--; render(); settle(); } }
+  function first() { if (cur > 0) { cur = 0; render(); settle(); } }
 
   // Static parts.
   document.title = plain(D.title);
@@ -509,9 +512,11 @@ get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
 
   $("next").addEventListener("click", next);
   $("prev").addEventListener("click", prev);
+  $("first").addEventListener("click", first);
   document.addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight") next();
     if (e.key === "ArrowLeft") prev();
+    if (e.key === "Home") { e.preventDefault(); first(); }
   });
   render();
 })();
