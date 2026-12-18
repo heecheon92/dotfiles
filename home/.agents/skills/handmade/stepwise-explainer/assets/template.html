@@ -7,16 +7,16 @@
 <style>
   :root {
     color-scheme: light dark;
-    --bg: light-dark(#f6f4ef, #101012);
-    --panel: light-dark(#ffffff, #1a1a1e);
-    --inset: light-dark(#f1eee7, #0c0c0e);
-    --ink: light-dark(#1d1c1a, #ece7dc);
-    --muted: light-dark(#6b675f, #9a9488);
-    --line: light-dark(#d9d4c8, #34343a);
-    --accent: light-dark(#8a5a00, #e0a84a);
-    --accent-ink: light-dark(#ffffff, #101012);
-    --warn: light-dark(#c98a00, #e6c84f);
-    --good: light-dark(#2f7d4f, #62c98a);
+    --bg: light-dark(#f4f5f7, #0d0f12);
+    --panel: light-dark(#ffffff, #16191e);
+    --inset: light-dark(#eef0f3, #0b0d10);
+    --ink: light-dark(#15171c, #e7e9ee);
+    --muted: light-dark(#5d6470, #98a0ad);
+    --line: light-dark(#dde1e7, #2a2f37);
+    --accent: light-dark(#3654d1, #8fa3ff);
+    --accent-ink: light-dark(#ffffff, #0d0f12);
+    --warn: light-dark(#d08700, #f0b445);
+    --good: light-dark(#2e8a57, #5fd08f);
   }
   *, *::before, *::after { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -141,7 +141,7 @@
 
 <!-- ======================================================================
      EDIT ONLY THIS BLOCK. Replace the example content with your explanation.
-     Text fields accept `backticks` for inline code. See SKILL.md for the schema.
+     The same data block works in template-motion.html (the default). See SKILL.md.
      ====================================================================== -->
 <script id="explainer-data">
 const EXPLAINER = {
@@ -153,10 +153,10 @@ const EXPLAINER = {
 
   // Actors, left to right. Keep them fixed across flows.
   lanes: [
-    { id: "user",  name: "User",     sub: "asks the question" },
-    { id: "app",   name: "Your app", sub: "agent runtime" },
-    { id: "model", name: "Model",    sub: "LLM API" },
-    { id: "box",   name: "Sandbox",  sub: "runs the script" },
+    { id: "user",  name: "User",     sub: "asks the question", icon: "user" },
+    { id: "app",   name: "Your app", sub: "agent runtime",     icon: "app" },
+    { id: "model", name: "Model",    sub: "LLM API",           icon: "model" },
+    { id: "box",   name: "Sandbox",  sub: "runs the script",   icon: "box", card: true },
   ],
 
   // First flow = what the reader already knows. Later flows = the new idea.
@@ -168,6 +168,7 @@ const EXPLAINER = {
       buckets: [{ id: "model", title: "What the model has read so far" }],
       steps: [
         { from: "user", to: "app", label: "question", title: "The user asks",
+          items: [{ kind: "question", label: "User question" }],
           body: "Nothing special yet. Your app receives the question.",
           cap: "User message", payload: `"Which is warmest: Seoul, Tokyo or Busan?"` },
         { from: "app", to: "model", label: "question + tool list", title: "Your app calls the model",
@@ -179,6 +180,7 @@ const EXPLAINER = {
 }`,
           adds: { model: [{ label: "User question", size: 1 }, { label: "Tool description: get_weather", size: 1 }] } },
         { from: "model", to: "app", label: "3 × tool_use", title: "The model asks for the tool",
+          items: [{ kind: "call", label: "get_weather(Seoul)" }, { kind: "call", label: "get_weather(Tokyo)" }, { kind: "call", label: "get_weather(Busan)" }],
           body: "The model cannot run anything. It stops and returns three requests, one per city.",
           cap: "Model response",
           payload: `{
@@ -190,13 +192,15 @@ const EXPLAINER = {
   ]
 }`,
           adds: { model: [{ label: "Its own 3 tool requests", size: 1 }] } },
+        { gap: "No such step here: the model asked for the tool itself." },
         { self: "app", label: "run get_weather × 3", title: "Your app runs the tool",
           body: "Your code calls the real weather function three times, on your machine.",
           cap: "Inside your app",
           payload: `get_weather("Seoul")  ->  {"temp": 9,  "humidity": 40, "wind": ...}
 get_weather("Tokyo")  ->  {"temp": 14, "humidity": 55, "wind": ...}
 get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
-        { from: "app", to: "model", label: "3 × tool_result", title: "Results go back to the model",
+        { from: "app", to: "model", label: "3 × tool_result", title: "Results go back to the model", key: "Who reads the tool results?",
+          items: [{ kind: "result", label: "Full result: Seoul", tone: "warn" }, { kind: "result", label: "Full result: Tokyo", tone: "warn" }, { kind: "result", label: "Full result: Busan", tone: "warn" }],
           body: "This is the costly step. All three full results are appended to the conversation, so the model reads every field of every result.",
           cap: "Request to the model",
           payload: `{ "role": "user", "content": [
@@ -208,6 +212,8 @@ get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
             { label: "Full result: Seoul", size: 5, tone: "warn" },
             { label: "Full result: Tokyo", size: 5, tone: "warn" },
             { label: "Full result: Busan", size: 5, tone: "warn" }] } },
+        { gap: "No such step here: the model compares while it reads the results." },
+        { gap: "No such step here: the full results already went to the model." },
         { from: "model", to: "app", label: "text answer", title: "The model compares and answers",
           body: "The model itself does the comparing, by reading the three results.",
           cap: "Model response",
@@ -216,6 +222,7 @@ get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
   "content": [{ "type": "text", "text": "Tokyo is warmest at 14°C." }]
 }` },
         { from: "app", to: "user", label: "answer", title: "The user gets the answer",
+          items: [{ kind: "answer", label: "Answer" }],
           body: "Done. Look at the panel below: the model read every full tool result to get here.",
           cap: "Shown to the user", payload: `Tokyo is warmest at 14°C.` },
       ],
@@ -229,6 +236,7 @@ get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
       ],
       steps: [
         { from: "user", to: "app", label: "question", title: "The user asks",
+          items: [{ kind: "question", label: "User question" }],
           body: "Same start as the basic flow.",
           cap: "User message", payload: `"Which is warmest: Seoul, Tokyo or Busan?"` },
         { from: "app", to: "model", label: "question + tool list", title: "Your app calls the model",
@@ -244,6 +252,7 @@ get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
 }`,
           adds: { model: [{ label: "User question", size: 1 }, { label: "Tool descriptions: code_execution, get_weather", size: 1 }] } },
         { from: "model", to: "box", label: "a script", title: "The model writes a script",
+          items: [{ kind: "code", label: "Python script" }],
           body: "Instead of asking for `get_weather` directly, the model writes code that calls it. Inside the sandbox, `get_weather` is just a function. The sandbox starts running the script.",
           cap: "Script the model wrote (a server_tool_use block)",
           payload: `import json, asyncio
@@ -254,7 +263,8 @@ res = await asyncio.gather(
 temps = {c: json.loads(r)["temp"] for c, r in zip(cities, res)}
 print(max(temps, key=temps.get), temps)`,
           adds: { model: [{ label: "Its own script", size: 2 }] } },
-        { from: "box", to: "app", label: "3 × tool_use (caller: script)", title: "The script asks for the tool, then pauses",
+        { from: "box", to: "app", label: "3 × tool_use (caller: script)",
+          items: [{ kind: "call", label: "get_weather(Seoul), caller: script" }, { kind: "call", label: "get_weather(Tokyo), caller: script" }, { kind: "call", label: "get_weather(Busan), caller: script" }], title: "The script asks for the tool, then pauses",
           body: "The script reaches `get_weather(...)`. The sandbox cannot run your function, so it pauses and your app receives the same `tool_use` blocks as before, with one new field: `caller`. It says the script asked, not the model.",
           cap: "Response your app receives",
           payload: `{
@@ -273,7 +283,8 @@ print(max(temps, key=temps.get), temps)`,
           payload: `get_weather("Seoul")  ->  {"temp": 9,  "humidity": 40, "wind": ...}
 get_weather("Tokyo")  ->  {"temp": 14, "humidity": 55, "wind": ...}
 get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
-        { from: "app", to: "box", label: "3 × tool_result", title: "Results go to the script, not the model",
+        { from: "app", to: "box", label: "3 × tool_result", title: "Results go to the script, not the model", key: "Who reads the tool results?",
+          items: [{ kind: "result", label: "Full result: Seoul", tone: "warn" }, { kind: "result", label: "Full result: Tokyo", tone: "warn" }, { kind: "result", label: "Full result: Busan", tone: "warn" }],
           body: "This is the whole point. You send the same `tool_result` blocks, plus the container ID so the paused script can be found. Each result becomes the return value of `get_weather(...)` inside the script. The model does not read them.",
           cap: "Request your app sends",
           payload: `{
@@ -292,6 +303,7 @@ get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
           body: "The script picks out the temperatures, finds the maximum and prints one line. This is ordinary code running, with no model involved.",
           cap: "What the script printed (stdout)", payload: `Tokyo {'Seoul': 9, 'Tokyo': 14, 'Busan': 12}` },
         { from: "box", to: "model", label: "printed output only", title: "Only the printed line reaches the model",
+          items: [{ kind: "output", label: "One printed line", tone: "good" }],
           body: "The model receives the script's output, one short line, instead of three full results.",
           cap: "Block added to the model's context",
           payload: `{ "type": "code_execution_tool_result", "tool_use_id": "srvtoolu_A",
@@ -305,6 +317,7 @@ get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
   "content": [{ "type": "text", "text": "Tokyo is warmest at 14°C." }]
 }` },
         { from: "app", to: "user", label: "answer", title: "The user gets the answer",
+          items: [{ kind: "answer", label: "Answer" }],
           body: "Same answer. Compare the panel below with the basic flow: the full results never entered the model's context.",
           cap: "Shown to the user", payload: `Tokyo is warmest at 14°C.` },
       ],
@@ -312,6 +325,7 @@ get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
   ],
 
   stateNote: "Bar lengths are illustrative, not measured token counts.",
+  toneLabels: { base: "read so far", warn: "full tool result", good: "short output" },
 
   // Optional. Remove to hide the section.
   summary: {
@@ -339,6 +353,8 @@ get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
 <script>
 (() => {
   const D = EXPLAINER, NS = "http://www.w3.org/2000/svg";
+  // `{ gap }` steps only line flows up for the motion template; this view skips them.
+  for (const f of D.flows) f.steps = f.steps.filter((s) => s.gap == null);
   const $ = (id) => document.getElementById(id);
   const GAP = 160, EDGE = 80, TOP = 34, ROW = 48;
   const W = EDGE * 2 + GAP * (D.lanes.length - 1);

@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stepwise explainer</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f4f5f7, #0d0f12);
+    --panel: light-dark(#ffffff, #16191e);
+    --inset: light-dark(#eef0f3, #0b0d10);
+    --ink: light-dark(#15171c, #e7e9ee);
+    --muted: light-dark(#5d6470, #98a0ad);
+    --faint: light-dark(#8c93a0, #6c7380);
+    --line: light-dark(#dde1e7, #2a2f37);
+    --accent: light-dark(#3654d1, #8fa3ff);
+    --accent-ink: light-dark(#ffffff, #0d0f12);
+    --accent-soft: light-dark(#e9edff, #1c2340);
+    --warn: light-dark(#d08700, #f0b445);
+    --warn-ink: light-dark(#8a5300, #f3c36a);
+    --warn-soft: light-dark(#fff2d8, #33270f);
+    --good: light-dark(#2e8a57, #5fd08f);
+    --good-soft: light-dark(#e3f5ea, #12301f);
+    --ease: cubic-bezier(.22, 1, .36, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 76rem; margin: 0 auto; padding: 2rem 1rem 3rem; display: grid; gap: 1.25rem; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.15; letter-spacing: -.01em; margin: .3rem 0 .6rem; }
+  h2 { font-size: 1.05rem; margin: 0; }
+  p { margin: 0; overflow-wrap: anywhere; }
+  code { font: .88em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--inset); padding: .08em .3em; border-radius: .3em; }
+  .eyebrow { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .lede { max-width: 50rem; color: var(--muted); }
+  .lede b { color: var(--ink); }
+  .sim { font-size: .78rem; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; padding: .3rem .6rem; width: fit-content; margin-top: .7rem; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 1.1rem; min-width: 0; }
+  .tabs { display: inline-flex; gap: .25rem; padding: .25rem; background: var(--inset); border-radius: 12px; width: fit-content; flex-wrap: wrap; }
+  .tabs button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .9rem; padding: .35rem .8rem; border-radius: 9px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--panel); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+  .toprow { display: flex; min-height: 1.9rem; }
+  .keyline { font-size: .85rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 35%, transparent); border-radius: 999px; padding: .2rem .75rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .78rem; color: var(--faint); align-items: center; }
+  .legend span { display: inline-flex; align-items: center; gap: .35rem; }
+  .legend .sw { width: 1.2rem; height: .5rem; border-radius: 999px; }
+  .sides { display: grid; gap: 1.25rem; }
+  @media (min-width: 58rem) { .sides.two { grid-template-columns: 1fr 1fr; } }
+  .side { display: grid; gap: .75rem; min-width: 0; align-content: start; }
+  .side-head h2 { font-size: 1.05rem; }
+  .side-head p { font-size: .8rem; color: var(--faint); }
+
+  /* The stage: actors, the wire the current step travels, and the packet. */
+  .stage { position: relative; height: 220px; border: 1px solid var(--line); border-radius: 14px; background: var(--inset); overflow: hidden; transition: border-color .3s, box-shadow .3s; }
+  .stage.key { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .dot svg { width: 22px; height: 22px; }
+  .card .name svg { width: 14px; height: 14px; flex: none; }
+  .card .count svg { width: 11px; height: 11px; }
+  .legend svg { width: .9rem; height: .9rem; }
+  .wire { stroke: var(--line); stroke-width: 1.25; stroke-dasharray: 4 4; fill: none; }
+  .wire.on { stroke: var(--accent); stroke-width: 2; stroke-dasharray: none; }
+  .arrowhead { fill: var(--accent); }
+  .node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: .3rem; transition: opacity .3s; }
+  .node .dot { position: relative; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; color: var(--muted); font-weight: 700; font-size: .95rem; transition: border-color .3s, color .3s; }
+  .node .name { font-size: .76rem; font-weight: 600; white-space: nowrap; }
+  .node.on .dot, .card.on { border-color: var(--accent); color: var(--accent); }
+  .node.off, .card.off { opacity: .35; }
+  .card { position: absolute; transform: translate(-50%, -50%); width: min(23%, 9rem); border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: .55rem .6rem; display: grid; gap: .4rem; transition: border-color .3s, opacity .3s; }
+  .card.off { border-style: dashed; }
+  .card .name { display: flex; align-items: center; gap: .3rem; font-size: .76rem; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  .card .count { display: inline-flex; align-items: center; gap: .1rem; margin-left: auto; font-size: .72rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--warn-ink); }
+  .card .sub { font-size: .7rem; color: var(--faint); }
+  .fill { display: flex; gap: 2px; height: .7rem; border-radius: 999px; background: color-mix(in oklab, var(--line) 70%, transparent); overflow: hidden; }
+  .fill i { display: block; height: 100%; flex: none; background: var(--accent); transition: width .5s var(--ease); }
+  .fill i.warn, .bar.warn { background: var(--warn); }
+  .fill i.good, .bar.good { background: var(--good); }
+  .busy::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--accent); animation: ring 1s ease-out 2; pointer-events: none; }
+  @keyframes ring { from { transform: scale(1); opacity: .7; } to { transform: scale(1.45); opacity: 0; } }
+  .packet { position: absolute; z-index: 2; transform: translate(-50%, -50%); display: flex; align-items: center; gap: .35rem; padding: .22rem .6rem .22rem .3rem; border-radius: 999px; background: var(--panel); border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent); box-shadow: 0 6px 16px rgb(0 0 0 / .12); font-size: .74rem; font-weight: 600; white-space: nowrap; }
+  .packet.warm { border-color: color-mix(in oklab, var(--warn) 60%, transparent); }
+  .packet.plain { padding-left: .6rem; }
+  .packet.go { transition: left .8s var(--ease), top .8s var(--ease), opacity .3s; }
+  .packet.pop { animation: pop .45s var(--ease) .3s both; }
+  @keyframes pop { from { opacity: 0; transform: translate(-50%, -30%) scale(.6); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+  .tok { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+  .tok.warn { background: var(--warn-soft); color: var(--warn-ink); width: 1.5rem; height: 1.5rem; }
+  .tok.good { background: var(--good-soft); color: var(--good); }
+  .tok svg, .ico svg { width: .9rem; height: .9rem; position: static; }
+  .nostep { position: absolute; left: .7rem; bottom: .7rem; font-size: .75rem; color: var(--faint); border: 1px dashed var(--line); background: var(--panel); border-radius: 999px; padding: .15rem .65rem; }
+  .extra { display: grid; gap: .3rem; font-size: .8rem; }
+  .extra div { display: flex; align-items: center; gap: .5rem; }
+  .extra span:first-child { flex: 0 0 45%; color: var(--muted); }
+
+  /* What the current step sends, under its picture. */
+  .detail { display: grid; gap: .45rem; }
+  .detail .head { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .55rem; }
+  .num { font: .78rem ui-monospace, Menlo, monospace; color: var(--faint); }
+  .route { font-size: .74rem; font-weight: 600; color: var(--muted); background: var(--inset); border-radius: 6px; padding: .08rem .45rem; }
+  .detail h3 { font-size: .98rem; margin: 0; letter-spacing: -.005em; }
+  .detail .body { font-size: .88rem; color: var(--muted); }
+  .detail .gaptext { font-size: .88rem; color: var(--faint); }
+  .items { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+  .items li { display: flex; gap: .5rem; align-items: flex-start; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: .35rem .55rem; font-size: .82rem; }
+  .items .ico { color: var(--accent); flex: none; margin-top: .12rem; }
+  .items .ico.warn { color: var(--warn-ink); }
+  .items .ico.good { color: var(--good); }
+  .items small { display: block; color: var(--muted); font-size: .78rem; }
+  .cap { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-top: .2rem; }
+  pre { margin: 0; max-height: 16rem; overflow: auto; background: var(--inset); border-radius: 10px; padding: .7rem; font: .76rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  .controls { position: sticky; bottom: .75rem; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .5rem; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in oklab, var(--panel) 92%, transparent); backdrop-filter: blur(10px); box-shadow: 0 8px 24px rgb(0 0 0 / .1); }
+  .btn { font: inherit; font-size: .88rem; padding: .4rem .85rem; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn:focus-visible, .tabs button:focus-visible, summary:focus-visible, .steps button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .counter { font-size: .85rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .hint { font-size: .78rem; color: var(--faint); }
+  details.table { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+  details.table summary { cursor: pointer; padding: .7rem 1rem; font-size: .9rem; font-weight: 600; color: var(--muted); }
+  .steps { display: grid; gap: 1rem; padding: 0 1rem 1rem; }
+  @media (min-width: 58rem) { .steps.two { grid-template-columns: 1fr 1fr; } }
+  .steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+  .steps button { width: 100%; text-align: left; font: inherit; font-size: .85rem; border: 0; background: transparent; color: var(--muted); padding: .3rem .5rem; border-radius: 7px; cursor: pointer; }
+  .steps button[aria-current="step"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .steps button.gap { color: var(--faint); font-style: italic; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: .6rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  tr:last-child > * { border-bottom: 0; }
+  thead th { color: var(--muted); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  footer { font-size: .78rem; color: var(--muted); display: grid; gap: .25rem; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .packet.go, .fill i, .stage, .node, .card { transition: none; }
+    .packet.pop, .busy::after { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1 id="title"></h1>
+    <p class="lede" id="lede"></p>
+  </header>
+
+  <section class="panel" style="display:grid;gap:1rem">
+    <div class="tabs" role="tablist" id="tabs" aria-label="Flow to compare"></div>
+    <p class="legend" id="legend"></p>
+    <div class="toprow"><p class="keyline" id="keyline"></p></div>
+    <div class="sides" id="sides"></div>
+    <div class="controls">
+      <button class="btn" id="prev">← Back</button>
+      <button class="btn" id="play">▶ Play</button>
+      <button class="btn primary" id="next">Next step →</button>
+      <span class="counter" id="counter" aria-live="polite"></span>
+      <span class="hint" id="hint"></span>
+    </div>
+    <details class="table" id="table">
+      <summary id="table-title"></summary>
+      <div class="steps" id="steps"></div>
+    </details>
+  </section>
+
+  <section class="panel" id="summary" style="display:grid;gap:.6rem" hidden>
+    <h2 id="summary-title"></h2>
+    <div class="scroll"><table id="summary-table"></table></div>
+    <p id="summary-note"></p>
+  </section>
+
+  <footer id="notes"></footer>
+</main>
+
+<!-- ======================================================================
+     EDIT ONLY THIS BLOCK. Replace the example content with your explanation.
+     The same data block works in template.html (--diagram). See SKILL.md.
+     ====================================================================== -->
+<script id="explainer-data">
+const EXPLAINER = {
+  eyebrow: "Tool calling, one message at a time",
+  title: "Who asks for the tool, and who reads the result?",
+  // The single concrete scenario used by every flow.
+  lede: "Same question in both flows: **“Which is warmest: Seoul, Tokyo or Busan?”** with one tool, `get_weather`. Press **Play**, or step through: watch what travels on each wire, and how full the model's card gets on each side.",
+  simulation: "Simulation: messages are hand-written and abbreviated, not captured from a real run.",
+
+  // Actors, left to right. Keep them fixed across flows.
+  lanes: [
+    { id: "user",  name: "User",     sub: "asks the question", icon: "user" },
+    { id: "app",   name: "Your app", sub: "agent runtime",     icon: "app" },
+    { id: "model", name: "Model",    sub: "LLM API",           icon: "model" },
+    { id: "box",   name: "Sandbox",  sub: "runs the script",   icon: "box", card: true },
+  ],
+
+  // First flow = what the reader already knows. Later flows = the new idea.
+  flows: [
+    {
+      id: "basic",
+      tab: "Basic tool calling",
+      unused: ["box"],
+      buckets: [{ id: "model", title: "What the model has read so far" }],
+      steps: [
+        { from: "user", to: "app", label: "question", title: "The user asks",
+          items: [{ kind: "question", label: "User question" }],
+          body: "Nothing special yet. Your app receives the question.",
+          cap: "User message", payload: `"Which is warmest: Seoul, Tokyo or Busan?"` },
+        { from: "app", to: "model", label: "question + tool list", title: "Your app calls the model",
+          body: "The request carries the conversation and a description of every tool the model may ask for.",
+          cap: "Request to the model",
+          payload: `{
+  "messages": [{ "role": "user", "content": "Which is warmest: ..." }],
+  "tools": [{ "name": "get_weather", "input_schema": { "city": "string" } }]
+}`,
+          adds: { model: [{ label: "User question", size: 1 }, { label: "Tool description: get_weather", size: 1 }] } },
+        { from: "model", to: "app", label: "3 × tool_use", title: "The model asks for the tool",
+          items: [{ kind: "call", label: "get_weather(Seoul)" }, { kind: "call", label: "get_weather(Tokyo)" }, { kind: "call", label: "get_weather(Busan)" }],
+          body: "The model cannot run anything. It stops and returns three requests, one per city.",
+          cap: "Model response",
+          payload: `{
+  "stop_reason": "tool_use",
+  "content": [
+    { "type": "tool_use", "id": "toolu_1", "name": "get_weather", "input": { "city": "Seoul" } },
+    { "type": "tool_use", "id": "toolu_2", "name": "get_weather", "input": { "city": "Tokyo" } },
+    { "type": "tool_use", "id": "toolu_3", "name": "get_weather", "input": { "city": "Busan" } }
+  ]
+}`,
+          adds: { model: [{ label: "Its own 3 tool requests", size: 1 }] } },
+        { gap: "No such step here: the model asked for the tool itself." },
+        { self: "app", label: "run get_weather × 3", title: "Your app runs the tool",
+          body: "Your code calls the real weather function three times, on your machine.",
+          cap: "Inside your app",
+          payload: `get_weather("Seoul")  ->  {"temp": 9,  "humidity": 40, "wind": ...}
+get_weather("Tokyo")  ->  {"temp": 14, "humidity": 55, "wind": ...}
+get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
+        { from: "app", to: "model", label: "3 × tool_result", title: "Results go back to the model", key: "Who reads the tool results?",
+          items: [{ kind: "result", label: "Full result: Seoul", tone: "warn" }, { kind: "result", label: "Full result: Tokyo", tone: "warn" }, { kind: "result", label: "Full result: Busan", tone: "warn" }],
+          body: "This is the costly step. All three full results are appended to the conversation, so the model reads every field of every result.",
+          cap: "Request to the model",
+          payload: `{ "role": "user", "content": [
+  { "type": "tool_result", "tool_use_id": "toolu_1", "content": "{\\"temp\\": 9, \\"humidity\\": 40, ...}" },
+  { "type": "tool_result", "tool_use_id": "toolu_2", "content": "{\\"temp\\": 14, ...}" },
+  { "type": "tool_result", "tool_use_id": "toolu_3", "content": "{\\"temp\\": 12, ...}" }
+] }`,
+          adds: { model: [
+            { label: "Full result: Seoul", size: 5, tone: "warn" },
+            { label: "Full result: Tokyo", size: 5, tone: "warn" },
+            { label: "Full result: Busan", size: 5, tone: "warn" }] } },
+        { gap: "No such step here: the model compares while it reads the results." },
+        { gap: "No such step here: the full results already went to the model." },
+        { from: "model", to: "app", label: "text answer", title: "The model compares and answers",
+          body: "The model itself does the comparing, by reading the three results.",
+          cap: "Model response",
+          payload: `{
+  "stop_reason": "end_turn",
+  "content": [{ "type": "text", "text": "Tokyo is warmest at 14°C." }]
+}` },
+        { from: "app", to: "user", label: "answer", title: "The user gets the answer",
+          items: [{ kind: "answer", label: "Answer" }],
+          body: "Done. Look at the panel below: the model read every full tool result to get here.",
+          cap: "Shown to the user", payload: `Tokyo is warmest at 14°C.` },
+      ],
+    },
+    {
+      id: "ptc",
+      tab: "Programmatic tool calling",
+      buckets: [
+        { id: "model", title: "What the model has read so far" },
+        { id: "box", title: "Held in the sandbox only", tag: "model never reads this" },
+      ],
+      steps: [
+        { from: "user", to: "app", label: "question", title: "The user asks",
+          items: [{ kind: "question", label: "User question" }],
+          body: "Same start as the basic flow.",
+          cap: "User message", payload: `"Which is warmest: Seoul, Tokyo or Busan?"` },
+        { from: "app", to: "model", label: "question + tool list", title: "Your app calls the model",
+          body: "Two changes in the tool list: a code execution tool is added, and `get_weather` is marked as callable from code.",
+          cap: "Request to the model",
+          payload: `{
+  "messages": [{ "role": "user", "content": "Which is warmest: ..." }],
+  "tools": [
+    { "type": "code_execution_20260120", "name": "code_execution" },
+    { "name": "get_weather", "input_schema": { "city": "string" },
+      "allowed_callers": ["code_execution_20260120"] }
+  ]
+}`,
+          adds: { model: [{ label: "User question", size: 1 }, { label: "Tool descriptions: code_execution, get_weather", size: 1 }] } },
+        { from: "model", to: "box", label: "a script", title: "The model writes a script",
+          items: [{ kind: "code", label: "Python script" }],
+          body: "Instead of asking for `get_weather` directly, the model writes code that calls it. Inside the sandbox, `get_weather` is just a function. The sandbox starts running the script.",
+          cap: "Script the model wrote (a server_tool_use block)",
+          payload: `import json, asyncio
+
+cities = ["Seoul", "Tokyo", "Busan"]
+res = await asyncio.gather(
+    *[get_weather({"city": c}) for c in cities])
+temps = {c: json.loads(r)["temp"] for c, r in zip(cities, res)}
+print(max(temps, key=temps.get), temps)`,
+          adds: { model: [{ label: "Its own script", size: 2 }] } },
+        { from: "box", to: "app", label: "3 × tool_use (caller: script)",
+          items: [{ kind: "call", label: "get_weather(Seoul), caller: script" }, { kind: "call", label: "get_weather(Tokyo), caller: script" }, { kind: "call", label: "get_weather(Busan), caller: script" }], title: "The script asks for the tool, then pauses",
+          body: "The script reaches `get_weather(...)`. The sandbox cannot run your function, so it pauses and your app receives the same `tool_use` blocks as before, with one new field: `caller`. It says the script asked, not the model.",
+          cap: "Response your app receives",
+          payload: `{
+  "stop_reason": "tool_use",
+  "container": { "id": "container_xyz" },
+  "content": [
+    { "type": "tool_use", "id": "toolu_1", "name": "get_weather",
+      "input": { "city": "Seoul" },
+      "caller": { "type": "code_execution_20260120", "tool_id": "srvtoolu_A" } },
+    ... same for Tokyo and Busan
+  ]
+}` },
+        { self: "app", label: "run get_weather × 3", title: "Your app runs the tool",
+          body: "Identical to the basic flow. Your code, your machine, three real calls.",
+          cap: "Inside your app",
+          payload: `get_weather("Seoul")  ->  {"temp": 9,  "humidity": 40, "wind": ...}
+get_weather("Tokyo")  ->  {"temp": 14, "humidity": 55, "wind": ...}
+get_weather("Busan")  ->  {"temp": 12, "humidity": 61, "wind": ...}` },
+        { from: "app", to: "box", label: "3 × tool_result", title: "Results go to the script, not the model", key: "Who reads the tool results?",
+          items: [{ kind: "result", label: "Full result: Seoul", tone: "warn" }, { kind: "result", label: "Full result: Tokyo", tone: "warn" }, { kind: "result", label: "Full result: Busan", tone: "warn" }],
+          body: "This is the whole point. You send the same `tool_result` blocks, plus the container ID so the paused script can be found. Each result becomes the return value of `get_weather(...)` inside the script. The model does not read them.",
+          cap: "Request your app sends",
+          payload: `{
+  "container": "container_xyz",
+  "messages": [ ..., { "role": "user", "content": [
+    { "type": "tool_result", "tool_use_id": "toolu_1", "content": "{\\"temp\\": 9, \\"humidity\\": 40, ...}" },
+    { "type": "tool_result", "tool_use_id": "toolu_2", "content": "{\\"temp\\": 14, ...}" },
+    { "type": "tool_result", "tool_use_id": "toolu_3", "content": "{\\"temp\\": 12, ...}" }
+  ] } ]
+}`,
+          adds: { box: [
+            { label: "Full result: Seoul", size: 5, tone: "good" },
+            { label: "Full result: Tokyo", size: 5, tone: "good" },
+            { label: "Full result: Busan", size: 5, tone: "good" }] } },
+        { self: "box", label: "script finishes", title: "The script resumes and does the comparing",
+          body: "The script picks out the temperatures, finds the maximum and prints one line. This is ordinary code running, with no model involved.",
+          cap: "What the script printed (stdout)", payload: `Tokyo {'Seoul': 9, 'Tokyo': 14, 'Busan': 12}` },
+        { from: "box", to: "model", label: "printed output only", title: "Only the printed line reaches the model",
+          items: [{ kind: "output", label: "One printed line", tone: "good" }],
+          body: "The model receives the script's output, one short line, instead of three full results.",
+          cap: "Block added to the model's context",
+          payload: `{ "type": "code_execution_tool_result", "tool_use_id": "srvtoolu_A",
+  "content": { "stdout": "Tokyo {'Seoul': 9, 'Tokyo': 14, 'Busan': 12}" } }`,
+          adds: { model: [{ label: "Script output: 1 line", size: 1, tone: "good" }] } },
+        { from: "model", to: "app", label: "text answer", title: "The model answers",
+          body: "The model turns the one line into a sentence.",
+          cap: "Model response",
+          payload: `{
+  "stop_reason": "end_turn",
+  "content": [{ "type": "text", "text": "Tokyo is warmest at 14°C." }]
+}` },
+        { from: "app", to: "user", label: "answer", title: "The user gets the answer",
+          items: [{ kind: "answer", label: "Answer" }],
+          body: "Same answer. Compare the panel below with the basic flow: the full results never entered the model's context.",
+          cap: "Shown to the user", payload: `Tokyo is warmest at 14°C.` },
+      ],
+    },
+  ],
+
+  stateNote: "Bar lengths are illustrative, not measured token counts.",
+  toneLabels: { base: "read so far", warn: "full tool result", good: "short output" },
+
+  // Optional. Remove to hide the section.
+  summary: {
+    title: "The difference, side by side",
+    columns: ["", "Basic", "Programmatic (PTC)"],
+    rows: [
+      ["What the model emits", "`tool_use` requests", "A script (`server_tool_use`)"],
+      ["Who issues each tool request", "The model", "The running script (see the `caller` field)"],
+      ["Who executes `get_weather`", "Your app", "Your app (unchanged)"],
+      ["Where the tool result goes", "Into the model's context", "Into a variable in the script"],
+      ["What the model reads", "Every full result", "Only what the script prints"],
+    ],
+    note: "With three cities the saving is small. With 200 cities, or results of thousands of rows each, the basic flow makes the model read all of it, while the PTC flow still ends with one printed line.",
+  },
+
+  // Optional footnotes: limits, approximations, sources.
+  notes: [
+    "Message shapes follow Anthropic's Messages API. There the sandbox is a container hosted by Anthropic, so steps drawn between the sandbox and your app physically travel inside API responses and requests.",
+    "The fields of the final `code_execution_tool_result` block are approximate.",
+  ],
+};
+</script>
+
+<!-- Engine. No need to edit below this line. -->
+<script>
+(function () {
+  "use strict";
+  var D = EXPLAINER, NS = "http://www.w3.org/2000/svg";
+  var UI = Object.assign({
+    back: "← Back", next: "Next step →", restart: "↺ Start over", play: "▶ Play", pause: "❚❚ Pause",
+    step: "Step {n} of {N}", hint: "Arrow keys work too.", noStep: "No such step", inside: "inside {a}",
+    table: "All steps as a list", notUsed: "not used", kinds: {}
+  }, D.ui || {});
+  var KIND_NAME = Object.assign({ question: "question", doc: "tool description", call: "tool request", result: "tool result",
+    code: "program", output: "output", answer: "answer", data: "data" }, UI.kinds || {});
+  var TONE_NAME = Object.assign({ base: "read so far", warn: "costly", good: "saving" }, D.toneLabels || {});
+  var PATH = {
+    question: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3 M12 17h.01",
+    doc: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5",
+    call: "M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z",
+    result: "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z M14 3v6h6 M8 13h8 M8 17h6",
+    code: "M16 18l6-6-6-6 M8 6l-6 6 6 6",
+    output: "M4 17l6-6-6-6 M12 19h8",
+    answer: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z M8 9h8 M8 13h5",
+    data: "M3 7l9-4 9 4-9 4z M3 7v10l9 4 9-4V7 M12 11v10",
+    user: "M20 21a8 8 0 0 0-16 0 M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+    app: "M6 6h12v12H6z M9 2v4 M15 2v4 M9 18v4 M15 18v4 M2 9h4 M2 15h4 M18 9h4 M18 15h4",
+    model: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
+    box: "M3 7l9-4 9 4-9 4z M3 7v10l9 4 9-4V7 M12 11v10",
+    server: "M3 4h18v6H3z M3 14h18v6H3z M7 7h.01 M7 17h.01",
+    db: "M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3z M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"
+  };
+  var PLAY_MS = 2600;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function (id) { return document.getElementById(id); };
+  var NAME = {}; D.lanes.forEach(function (l) { NAME[l.id] = l.name; });
+  var rightIx = D.flows.length > 1 ? 1 : 0, cur = 0, playing = false, timer = 0;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function icon(name) {
+    var s = document.createElementNS(NS, "svg");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor");
+    s.setAttribute("stroke-width", "2"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round");
+    s.setAttribute("aria-hidden", "true");
+    var p = document.createElementNS(NS, "path"); p.setAttribute("d", PATH[name] || PATH.data); s.append(p);
+    return s;
+  }
+  // Text with backtick code and double-star bold, built from DOM nodes (no innerHTML).
+  function rich(node, text) {
+    node.replaceChildren();
+    String(text == null ? "" : text).split(/(`[^`]+`|\*\*[^*]+\*\*)/).forEach(function (part) {
+      if (!part) return;
+      if (part.charAt(0) === "`") node.append(el("code", "", part.slice(1, -1)));
+      else if (part.indexOf("**") === 0) node.append(el("b", "", part.slice(2, -2)));
+      else node.append(part);
+    });
+  }
+  var plain = function (t) { return String(t == null ? "" : t).replace(/`|\*\*/g, ""); };
+  var fmt = function (s, v) { return s.replace(/\{(\w+)\}/g, function (_, k) { return v[k]; }); };
+
+  function sides() { return D.flows.length > 1 ? [D.flows[0], D.flows[rightIx]] : [D.flows[0]]; }
+  function total() { return Math.max.apply(null, sides().map(function (f) { return f.steps.length; })); }
+  function stepOf(flow, i) { return flow.steps[i] || { gap: "" }; }
+  var isGap = function (s) { return !s || s.gap != null; };
+  function adds(flow, upto) {
+    var out = {};
+    flow.steps.slice(0, upto + 1).forEach(function (s) {
+      if (isGap(s) || !s.adds) return;
+      Object.keys(s.adds).forEach(function (k) { (out[k] = out[k] || []).push.apply(out[k], s.adds[k]); });
+    });
+    return out;
+  }
+  // One scale for every bar on the page, so the sides compare directly.
+  function scale() {
+    var m = 1;
+    D.flows.forEach(function (f) {
+      var a = adds(f, f.steps.length - 1);
+      Object.keys(a).forEach(function (k) { m = Math.max(m, a[k].reduce(function (s, it) { return s + (it.size || 1); }, 0)); });
+    });
+    return m;
+  }
+
+  // ---- the stage ----------------------------------------------------------
+  function buildStage(flow, i, S) {
+    var s = stepOf(flow, i), prev = i > 0 ? adds(flow, i - 1) : {}, now = adds(flow, i);
+    var stage = el("div", "stage" + (!isGap(s) && keyAt(i) ? " key" : ""));
+    stage.setAttribute("aria-hidden", "true");
+    var svg = document.createElementNS(NS, "svg"); stage.append(svg);
+    var bucketIds = (flow.buckets || []).map(function (b) { return b.id; });
+    var nodes = {};
+    D.lanes.forEach(function (lane, ix) {
+      var off = (flow.unused || []).indexOf(lane.id) >= 0;
+      var on = !isGap(s) && (s.from === lane.id || s.to === lane.id || s.self === lane.id);
+      var x = (ix + .5) / D.lanes.length * 100, n;
+      if (bucketIds.indexOf(lane.id) >= 0 || off && lane.card) {
+        n = el("div", "card" + (on ? " on" : "") + (off ? " off" : ""));
+        var head = el("div", "name"); head.append(icon(lane.icon || lane.id), lane.name);
+        var items = now[lane.id] || [], warm = items.filter(function (it) { return it.tone === "warn"; }).length;
+        if (warm) { var c = el("span", "count"); c.append(icon("result"), String(warm)); head.append(c); }
+        n.append(head);
+        if (off) n.append(el("span", "sub", UI.notUsed));
+        else n.append(fill(items, (prev[lane.id] || []).length, S));
+      } else {
+        n = el("div", "node" + (on ? " on" : "") + (off ? " off" : ""));
+        var dot = el("span", "dot");
+        if (PATH[lane.icon || lane.id]) dot.append(icon(lane.icon || lane.id)); else dot.textContent = lane.name.charAt(0);
+        n.append(dot, el("span", "name", lane.name));
+      }
+      if (!isGap(s) && s.self === lane.id && !reduced) (n.classList.contains("card") ? n : n.firstChild).classList.add("busy");
+      n.style.left = x + "%"; n.style.top = "60%";
+      stage.append(n); nodes[lane.id] = n;
+    });
+    if (isGap(s)) stage.append(el("span", "nostep", UI.noStep));
+    return { el: stage, svg: svg, nodes: nodes, step: s, flow: flow };
+  }
+  function fill(items, before, S) {
+    var bar = el("div", "fill");
+    items.forEach(function (it, ix) {
+      var seg = el("i", it.tone || ""); seg.title = it.label || "";
+      var w = "calc(" + ((it.size || 1) / S * 100) + "% - 2px)";
+      if (ix >= before && !reduced) { seg.style.width = "0"; requestAnimationFrame(function () { requestAnimationFrame(function () { seg.style.width = w; }); }); }
+      else seg.style.width = w;
+      bar.append(seg);
+    });
+    return bar;
+  }
+  function packet(s) {
+    var items = s.items || [], warm = items.some(function (it) { return it.tone === "warn"; });
+    var p = el("div", "packet" + (warm ? " warm" : "") + (items.length ? "" : " plain"));
+    items.slice(0, 3).forEach(function (it) { var t = el("span", "tok " + (it.tone || "")); t.append(icon(it.kind)); p.append(t); });
+    if (items.length > 3) p.append(el("span", "", "+" + (items.length - 3)));
+    p.append(el("span", "", s.label || ""));
+    return p;
+  }
+  // Wires and the packet need pixel positions, so they are laid out once the stage is in the page.
+  function layout(st) {
+    var box = st.el.getBoundingClientRect(), W = box.width, H = box.height, s = st.step;
+    if (!W) return;
+    var svg = st.svg; svg.replaceChildren(); svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    var defs = document.createElementNS(NS, "defs"), m = document.createElementNS(NS, "marker");
+    var mid = "ah-" + st.flow.id;
+    [["id", mid], ["viewBox", "0 0 10 10"], ["refX", "9"], ["refY", "5"], ["markerWidth", "7"], ["markerHeight", "7"], ["orient", "auto-start-reverse"]].forEach(function (a) { m.setAttribute(a[0], a[1]); });
+    var mp = document.createElementNS(NS, "path"); mp.setAttribute("d", "M0 0 L10 5 L0 10 Z"); mp.setAttribute("class", "arrowhead"); m.append(mp); defs.append(m); svg.append(defs);
+    var geo = {};
+    D.lanes.forEach(function (lane) {
+      var r = st.nodes[lane.id].getBoundingClientRect(), dot = st.nodes[lane.id].querySelector(".dot") || st.nodes[lane.id];
+      var d = dot.getBoundingClientRect();
+      geo[lane.id] = { x: d.left - box.left + d.width / 2, y: d.top - box.top + d.height / 2, hw: d.width / 2, hh: d.height / 2, top: r.top - box.top };
+    });
+    var ids = D.lanes.map(function (l) { return l.id; });
+    var line = function (a, cls, arrow) {
+      var p = document.createElementNS(NS, "path");
+      p.setAttribute("d", a); p.setAttribute("class", cls); if (arrow) p.setAttribute("marker-end", "url(#" + mid + ")");
+      svg.append(p);
+    };
+    var off = st.flow.unused || [];
+    for (var k = 0; k + 1 < ids.length; k++) {
+      if (off.indexOf(ids[k]) >= 0 || off.indexOf(ids[k + 1]) >= 0) continue;
+      var a = geo[ids[k]], b = geo[ids[k + 1]];
+      line("M" + (a.x + a.hw + 4) + " " + a.y + " L" + (b.x - b.hw - 4) + " " + b.y, "wire");
+    }
+    if (isGap(s)) return;
+    var P;
+    if (s.self) {
+      var g = geo[s.self];
+      P = { x0: g.x, y0: g.y, x: g.x, y: Math.max(18, g.top - 22), pop: true };
+    } else {
+      var f = geo[s.from], t = geo[s.to], dir = t.x > f.x ? 1 : -1;
+      var adjacent = Math.abs(ids.indexOf(s.from) - ids.indexOf(s.to)) === 1;
+      if (adjacent) {
+        var x1 = f.x + dir * (f.hw + 4), x2 = t.x - dir * (t.hw + 6);
+        line("M" + x1 + " " + f.y + " L" + x2 + " " + t.y, "wire on", true);
+        // Rest above both ends, so the packet never covers a card.
+        P = { x0: f.x, y0: f.y, x: (x1 + x2) / 2, y: Math.max(16, Math.min(f.top, t.top) - 18) };
+      } else {
+        var sy = f.y - f.hh - 2, ty = t.y - t.hh - 4, cy = Math.max(8, Math.min(sy, ty) - H * .45), cx = (f.x + t.x) / 2;
+        line("M" + f.x + " " + sy + " Q" + cx + " " + cy + " " + t.x + " " + ty, "wire on", true);
+        P = { x0: f.x, y0: f.y, x: cx, y: (sy + ty) / 4 + cy / 2 };
+      }
+    }
+    var pk = packet(s);
+    st.el.append(pk);
+    var half = pk.getBoundingClientRect().width / 2 + 6;
+    P.x = Math.min(Math.max(half, P.x), W - half);
+    if (P.pop) { pk.style.left = P.x + "px"; pk.style.top = P.y + "px"; if (!reduced) pk.classList.add("pop"); return; }
+    if (reduced) { pk.style.left = P.x + "px"; pk.style.top = P.y + "px"; return; }
+    pk.style.left = P.x0 + "px"; pk.style.top = P.y0 + "px"; pk.style.opacity = "0";
+    void pk.offsetWidth;
+    pk.classList.add("go"); pk.style.left = P.x + "px"; pk.style.top = P.y + "px"; pk.style.opacity = "1";
+  }
+
+  // ---- what the step sends -------------------------------------------------
+  function detail(s, n) {
+    var d = el("div", "detail");
+    var head = el("div", "head"); head.append(el("span", "num", String(n)));
+    if (isGap(s)) { var g = el("p", "gaptext"); rich(g, s.gap || UI.noStep); head.append(g); d.append(head); return d; }
+    head.append(el("span", "route", s.self ? fmt(UI.inside, { a: NAME[s.self] }) : NAME[s.from] + " → " + NAME[s.to]));
+    var h = el("h3"); rich(h, s.title); head.append(h); d.append(head);
+    if (s.body) { var b = el("p", "body"); rich(b, s.body); d.append(b); }
+    if (s.items && s.items.length) {
+      var ul = el("ul", "items");
+      s.items.forEach(function (it) {
+        var li = el("li"), ic = el("span", "ico " + (it.tone || "")); ic.append(icon(it.kind));
+        var tx = el("span"); tx.append(el("span", "", it.label || ""));
+        if (it.detail) { var sm = el("small"); rich(sm, it.detail); tx.append(sm); }
+        li.append(ic, tx); ul.append(li);
+      });
+      d.append(ul);
+    }
+    if (s.payload) { if (s.cap) d.append(el("p", "cap", s.cap)); d.append(el("pre", "", s.payload)); }
+    return d;
+  }
+  function extras(flow, i, S) {
+    var laneIds = D.lanes.map(function (l) { return l.id; }), a = adds(flow, i), prev = i > 0 ? adds(flow, i - 1) : {};
+    var rest = (flow.buckets || []).filter(function (b) { return laneIds.indexOf(b.id) < 0; });
+    if (!rest.length) return null;
+    var box = el("div", "extra");
+    rest.forEach(function (b) { var row = el("div"); row.append(el("span", "", b.title), fill(a[b.id] || [], (prev[b.id] || []).length, S)); row.lastChild.style.flex = "1"; box.append(row); });
+    return box;
+  }
+  function keyAt(i) {
+    var k = null;
+    sides().forEach(function (f) { var s = f.steps[i]; if (s && !isGap(s) && s.key) k = k || s.key; });
+    return k;
+  }
+
+  // ---- render --------------------------------------------------------------
+  var stages = [];
+  function render() {
+    var N = total(), S = scale(), wrap = $("sides"), fl = sides();
+    cur = Math.max(0, Math.min(N - 1, cur));
+    wrap.className = "sides" + (fl.length > 1 ? " two" : "");
+    wrap.replaceChildren(); stages = [];
+    fl.forEach(function (flow) {
+      var side = el("section", "side"); side.setAttribute("aria-label", flow.tab);
+      var head = el("div", "side-head"); head.append(el("h2", "", flow.tab)); if (flow.sub) head.append(el("p", "", flow.sub));
+      var st = buildStage(flow, cur, S); stages.push(st);
+      side.append(head, st.el);
+      var ex = extras(flow, cur, S); if (ex) side.append(ex);
+      side.append(detail(stepOf(flow, cur), cur + 1));
+      wrap.append(side);
+    });
+    requestAnimationFrame(function () { stages.forEach(layout); });
+    // The slot keeps its height when empty, so the pictures never jump.
+    var key = keyAt(cur); $("keyline").style.visibility = key ? "visible" : "hidden"; $("keyline").textContent = key || " ";
+    document.querySelectorAll("#tabs button").forEach(function (b, ix) { b.setAttribute("aria-selected", String(ix + 1 === rightIx)); });
+    $("counter").textContent = fmt(UI.step, { n: cur + 1, N: N });
+    $("prev").disabled = cur === 0;
+    $("next").textContent = cur < N - 1 ? UI.next : UI.restart;
+    $("play").textContent = playing ? UI.pause : UI.play;
+    $("play").setAttribute("aria-pressed", String(playing));
+    renderTable(N);
+  }
+  function renderTable(N) {
+    var box = $("steps"), fl = sides(); box.className = "steps" + (fl.length > 1 ? " two" : ""); box.replaceChildren();
+    fl.forEach(function (flow) {
+      var col = el("div"); col.append(el("p", "cap", flow.tab));
+      var ol = el("ol");
+      for (var i = 0; i < N; i++) (function (i) {
+        var s = stepOf(flow, i), b = el("button", isGap(s) ? "gap" : "", (i + 1) + ". " + (isGap(s) ? "—" : plain(s.title)));
+        if (i === cur) b.setAttribute("aria-current", "step");
+        b.addEventListener("click", function () { stop(); cur = i; render(); });
+        var li = el("li"); li.append(b); ol.append(li);
+      })(i);
+      col.append(ol); box.append(col);
+    });
+  }
+  function stop() { playing = false; clearTimeout(timer); }
+  function go(i) { stop(); cur = i; render(); }
+  function tick() {
+    if (!playing) return;
+    if (cur >= total() - 1) { stop(); render(); return; }
+    cur++; render(); timer = setTimeout(tick, PLAY_MS);
+  }
+
+  // ---- static parts --------------------------------------------------------
+  document.title = plain(D.title);
+  $("eyebrow").textContent = D.eyebrow || "";
+  rich($("title"), D.title);
+  rich($("lede"), D.lede);
+  if (D.simulation) $("lede").after(el("p", "sim", D.simulation));
+  $("prev").textContent = UI.back;
+  $("hint").textContent = UI.hint;
+  $("table-title").textContent = UI.table;
+  $("play").hidden = reduced;
+  $("tabs").hidden = D.flows.length < 3;
+  D.flows.slice(1).forEach(function (f, ix) {
+    var b = el("button", "", D.flows[0].tab + " ↔ " + f.tab); b.setAttribute("role", "tab");
+    b.addEventListener("click", function () { stop(); rightIx = ix + 1; cur = 0; render(); });
+    $("tabs").append(b);
+  });
+  // Legend: the icons and bar colours this page actually uses.
+  (function () {
+    var kinds = [], tones = { base: false, warn: false, good: false };
+    D.flows.forEach(function (f) { f.steps.forEach(function (s) {
+      (s.items || []).forEach(function (it) { var k = PATH[it.kind] ? it.kind : "data"; if (kinds.indexOf(k) < 0) kinds.push(k); });
+      Object.keys(s.adds || {}).forEach(function (k) { s.adds[k].forEach(function (it) { tones[it.tone || "base"] = true; }); });
+    }); });
+    var lg = $("legend");
+    ["base", "warn", "good"].forEach(function (t) {
+      if (!tones[t]) return;
+      var sp = el("span"), sw = el("i", "sw bar " + (t === "base" ? "" : t)); sw.style.background = t === "base" ? "var(--accent)" : "";
+      sp.append(sw, TONE_NAME[t]); lg.append(sp);
+    });
+    kinds.forEach(function (k) { var sp = el("span"); sp.append(icon(k), KIND_NAME[k]); sp.firstChild.style.width = ".9rem"; sp.firstChild.style.height = ".9rem"; lg.append(sp); });
+    if (D.stateNote) lg.append(el("span", "", D.stateNote));
+  })();
+  if (D.summary) {
+    $("summary").hidden = false;
+    $("summary-title").textContent = D.summary.title || "";
+    rich($("summary-note"), D.summary.note);
+    var th = el("thead"), hr = el("tr"), tb = el("tbody");
+    D.summary.columns.forEach(function (c) { hr.append(el("th", "", c)); });
+    th.append(hr);
+    D.summary.rows.forEach(function (row) {
+      var tr = el("tr");
+      row.forEach(function (cell, ix) { var c = el(ix ? "td" : "th"); rich(c, cell); tr.append(c); });
+      tb.append(tr);
+    });
+    $("summary-table").append(th, tb);
+  }
+  (D.notes || []).forEach(function (n) { var p = el("p"); rich(p, n); $("notes").append(p); });
+
+  $("next").addEventListener("click", function () { go(cur < total() - 1 ? cur + 1 : 0); });
+  $("prev").addEventListener("click", function () { go(cur - 1); });
+  $("play").addEventListener("click", function () {
+    if (playing) { stop(); render(); return; }
+    if (cur >= total() - 1) cur = 0;
+    playing = true; render(); timer = setTimeout(tick, PLAY_MS);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var t = e.target && e.target.tagName;
+    if (t === "INPUT" || t === "TEXTAREA" || t === "SELECT") return;
+    if (e.key === "ArrowRight") { e.preventDefault(); go(Math.min(total() - 1, cur + 1)); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(Math.max(0, cur - 1)); }
+  });
+  var resizeTimer = 0;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      stages.forEach(function (st) { st.el.querySelectorAll(".packet").forEach(function (p) { p.remove(); }); });
+      reducedLayout();
+    }, 120);
+  });
+  function reducedLayout() { var r = reduced; reduced = true; stages.forEach(layout); reduced = r; }
+  render();
+})();
+</script>
+</body>
+</html>
