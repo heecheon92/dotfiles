@@ -131,7 +131,6 @@ tern-config-sync --prefer-local /font_family --prefer-shared /cursor/trail --app
 | `/pane_gap` | 패인 카드 사이 간격(px), 0–255 정수 |
 | `/widgets` | `{ "id": "…" }`처럼 `id`만 가진 항목의 배열. 배열 전체가 한 값 |
 | `/surface_tab_width` | 코드의 탭 간격(칸 수)이며 창 크기가 아님 |
-| `/file_tree/open` | |
 | `/git/external_editor` | `nvim`처럼 실행 파일 이름만. 경로나 인자가 붙은 명령은 제외 |
 | `/git/path_tree` | Git 변경 목록을 폴더 트리로 표시 |
 | `/agents/auto_acp`, `/agents/summon_needs_attention` | |
@@ -144,9 +143,12 @@ tern-config-sync --prefer-local /font_family --prefer-shared /cursor/trail --app
 도구는 값을 출력하지 않고 해당 pointer만 알린 뒤 종료 코드 `2`로 멈춥니다.
 나중에 표에 추가된 키는 그 키에 한해 첫 실행처럼 비교합니다.
 
-목록에 없는 필드는 어느 방향으로도 옮기지 않습니다. `/prefs_width`,
-`/file_tree/width` 같은 창·패널 크기는 Mac마다 따로 유지하므로, 저장소에 이미
-있는 크기 값은 그대로 남고 로컬 값도 바뀌지 않습니다. 비밀값, 호스트 경로,
+목록에 없는 필드는 어느 방향으로도 옮기지 않습니다. Tern 0.9.61부터 창·패널
+크기와 파일 트리 열림 상태 같은 화면 상태는 `settings.json`이 아니라 같은
+폴더의 `state.json`에 저장되며, 이 도구는 `state.json`을 다루지 않으므로 Mac마다
+따로 유지됩니다. 예전 baseline이 기억하던 `/file_tree/open`은 오류 없이 무시되고
+다음 `--apply`에서 baseline에서 빠집니다. 저장소에 남은 목록 밖 필드는 그대로
+있고 로컬 값도 바뀌지 않습니다. 비밀값, 호스트 경로,
 runtime 상태와 Tern이 로컬 파일에 추가한 알 수 없는 필드도 그대로 보존되며
 저장소로 올라가지 않습니다. 새 키를 공유하려면 `home/bin/tern-config-sync.py`의
 허용 목록을 고치고 이 표를 함께 갱신합니다.

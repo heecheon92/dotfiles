@@ -163,12 +163,15 @@ RULES = {
     "/surface_chat": identifier,
     "/widgets": widget_list,
     "/surface_tab_width": lambda v: type(v) is int and 0 <= v <= 255,
-    "/file_tree/open": lambda v: type(v) is bool,
     "/git/external_editor": bare_name,
     "/git/path_tree": lambda v: type(v) is bool,
     "/agents/auto_acp": lambda v: type(v) is bool,
     "/agents/summon_needs_attention": lambda v: type(v) is bool,
 }
+# Formerly synced pointers that Tern now keeps as view state in state.json
+# (0.9.61). A baseline written before their removal may still track them; it
+# stays valid and is rewritten without them at the next apply.
+RETIRED = frozenset({"/file_tree/open"})
 
 
 def portable(document, name):
@@ -267,7 +270,7 @@ def read_base(snapshot, pair):
     if (state.keys() != {"version", "pair", "tracked", "digests"} or type(state["version"]) is not int
             or state["version"] != 1 or not isinstance(state["pair"], str)
             or not HEX_DIGEST.fullmatch(state["pair"]) or not isinstance(state["tracked"], list)
-            or not all(isinstance(p, str) and p in RULES for p in state["tracked"])
+            or not all(isinstance(p, str) and (p in RULES or p in RETIRED) for p in state["tracked"])
             or len(state["tracked"]) != len(set(state["tracked"]))
             or not isinstance(state["digests"], dict)
             or not all(p in state["tracked"] or is_chord_pointer(p) for p in state["digests"])

@@ -42,11 +42,6 @@
   ],
   "surface_chat": "Reader",
   "surface_tab_width": 4,
-  "prefs_width": 890,
-  "file_tree": {
-    "open": true,
-    "width": 449
-  },
   "git": {
     "external_editor": "nvim",
     "path_tree": true

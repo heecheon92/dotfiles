@@ -82,9 +82,7 @@ class TernConfigSyncTests(unittest.TestCase):
         self.assertFalse(self.local.parent.exists())
         self.assertFalse(self.state.parent.parent.exists())
         self.sync("--apply")
-        self.assertEqual(self.load(self.local), {
-            "theme_dark": "monokai-chat", "file_tree": {"open": True}, "surface_tab_width": 4,
-        })
+        self.assertEqual(self.load(self.local), {"theme_dark": "monokai-chat", "surface_tab_width": 4})
         self.assertEqual(self.records(self.shared), original)
 
         self.save(self.local, {**self.load(self.local), "surface_tab_width": 8})
@@ -116,7 +114,7 @@ class TernConfigSyncTests(unittest.TestCase):
             "file_tree": {"open": True, "width": 449}, "agents": {"auto_acp": True},
         })
         self.assertEqual(self.load(self.local), {
-            **visual, "cursor": {"shape": "beam"}, "prefs_width": 500, "file_tree": {"open": True, "width": 725},
+            **visual, "cursor": {"shape": "beam"}, "prefs_width": 500, "file_tree": {"width": 725},
             "agents": {"auto_acp": True, "profile": "private"}, "auth": {"token": "local-only"},
         })
         local = self.load(self.local)
@@ -127,6 +125,29 @@ class TernConfigSyncTests(unittest.TestCase):
         self.assertNotIn("auto_acp", self.load(self.shared)["agents"])
         self.assertNotIn("theme_light", self.load(self.shared))
         self.assertEqual(self.load(self.local)["agents"], {"profile": "private"})
+
+    def test_baseline_tracking_a_retired_pointer_stays_valid_and_drops_it(self):
+        # A baseline written while /file_tree/open was still synced (before Tern
+        # 0.9.61 moved it to state.json) must not stop the tool with exit 2.
+        settings = {"theme_dark": "monokai-chat", "file_tree": {"open": True}}
+        self.save(self.shared, settings)
+        self.save(self.local, settings)
+        self.sync("--apply")
+        base = self.load(self.state)
+        base["tracked"] = sorted([*base["tracked"], "/file_tree/open"])
+        base["digests"]["/file_tree/open"] = ENGINE.digest(True)
+        self.save(self.state, base)
+        self.save(self.local, {"theme_dark": "monokai-chat"})
+        files = self.records(self.shared, self.local)
+
+        result = self.sync()
+        self.assertIn("baseline: record the agreed portable settings", result.stdout)
+        self.assertNotIn("file_tree", result.stdout)
+        self.sync("--apply")
+        self.assertNotIn("/file_tree/open", self.load(self.state)["tracked"])
+        self.assertNotIn("/file_tree/open", self.load(self.state)["digests"])
+        self.assertEqual(self.records(self.shared, self.local), files)
+        self.assertEqual(self.sync().stdout.strip(), "Already in sync.")
 
     def test_arrays_atomic_and_missing_distinct_from_null(self):
         self.save(self.shared, {"theme_dark": "monokai-chat", "widgets": [{"id": "cwd"}]})
