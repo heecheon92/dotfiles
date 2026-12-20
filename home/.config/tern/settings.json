@@ -68,5 +68,8 @@
     "brightness": 20
   },
   "pane_gap": 10,
-  "theme": "Dark"
+  "theme": "Dark",
+  "hibernate": {
+    "enabled": true
+  }
 }
