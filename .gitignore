@@ -37,3 +37,6 @@ home/.pi/agent/extensions/**/dist/
 
 # Python helper and regression-test bytecode
 __pycache__/
+
+# Claude Code writes each mod's API declarations beside it at every load.
+home/.claude/mods/*/.claude-plugin/types/

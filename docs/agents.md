@@ -82,6 +82,21 @@ OMP의 API 키 명령([OMP 결제 경로별 실행 명령](#omp-결제-경로별
 일반 파일로 바뀌어 있으면 재빌드로 되돌리되, 그 전에 두 파일의 차이를 확인하세요.
 에이전트가 이 설정을 고칠 때는 링크 경로가 아니라 저장소 파일을 직접 편집합니다.
 
+### Claude Code 모드(mod)
+
+`home/.claude/mods/`에는 Claude Code 동작을 바꾸는 개인 모드를 둡니다. 설정의
+`env.CLAUDE_CODE_PLUGIN_DIRS`가 이 폴더들을 `~/.dotfiles/...` 경로로 가리켜,
+개인·회사 계정의 모든 새 세션이 설치 없이 저장소 사본을 바로 읽습니다. 대화형 세션은
+폴더를 지켜보다가 파일을 저장하면 모드를 다시 불러옵니다. 모드를 추가하면
+`CLAUDE_CODE_PLUGIN_DIRS`에 경로를 `:`로 이어 붙입니다. 불러올 때마다 각 모드 옆에
+생기는 `.claude-plugin/types/`는 Git에서 제외합니다. `claude plugin list`의
+`<이름>@inline` 항목으로 불러왔는지 확인하고, `claude plugin test <폴더>`로 시험합니다.
+
+- `consult`: 작업 중인 모델이 다른 모델에게 조언을 구하는 도구(`mcp__consult__ask`)를
+  더합니다. `/consult fable`처럼 모델(필요하면 effort 수준까지)을 골라 켜고
+  `/consult off`로 끕니다. 고른 값은 세션이 바뀌어도 유지되며, 사람의 메시지 하나에
+  두 번까지 답합니다.
+
 인증 정보와 실행 상태(`~/.claude.json`, 세션, 기록, 캐시)는 저장소에 넣지 않습니다.
 회사 계정용 설정 디렉터리(`CLAUDE_CONFIG_DIR`로 지정하는 별도 경로)도 관리하지
 않습니다.
