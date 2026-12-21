@@ -669,16 +669,30 @@ Anthropic의 [사용 크레딧](https://support.claude.com/en/articles/12429409)
 | 명령 | 실행 내용 | 한 번 로그인할 제공자 | 로그인하면 안 되는 제공자 |
 |---|---|---|---|
 | `omp` | 기본 프로필 | Anthropic, Codex | — |
-| `omp-anthropic-api` | `omp --profile anthropic-api --config ~/.omp/agent/config.yml` | Codex | Anthropic |
+| `omp-anthropic-api` | `ANTHROPIC_API_KEY=… omp --profile anthropic-api --config ~/.omp/agent/config.yml` | Codex | Anthropic |
 | `omp-openai-api` | `env -u ANTHROPIC_API_KEY omp --profile openai-api` | Anthropic | Codex |
-| `omp-api` | `omp --profile api` | 없음 | Anthropic, Codex |
+| `omp-api` | `ANTHROPIC_API_KEY=… omp --profile api` | 없음 | Anthropic, Codex |
 
 저장된 로그인은 환경 변수의 API 키보다 우선하므로, API 키로 결제할 제공자에는 그
 프로필에서 로그인하지 마세요. 반대로 구독으로 결제할 `omp-openai-api`는
 `ANTHROPIC_API_KEY`를 지운 채 실행하므로, 로그인이 없으면 개인 API 키로 몰래 결제되지
-않고 요청이 실패합니다. API 키는 각 Mac의 `ANTHROPIC_API_KEY`·`OPENAI_API_KEY`로
-제공하고 저장소에 넣지 않습니다. 각 프로필은 기본 프로필의 에이전트 정의나 확장을
+않고 요청이 실패합니다. 각 프로필은 기본 프로필의 에이전트 정의나 확장을
 복사하지 않습니다.
+
+**Anthropic API 키는 명령별로만 씁니다.** 셸에 `ANTHROPIC_API_KEY`가 있으면 로그인이
+빠진 평소 `omp`와 모든 `claude -p`가 그 키로 결제합니다. 그래서 공유 zsh 설정은
+`local.zsh`를 읽은 직후 `ANTHROPIC_API_KEY`를 지우고, 개인 키는 각 Mac의
+`~/.config/zsh/local.zsh`에 내보내지 않는 변수로 둡니다.
+
+```sh
+PERSONAL_ANTHROPIC_API_KEY="sk-ant-..."
+```
+
+`omp-anthropic-api`와 `omp-api`만 실행할 때 이 값을 `ANTHROPIC_API_KEY`로 넘기며,
+값이 없으면 실행하지 않고 오류를 냅니다. 평소 `omp`, `claude`, `cc`는 구독
+로그인만 쓰고, 로그인이 없으면 API 키로 넘어가지 않고 실패합니다. OpenAI는 모델
+접두사(`openai-codex/`와 `openai/`)로 결제 경로가 갈리므로 `OPENAI_API_KEY`는
+그대로 내보냅니다. 키는 저장소에 넣지 않습니다.
 
 **설정.** `omp-anthropic-api`는 프로필 자체 `config.yml`(기본 모델 Opus) 위에
 `--config`로 평소 `omp`와 같은 YAML을 덮어써 모델 역할과 fallback을 맞춥니다.

@@ -113,6 +113,12 @@ in
           source "$HOME/.config/zsh/local.zsh"
         fi
 
+        # API keys are opt-in. An Anthropic key in the environment bills plain
+        # `omp` when its login is missing and every `claude -p`, so no shell
+        # keeps one, even one inherited from launchd or an older local.zsh.
+        # The API-key commands below pass PERSONAL_ANTHROPIC_API_KEY per command.
+        unset ANTHROPIC_API_KEY
+
         # FNM and Conda mutate the current shell and are only needed for their
         # respective runtime workflows. Install lightweight command stubs and
         # initialize each runtime on first use.
@@ -243,12 +249,13 @@ in
       # OMP by billing route (docs/agents.md, "OMP 결제 경로별 실행 명령").
       # A saved login beats an API key: never /login to a provider a command bills by key.
       # Claude by API key, OpenAI on the Codex plan (log in to Codex only).
-      omp-anthropic-api = "omp --profile anthropic-api --config ~/.omp/agent/config.yml";
+      # The key is passed to this command only; it fails if the key is not set.
+      omp-anthropic-api = ''ANTHROPIC_API_KEY="''${PERSONAL_ANTHROPIC_API_KEY:?is not set in local.zsh}" omp --profile anthropic-api --config ~/.omp/agent/config.yml'';
       # OpenAI by API key, Claude on the subscription (log in to Anthropic only).
       # Without the Claude key, a missing login fails instead of billing the key.
       omp-openai-api = "env -u ANTHROPIC_API_KEY omp --profile openai-api";
       # Both by API key (never log in).
-      omp-api = "omp --profile api";
+      omp-api = ''ANTHROPIC_API_KEY="''${PERSONAL_ANTHROPIC_API_KEY:?is not set in local.zsh}" omp --profile api'';
       ob = "omp --config ~/.omp/agent/config-budget.yml";
       oe = "omp --config ~/.omp/agent/config-experimental.yml";
     };
