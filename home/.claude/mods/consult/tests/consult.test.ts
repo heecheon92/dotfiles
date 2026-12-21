@@ -87,8 +87,7 @@ test('a third call for one message is refused, and the next message resets the c
   await $.prompt.submit({ text: 'build it' } as never)
   expect(await ask()).toContain('ok')
   expect(await ask()).toContain('ok')
-  expect(await ask()).toContain('already answered 2 times')
-
+  expect(await ask()).toContain('already called 2 times')
   await $.prompt.submit({ text: 'next' } as never)
   expect(await ask()).toContain('ok')
 })
@@ -113,4 +112,26 @@ test('an effort level goes with each call; without one, the session decides', as
   expect(sent).toEqual(['high', undefined])
 
   expect(JSON.stringify(await consult($, 'opus extreme'))).toContain('Unknown effort')
+})
+
+test('a failed call names the cause and says whether trying again can help', async ($, on) => {
+  engine(on)
+  on('tool.register', (_, e) => ({ value: { tool: `mcp__consult__${e.name}` } }))
+  on('tool.list', () => ({ value: [] }))
+  const usage = { input_tokens: 0, output_tokens: 0 }
+  const failures = [
+    { isAnswered: false, reason: 'api-error', status: 429, error: 'rate_limit', usage },
+    { isAnswered: false, reason: 'api-error', status: 400, error: 'invalid_request', usage },
+  ]
+  on('model.complete', () => ({ value: failures.shift() }) as never)
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await consult($, 'fable')
+  const ask = () => $.tool.run({ tool: 'mcp__consult__ask' } as never).then(r => JSON.stringify(r))
+
+  const limited = await ask()
+  expect(limited).toContain('rate_limit, HTTP status 429')
+  expect(limited).toContain('try again later')
+  const invalid = await ask()
+  expect(invalid).toContain('invalid_request, HTTP status 400')
+  expect(invalid).toContain('Carry on without it')
 })
