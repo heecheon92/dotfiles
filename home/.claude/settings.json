@@ -28,7 +28,6 @@
       "effortLevel": "medium"
     }
   },
-  "advisorModel": "fable",
   "skipDangerousModePermissionPrompt": true,
   "theme": "dark",
   "fileCheckpointingEnabled": true,
