@@ -319,18 +319,27 @@ that entry to turn it back on.
 Files in [`model-instructions/`](model-instructions) add text to OMP's bundled
 prompt while a matching model is active, in main sessions and subagents. They
 are additions, not copies of the prompt, so an OMP update needs no re-merge.
-Each file names its models in `models` and its place in `at`; all three go at
+There is one file per vendor guide, named after the models it covers. Each
+names its models in `models` and its place in `at`; all three go at
 the end of Engineering. This needs OMP 19.8.7 or later: older versions ignore
 the folder. Home Manager links the folder into the default profile and the
 three API-key profiles, so a new file needs no rebuild.
 
 | File | Models | Adds |
 |---|---|---|
-| [`gpt-6-writing.md`](model-instructions/gpt-6-writing.md) | GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.3 Astra | **Writing for the user** |
-| [`gpt-6.3-astra.md`](model-instructions/gpt-6.3-astra.md) | GPT-6.3 Astra | **Working style** |
+| [`gpt-6.2.md`](model-instructions/gpt-6.2.md) | GPT-6.2 Sol, GPT-6.2 Astra | **Writing for the user**, **Readable code** |
+| [`gpt-6.3-astra.md`](model-instructions/gpt-6.3-astra.md) | GPT-6.3 Astra | **Writing for the user**, **Working style** |
 | [`claude-opus-5-6.md`](model-instructions/claude-opus-5-6.md) | Claude Opus 5.6 | **Working style** |
 
-- **GPT-6.3 Astra** is adapted from OpenAI's
+- **Writing for the user** is our own text, first written because GPT-6.2 Sol
+  and Astra explained things in working shorthand. Each file has its own copy
+  so the models can be tuned separately.
+- **GPT-6.2** also takes two points from OpenAI's
+  [GPT-6.2 guide](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra.md#prompting-best-practices),
+  which covers both Sol and Astra: giving outside readers the background they
+  need, and readable code. Its task-completion and test rules are already in
+  OMP's prompt, and the UI agents cover its frontend rules.
+- **Working style** for GPT-6.3 Astra is adapted from OpenAI's
   [prompting guide](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra.md#prompting-best-practices):
   reconsidering challenged work on its merits, changing approach instead of
   stopping, progress updates at turning points rather than on a timer, and
