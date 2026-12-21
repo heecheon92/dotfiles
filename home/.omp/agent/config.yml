@@ -36,10 +36,6 @@ modelRoles:
   # 2026-11-21; plain claude-mythos-5 returns 404). Not a general coding role;
   # see docs/agents.md, Mythos paragraph.
   mythos: anthropic/claude-mythos-5-2:high
-systemPromptTemplates:
-  openai-codex/gpt-6.2-sol: ~/.omp/agent/system-templates/gpt-6.2.md
-  openai-codex/gpt-6.2-astra: ~/.omp/agent/system-templates/gpt-6.2.md
-  openai-codex/gpt-6.3-astra: ~/.omp/agent/system-templates/gpt-6.3-astra.md
 prewalk:
   # Opt in with /prewalk: plan on the current model, then hand off to @task.
   enabled: false

@@ -314,24 +314,39 @@ The extension is currently disabled through `disabledExtensions` in
 `config.yml` because the Codex plan no longer includes Sol Ultrafast; delete
 that entry to turn it back on.
 
-### Writing style for Codex GPT-6.2 Sol and GPT-6.3 Astra
+### Per-model instructions
 
-Each model has its own system prompt template:
-[Sol](system-templates/gpt-6.2.md) and [Astra](system-templates/gpt-6.3-astra.md).
-GPT-6.2 Astra, when selected explicitly, uses the Sol template.
-Both are the [OMP 19.7.0 baseline](https://github.com/can1357/oh-my-pi/blob/v19.7.0/packages/coding-agent/src/prompts/system/system-prompt.md)
-with a **Writing for the user** section placed just before `⁂ Runtime`. The
-Astra template also has a **Working style** section after it, adapted from
-OpenAI's [GPT-6.3 Astra prompting guide](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra.md#prompting-best-practices):
-reconsidering challenged work on its merits, changing approach instead of
-stopping, progress updates at turning points rather than on a timer, and
-leaving internal deliberation out of messages written for others. The guide's
-animation excerpt is left out. When updating OMP, start again from the new
-bundled template and carry these sections forward so both models also receive
-upstream prompt fixes. Since
-19.4.0 templates use Jinja-style syntax (`{% if %}`, `{{ value ?? "" }}`);
-Handlebars blocks such as `{{#if}}` no longer work. Other models keep using
-OMP's bundled prompt.
+Files in [`model-instructions/`](model-instructions) add text to OMP's bundled
+prompt while a matching model is active, in main sessions and subagents. They
+are additions, not copies of the prompt, so an OMP update needs no re-merge.
+Each file names its models in `models` and its place in `at`; all three go at
+the end of Engineering. This needs OMP 19.8.7 or later: older versions ignore
+the folder. Home Manager links the folder into the default profile and the
+three API-key profiles, so a new file needs no rebuild.
+
+| File | Models | Adds |
+|---|---|---|
+| [`gpt-6-writing.md`](model-instructions/gpt-6-writing.md) | GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.3 Astra | **Writing for the user** |
+| [`gpt-6.3-astra.md`](model-instructions/gpt-6.3-astra.md) | GPT-6.3 Astra | **Working style** |
+| [`claude-opus-5-6.md`](model-instructions/claude-opus-5-6.md) | Claude Opus 5.6 | **Working style** |
+
+- **GPT-6.3 Astra** is adapted from OpenAI's
+  [prompting guide](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra.md#prompting-best-practices):
+  reconsidering challenged work on its merits, changing approach instead of
+  stopping, progress updates at turning points rather than on a timer, and
+  leaving internal deliberation out of messages written for others. The guide's
+  animation excerpt is left out.
+- **Claude Opus 5.6** is adapted from Anthropic's
+  [prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6):
+  say the plan first, give updates at turning points, and keep quotes and code
+  blocks inside their bullet. Other samples are left out on purpose: the
+  fewer-check-ins text makes the model less likely to follow system prompt
+  rules, the narrow-research text is not recommended for coding, and the
+  full-detail text makes replies longer and costlier. Claude Code builds its
+  own prompt for the model and does not need this text.
+
+Use `systemPromptTemplates` only to rewrite or remove bundled text for a model:
+it replaces the whole prompt with a copy that must be re-merged on each update.
 
 ## Background execution and context
 

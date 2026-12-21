@@ -417,12 +417,17 @@ in
   home.file.".omp/agent/MODEL-ROUTING.md".source =
     config.lib.file.mkOutOfStoreSymlink
       "${dotfiles}/home/.omp/agent/MODEL-ROUTING.md";
-  home.file.".omp/agent/system-templates/gpt-6.2.md".source =
+  # Per-model prompt additions. Each profile looks in its own folder, so the
+  # API-key profiles need the link too. Requires OMP 19.8.7 or later.
+  home.file.".omp/agent/model-instructions".source =
     config.lib.file.mkOutOfStoreSymlink
-      "${dotfiles}/home/.omp/agent/system-templates/gpt-6.2.md";
-  home.file.".omp/agent/system-templates/gpt-6.3-astra.md".source =
-    config.lib.file.mkOutOfStoreSymlink
-      "${dotfiles}/home/.omp/agent/system-templates/gpt-6.3-astra.md";
+      "${dotfiles}/home/.omp/agent/model-instructions";
+  home.file.".omp/profiles/anthropic-api/agent/model-instructions".source =
+    config.home.file.".omp/agent/model-instructions".source;
+  home.file.".omp/profiles/openai-api/agent/model-instructions".source =
+    config.home.file.".omp/agent/model-instructions".source;
+  home.file.".omp/profiles/api/agent/model-instructions".source =
+    config.home.file.".omp/agent/model-instructions".source;
   home.file.".omp/agent/models.yml".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.omp/agent/models.yml";
   home.file.".omp/profiles/anthropic-api/agent/models.yml".source =
