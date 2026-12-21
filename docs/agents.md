@@ -115,7 +115,7 @@ Control, Claude in Chrome, computer use는 쓸 수 없습니다. 끄려면 값�
 
 ## OMP 모델 역할과 위임
 
-기본 대화 역할 `default`는 `anthropic/claude-opus-5-5:high`입니다.
+기본 대화 역할 `default`는 `anthropic/claude-opus-5-6:high`입니다.
 위임은 Sol이 구현하고, Fable이 계획하고, Astra가 리뷰하도록 나눕니다.
 이 분리는 사용자가 정한 출발점이며 모델의 우열이나 벤치마크 결과를 뜻하지
 않습니다. 메인 에이전트가 작업 범위와 위험도를 보고 위임 유형을 선택합니다.
@@ -123,7 +123,7 @@ Control, Claude in Chrome, computer use는 쓸 수 없습니다. 끄려면 값�
 - `task`: `@task`, `openai-codex/gpt-6.2-sol:high`. 일반 구현과 디버깅에
   사용하며, 첫 fallback은 Fable `high`입니다. Astra는 Codex 구독 사용량을 많이
   소모해 이 역할에서 제외했습니다.
-- `fast-task`: `@fast_task`, `anthropic/claude-opus-5-5:high`. 접근 방법과
+- `fast-task`: `@fast_task`, `anthropic/claude-opus-5-6:high`. 접근 방법과
   범위가 명확한 구현에 씁니다. Codex 요금제를 낮추면서 Sol의 Ultrafast를 쓸 수 없게 되어
   Sol 대신 Opus를 선택했습니다. `model-service-tier.ts` 훅은 `config.yml`의
   `disabledExtensions`로 꺼 두었으며, Ultrafast를 다시 쓸 수 있게 되면 그 항목을 지워 켭니다.
@@ -208,7 +208,7 @@ omp worktree clear --dry-run
 
 - `openai-codex/gpt-6.2-sol`
 - `openai-codex/gpt-6.3-astra`
-- `anthropic/claude-opus-5-5`
+- `anthropic/claude-opus-5-6`
 - `anthropic/claude-fable-5-2`
 - `openai-codex/gpt-6.1-terra`
 - `openai-codex/gpt-6-luna`
@@ -266,7 +266,7 @@ Anthropic 로그인으로 `claude-mythos-5-2`와 `claude-mythos-5-1`이 응답�
   (Opus `high`), 코드 리뷰는 `reviewer`(Astra `xhigh`)입니다.
 - 계획은 `@plan`(Fable `high`)을 씁니다. `task`에 위임하는 계획 작업에는
   `anthropic/claude-fable-5-2:high`를 명시합니다.
-- 리뷰 이외의 Astra(`openai-codex/gpt-6.3-astra:medium`)와 `fast-task` 이외의 Opus(`anthropic/claude-opus-5-5:high`)는
+- 리뷰 이외의 Astra(`openai-codex/gpt-6.3-astra:medium`)와 `fast-task` 이외의 Opus(`anthropic/claude-opus-5-6:high`)는
   코딩 작업이나 독립적인 두 번째 접근이 필요하고 작업별 근거가 있을 때만 명시적으로 선택하는 대안입니다.
   Sol·Opus·Fable 기본값을 자동으로 대체하지 않습니다. Astra는 Codex 구독 사용량을 많이 소모합니다.
 - Deploy DeepSeek는 사용자의 명시적 요청이나 구체적인 작업별 이유가 있을 때

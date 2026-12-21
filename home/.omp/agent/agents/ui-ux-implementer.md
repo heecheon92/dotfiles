@@ -3,7 +3,7 @@ name: ui-ux-implementer
 description: "UI/UX implementer for product interfaces: build and polish screens, components, states, copy and motion in code, to a plan when one is given. Use when the outcome is a changed interface: web, native, or terminal. Read-write. For interface research, planning, or review use ui-ux-specialist. Not for back-end work or documentation."
 spawns: scout
 model:
-  - "anthropic/claude-opus-5-5:high"
+  - "anthropic/claude-opus-5-6:high"
   - "anthropic/claude-fable-5-2:medium"
   - "openai-codex/gpt-6.3-astra:medium"
   - "openai-codex/gpt-6.2-sol:high"

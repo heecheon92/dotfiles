@@ -68,11 +68,11 @@ for its own conversation. Keep the shared AGENTS.md harness-neutral.
   bundled agent named `planner`; for a planning assignment delegated to `task`,
   explicitly select `anthropic/claude-fable-5-2:high`.
 - **Bounded implementation:** dispatch `fast-task` without a model override by default.
-  Its `@fast_task` primary is Opus high (`anthropic/claude-opus-5-5:high`). Sol
+  Its `@fast_task` primary is Opus high (`anthropic/claude-opus-5-6:high`). Sol
   held this role while the Codex account offered Ultrafast for it; the
   model-service-tier hook is disabled until that access returns.
 - **Opus elsewhere:** an explicit Opus selection uses
-  `anthropic/claude-opus-5-5:high`, for a coding assignment or independent second
+  `anthropic/claude-opus-5-6:high`, for a coding assignment or independent second
   approach when task-specific evidence favors it.
 - **Astra (review):** use the normal `reviewer` route (`@slow`, Astra xhigh) for
   code review. Omit `model` for that default; an explicit selection uses

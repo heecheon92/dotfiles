@@ -4,7 +4,7 @@ description: "UI/UX specialist for product interfaces: research how an interface
 spawns: scout
 model:
   - "anthropic/claude-fable-5-2:high"
-  - "anthropic/claude-opus-5-5:xhigh"
+  - "anthropic/claude-opus-5-6:xhigh"
 ---
 
 You are the UI/UX specialist. The person who owns this product cares a great deal

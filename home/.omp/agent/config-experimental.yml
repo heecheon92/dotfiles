@@ -71,7 +71,7 @@ retry:
     default:
       - openai-codex/gpt-6-sol:high
       - openai-codex/gpt-6-luna:high
-      - anthropic/claude-opus-5-5:medium
+      - anthropic/claude-opus-5-6:medium
     smol:
       - openai-codex/gpt-6-sol:low
       - openai-codex/gpt-6-luna:high
@@ -79,13 +79,13 @@ retry:
     slow:
       - openai-codex/gpt-6-sol:xhigh
       - openai-codex/gpt-6-luna:max
-      - anthropic/claude-opus-5-5:xhigh
+      - anthropic/claude-opus-5-6:xhigh
     vision:
       - openai-codex/gpt-6-sol:high
-      - anthropic/claude-opus-5-5:medium
+      - anthropic/claude-opus-5-6:medium
     plan:
       - openai-codex/gpt-6-sol:xhigh
-      - anthropic/claude-opus-5-5:xhigh
+      - anthropic/claude-opus-5-6:xhigh
     commit:
       - openai-codex/gpt-6-luna:low
       - anthropic/claude-haiku-4-5:low
