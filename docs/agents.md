@@ -131,7 +131,7 @@ Control, Claude in Chrome, computer use는 쓸 수 없습니다. 끄려면 값�
 - `reviewer`: 번들 정의의 `@slow`, `openai-codex/gpt-6.3-astra:xhigh`.
   코드 리뷰의 기본 경로이며 읽기 전용 범위는 그대로입니다.
 - `security-reviewer`: `@mythos, @daybreak, @advisor` 순서 목록. 기본은 Mythos
-  `high`이고, 실패하면 Daybreak(GPT-6 Sol `max`), 그다음 Astra `high`로 넘어갑니다.
+  `high`이고, 실패하면 Daybreak(GPT-6.1 Sol `max`), 그다음 Astra `high`로 넘어갑니다.
 - `docs-writer`: `@docs`, Fable `medium`. 아래 문서 작성 경로처럼
   `model`을 생략해 호출합니다.
 - `ui-ux-specialist`: Fable `high`, 실패하면 Opus `xhigh`. 조사, 설계, 리뷰를 맡습니다.
@@ -212,7 +212,7 @@ omp worktree clear --dry-run
 - `anthropic/claude-fable-5-2`
 - `openai-codex/gpt-6.1-terra`
 - `openai-codex/gpt-6-luna`
-- `openai-codex/gpt-6-sol` (Daybreak 전용)
+- `openai-codex/gpt-6.1-sol` (Daybreak 전용)
 - `anthropic/claude-mythos-5-2` (Mythos 전용)
 - `deploy/deepseek-ai/deepseek-v4.1-flash-1214`
 
@@ -234,11 +234,11 @@ fallback 체인에 있는 것만으로는 호출별 선택 권한이 생기지 �
 목록이나 자동 선택 기준이 아니며, 목록 밖의 선택자는 역할 매핑이 있어도 명시적
 override에 쓸 수 없습니다. fallback 체인과 호출별 허용 목록은 서로 별개입니다.
 
-`openai-codex/gpt-6-sol`은 Daybreak(`daybreak_blue` cyber 접근) 전용 항목입니다.
+`openai-codex/gpt-6.1-sol`은 Daybreak(`daybreak_blue` cyber 접근) 전용 항목입니다.
 `daybreak` 역할(`:max`)이 이 선택자를 가리키며, 어떤 에이전트 정의에도 고정하지
 않았습니다. 대신 메인 에이전트가 취약점 연구, 익스플로잇·악성코드 분석, 바이너리
 리버스 엔지니어링, 일반 모델이 거절하는 보안 테스트처럼 해당 접근이 필요한
-작업이거나 사용자가 요청할 때 호출별로 `openai-codex/gpt-6-sol:max`를 선택합니다.
+작업이거나 사용자가 요청할 때 호출별로 `openai-codex/gpt-6.1-sol:max`를 선택합니다.
 일반 구현·리뷰·계획에는 쓰지 않습니다. `security-reviewer`는 순서 목록에
 고정되어 있어 호출별 `model`을 받을 수 없으므로, 호출별로 고르려면 `task` 같은
 고정되지 않은 에이전트로 위임합니다. 호출별 허용은 공급자 설정
@@ -272,7 +272,7 @@ Anthropic 로그인으로 `claude-mythos-5-2`와 `claude-mythos-5-1`이 응답�
 - Deploy DeepSeek는 사용자의 명시적 요청이나 구체적인 작업별 이유가 있을 때
   선택하며, 낮은 우선순위의 자동 fallback에도 유지합니다. 기본 구현·리뷰 경로가 아닙니다.
 - Terra는 시각 추론과 컴퓨터 사용 작업에, Luna는 `scout`와 `sonic`에 유지합니다.
-- Daybreak(`openai-codex/gpt-6-sol:max`)는 cyber 접근이 필요한 보안 작업이나
+- Daybreak(`openai-codex/gpt-6.1-sol:max`)는 cyber 접근이 필요한 보안 작업이나
   사용자 요청이 있을 때만 호출별로 선택합니다. 에이전트 정의에 고정하지 않습니다.
 - Mythos(`anthropic/claude-mythos-5-2:high`)도 같은 조건에서 호출별로 선택합니다.
   에이전트 정의에 고정하지 않습니다. 둘 다 맞는 작업에서는 Daybreak보다 Mythos를
@@ -470,21 +470,22 @@ API 문서는 추론 강도를 `low/high/max`로 나열하지만
 daybreak_blue`를 요청합니다. OpenAI는 Daybreak Blue 세션 내용을 모델 개선에
 사용할 수 있습니다.
 
-이 설정은 역할별 허용 목록이 아니라 공급자 단위 설정입니다. GPT-6 Sol과
+이 설정은 역할별 허용 목록이 아니라 공급자 단위 설정입니다. GPT-6.1 Sol과
 GPT-6 Luna뿐 아니라 해당 프로세스의 다른 적격 Codex 모델 및 보조 요청에도
 적용될 수 있습니다. 기본 대화 모델은 Opus이고 기존 Luna 역할 배정은 유지합니다.
 
 `modelRoles.daybreak`는 폐기된 `gpt-daybreak-blue-latest` 대신
-`openai-codex/gpt-6-sol:max`를 사용합니다. 추론 수준은 `max`이며 모델 순환 목록의
-`daybreak` 항목은 유지합니다. `/model`에서 GPT-6 Sol 또는 GPT-6 Luna를
+`openai-codex/gpt-6.1-sol:max`를 사용합니다. 추론 수준은 `max`이며 모델 순환 목록의
+`daybreak` 항목은 유지합니다. `/model`에서 GPT-6.1 Sol 또는 GPT-6 Luna를
 선택해도 같은 공급자 설정을 따르며, 역할 이름 자체가 Daybreak를 켜지는 않습니다.
 기존 설정 연결을 통해 새 OMP 실행부터 적용되므로 Nix 재빌드는 필요하지 않습니다.
 
 `daybreak`는 일반 모델 역할이 아니라 `daybreak_blue`(cyber) 접근 프로그램을
 쓰기 위한 전용 역할입니다. 따라서 이 계정에서 해당 프로그램을 제공하는 Codex
-모델만 지정해야 합니다. 2026-11-18 기준으로 계정별 모델 목록이 `daybreak_blue`를
-제공하는 모델은 `gpt-6-sol`, `gpt-6-luna`, `gpt-5.6-*`, `gpt-daybreak-blue-latest`이며
-`gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6.1-sol`, `gpt-6-astra`, `gpt-6.1-terra`는
+모델만 지정해야 합니다. 2026-12-22 기준으로 계정별 모델 목록이 `daybreak_blue`를
+제공하는 모델은 `gpt-6.1-sol`, `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna`,
+`gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`이며
+`gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`는
 `standard`만 제공합니다. 다른 GPT 역할을 새 버전으로 올릴 때 이 역할은 함께
 바꾸지 말고, 새 모델이 `daybreak_blue`를 제공하는지 먼저 확인하세요. 제공하지
 않는 모델을 지정하면 오류 없이 일반 모델로 동작합니다.
@@ -498,8 +499,8 @@ GPT-6 Luna뿐 아니라 해당 프로세스의 다른 적격 Codex 모델 및 �
 OMP 18.16.0은 접근 프로그램이 거절되면 해당 필드를 제거하고 재시도할 수
 있습니다. 따라서 카탈로그 표시나 응답 성공만으로 Daybreak 적용을 확인할 수
 없습니다. `false` 역시 명시적인 `standard` 전송이 아니라 필드 생략이므로
-서버의 기본 처리와 구분해야 합니다. 실제 사용에는 계정·모델별 승인이 필요하며
-GPT-6 Sol/Luna의 Blue 지원을 Astra/Sol 6.1의 승인 조건과 혼동하지 마세요.
+서버의 기본 처리와 구분해야 합니다. 실제 사용에는 계정·모델별 승인이 필요하며,
+제공 모델은 바뀔 수 있으므로 역할을 옮기기 전에 위 방법으로 다시 확인하세요.
 자세한 조건은 [OpenAI 문제 해결 안내](https://help.openai.com/en/articles/20001259)와
 [OMP 요청 처리 소스](https://github.com/can1357/oh-my-pi/blob/v18.16.0/packages/ai/src/providers/openai-codex/access-programs.ts)를 참고하세요.
 

@@ -28,10 +28,10 @@ modelRoles:
   fable: anthropic/claude-fable-5-2:medium
   opus: anthropic/claude-opus-5-6:high
   # Special role: must point at a Codex model that offers the daybreak_blue
-  # cyber access program on this account (gpt-6-sol and gpt-6-luna as of
-  # 2026-11-18; gpt-6.2-sol/astra are standard-only). Do not bump it with the
+  # cyber access program on this account (gpt-6.1-sol, gpt-6-astra/sol/luna as of
+  # 2026-12-22; gpt-6.2 and gpt-6.3 are standard-only). Do not bump it with the
   # other GPT roles without checking; see docs/agents.md, Daybreak section.
-  daybreak: openai-codex/gpt-6-sol:max
+  daybreak: openai-codex/gpt-6.1-sol:max
   # Special role: Anthropic's Mythos, which has loosened restrictions for
   # security work on this account's approved access (5-2 and 5-1 answered on
   # 2026-11-21; plain claude-mythos-5 returns 404). Not a general coding role;
@@ -216,7 +216,7 @@ task:
     - openai-codex/gpt-6-luna
     # Daybreak (cyber access) model: agents may pick it per call when a
     # security assignment needs it; no agent definition is wired to it.
-    - openai-codex/gpt-6-sol
+    - openai-codex/gpt-6.1-sol
     # Mythos (Anthropic security access) model: same per-call use as Daybreak.
     - anthropic/claude-mythos-5-2
     - deploy/deepseek-ai/deepseek-v4.1-flash-1214

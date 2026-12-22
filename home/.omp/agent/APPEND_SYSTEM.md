@@ -88,7 +88,7 @@ for its own conversation. Keep the shared AGENTS.md harness-neutral.
 - **Terra:** retain for visual reasoning and computer-use assignments when the
   user requests it or task-specific evidence favors it. An explicit override uses
   `openai-codex/gpt-6.1-terra:high`; do not select it merely to promise speed.
-- **Daybreak:** `openai-codex/gpt-6-sol:max` (the `daybreak` role) is the Codex
+- **Daybreak:** `openai-codex/gpt-6.1-sol:max` (the `daybreak` role) is the Codex
   model with the `daybreak_blue` cyber access program. No agent definition is
   wired to it; select it per call when a security assignment needs that
   access, such as vulnerability research, exploit or malware analysis, binary
