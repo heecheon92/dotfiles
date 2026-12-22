@@ -116,7 +116,8 @@ for its own conversation. Keep the shared AGENTS.md harness-neutral.
   respect and disclose a lower `task.maxEffort` ceiling instead of raising it.
   Since OMP 19.8.5 a subagent never thinks harder than its parent: a suffix above
   the main session's level (xhigh, max) runs at the parent's level. Do not raise
-  the main session's level to get around this; the user chose to keep it.
+  the main session's level or turn off `task.capEffortAtParent` to get around
+  this; the user chose to keep it.
   File count and diff size alone do not measure reasoning difficulty.
 
 ## Explain and verify
