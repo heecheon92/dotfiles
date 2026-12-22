@@ -128,6 +128,7 @@ retry:
       - openrouter/deepseek/deepseek-v4.1-flash-1017:low
     slow:
       - anthropic/claude-fable-5-2:xhigh
+      - openai-codex/gpt-6.3-astra:high
       - deploy/deepseek-ai/deepseek-v4.1-flash-1214:max
       - openrouter/z-ai/glm-5.3:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:max
@@ -149,6 +150,7 @@ retry:
       - openrouter/deepseek/deepseek-v4.1-flash-1017:low
     task:
       - anthropic/claude-fable-5-2:high
+      - openai-codex/gpt-6.3-astra:high
       - deploy/deepseek-ai/deepseek-v4.1-flash-1214:high
       - openrouter/z-ai/glm-5.3-flash:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:high
@@ -177,7 +179,18 @@ display:
   toolActivity: detailed
   subagentLivePreview: true
   usage:
-    items: [turn.time, turn.tokens, turn.cost, request.stamp, request.input, request.output, request.cache, request.ttft, request.rate]
+    items:
+      [
+        turn.time,
+        turn.tokens,
+        turn.cost,
+        request.stamp,
+        request.input,
+        request.output,
+        request.cache,
+        request.ttft,
+        request.rate,
+      ]
   cacheMissMarker: true
   pinnedAgents: full
 memory:
@@ -188,6 +201,7 @@ autolearn:
   enabled: true
   autoContinue: false
 task:
+  capEffortAtParent: false
   isolation:
     enabled: true
     apply: false
@@ -253,3 +267,13 @@ claudeResets:
   autoRedeemFable: unset
 generate_image:
   enabled: true
+modelPresets:
+  opus:
+    modelRoles:
+      default: anthropic/claude-opus-5-6:high
+      slow: anthropic/claude-fable-5-2:high
+      plan: anthropic/claude-fable-5-2:high
+      task: anthropic/claude-opus-5-6:xhigh
+      fast_task: anthropic/claude-opus-5-6:high
+      docs: anthropic/claude-fable-5-2:medium
+    defaultThinkingLevel: high
