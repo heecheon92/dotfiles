@@ -5,7 +5,7 @@ description: "Use when checking or updating Stencil Tern to review releases and 
 
 # Purpose and authority
 
-Review Stencil Tern releases and local compatibility independently of installing an update. Brief the user on all meaningful changes, including optional features, then plan safe, authorized migrations. This is not an OMP or plugin update. The product is [Stencil Tern](https://stencil.so/tern), with [product documentation](https://docs.stencil.so/tern) and a [build page](https://build.stencil.so/tern); similarly named products are not evidence for it. The build page may not expose release metadata to a text reader. Do not infer a release feed, updater, channel policy, or CLI from another product or from the bundle name.
+Review Stencil Tern releases and local compatibility independently of installing an update. Brief the user on all meaningful changes, including optional features, then plan safe, authorized migrations. This is not an OMP or plugin update. The product is [Stencil Tern](https://stencil.so/tern), with [product documentation](https://docs.stencil.so/tern) and a [build page](https://build.stencil.so/tern); similarly named products are not evidence for it. The build page may not expose release metadata to a text reader; use its inventory endpoint described below. Do not infer a release feed, updater, channel policy, or CLI from another product or from the bundle name.
 
 - `$tern-update` or an explicit request to update Tern authorizes release review, a stable core update through the verified owner, and safe, deterministic settings maintenance, **only when the existing runtime is unaffected**. Preview an exact plan before changes. This does not authorize a restart, quitting or killing the app, daemon, panes, agents, or the assistant's own host. If an owner action may interrupt them, stop and obtain explicit point-of-risk authority identifying what will be affected; otherwise defer it. Never assume a background install is harmless.
 - `audit`, `check`, or `review` is read-only: no installation, settings changes, baseline, or checkpoint writes. Ambiguous execution intent requires one question. Authoring or installing this skill never constitutes a release review, update, or checkpoint initialization.
@@ -24,13 +24,21 @@ python3 "$SKILL_DIR/scripts/review_state.py" --app /path/to/Tern.app status
 Record the returned state path and revision token, bundle version and separate build number, app path and bundle identity, discovery status, and `runtimeCompatibility: not-attested`. The default locations are `~/Applications/Tern.app` and `/Applications/Tern.app`; ambiguous distinct bundles or invalid identity require resolution, not a guess. `--state-dir DIR` before `status` selects a separately approved checkpoint; use it consistently. Failure or malformed state means stop and preserve it.
 
 The official [build page](https://build.stencil.so/tern) uses the same-origin
-`/api/products/tern/builds` inventory and identifies stable and canary builds.
-The inventory returned HTTP 401 without authentication when investigated; this
-does not establish what an authenticated user can access. At execution time,
-use a legitimate existing authenticated UI or browser session for read-only
-metadata when available. Never extract cookies or tokens to bypass access.
-Seek release notes in the authenticated app/build view or official
-version-specific announcements; the inventory alone is not a changelog.
+`/api/products/tern/builds` inventory. As of 2026-12-24 it is readable without
+signing in, and each build carries its `version`, `channel`, `commit`,
+`published_at` and version-specific release `notes`:
+
+```sh
+curl -fsS https://build.stencil.so/api/products/tern/builds |
+  jq -r '.builds[] | select(.channel == "stable") | [.version, .published_at] | @tsv'
+curl -fsS https://build.stencil.so/api/products/tern/builds |
+  jq -r --arg v VERSION '.builds[] | select(.channel == "stable" and .version == $v) | .notes'
+```
+
+A version can have more than one build; read the notes of each. If the endpoint
+asks for authentication again, use a legitimate existing authenticated UI or
+browser session for read-only metadata, or official version-specific
+announcements. Never extract cookies or tokens to bypass access.
 
 Distinguish four facts: shared last-reviewed release; latest **official** release for the agreed review channel; locally installed app; and the actual owner's offered target/action. Also determine the running app and daemon independently where read-only evidence permits. A plist is not proof of the live version. An older local app than the shared boundary is normal; neither that boundary nor a successful review attests local compatibility. Inspect local compatibility afresh on each run even when no shared release is outstanding.
 
