@@ -221,7 +221,7 @@ Astra, Opus, Fable을 새로 추가했고 Sol, Terra, Luna, Deploy DeepSeek는
 기존 항목입니다. `modelRoles`의 `astra`, `sol`, `fable`, `opus` 별칭은 이 중
 네 선택자를 정확히 가리키며 허용 권한을 부여합니다. Deploy 모델은
 `modelRoles.deepseek`의 `:high` 매핑으로, Fireworks Ultra-fast 모델은
-`modelRoles.deepseek_ultrafast`로 허용 권한을 부여합니다. 이 모델은 OMP 목록에
+`modelRoles.deepseek-ultrafast`로 허용 권한을 부여합니다. 이 모델은 OMP 목록에
 없어 `models.yml`에 직접 정의했습니다.
 fallback 체인에 있는 것만으로는 호출별 선택 권한이 생기지 않습니다.
 
