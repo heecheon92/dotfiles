@@ -70,6 +70,6 @@
   "pane_gap": 10,
   "theme": "Dark",
   "hibernate": {
-    "enabled": true
+    "enabled": false
   }
 }
