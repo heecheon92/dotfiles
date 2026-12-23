@@ -43,6 +43,35 @@ providers:
             xhigh: max
             max: max
 
+  # DeepSeek V4.1 Flash 1214 Ultra-fast (Preview), chosen for use until
+  # 2026-12-28. OMP's catalog does not list it. The built-in provider's stored
+  # login is used (`auth: oauth` only waives an apiKey here).
+  fireworks:
+    baseUrl: https://api.fireworks.ai/inference/v1
+    auth: oauth
+    models:
+      - id: deepseek-v4.1-flash-1214-ultrafast
+        name: DeepSeek V4.1 Flash 1214 Ultra-fast (Fireworks)
+        api: openai-completions
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1000000
+        maxTokens: 32768
+        cost: { input: 0.375, output: 1.5, cacheRead: 0.0075, cacheWrite: 0 }
+        compat:
+          # Sends accounts/fireworks/routers/<id>. The provider's default mode
+          # sends accounts/fireworks/models/<id>, which returns 404 here.
+          wireModelIdMode: firepass
+          supportsReasoningEffort: true
+          thinkingFormat: openai
+          reasoningEffortMap:
+            minimal: low
+            low: low
+            medium: high
+            high: high
+            xhigh: max
+            max: max
+
   exaone:
     baseUrl: https://api.exaone.ai/v1
     api: openai-completions

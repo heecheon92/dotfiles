@@ -85,6 +85,10 @@ for its own conversation. Keep the shared AGENTS.md harness-neutral.
   reasons, and lower-priority automatic fallbacks, not as the default implementation
   or review route. Use `deploy/deepseek-ai/deepseek-v4.1-flash-1214:high` unless the
   assignment justifies another supported effort.
+- **Fireworks DeepSeek Ultra-fast:** until 2026-12-28, where an assignment calls for
+  DeepSeek, select `fireworks/deepseek-v4.1-flash-1214-ultrafast:high` instead of the
+  Deploy route. After that date use Deploy again. Do not change provider in the middle
+  of a comparison.
 - **Terra:** retain for visual reasoning and computer-use assignments when the
   user requests it or task-specific evidence favors it. An explicit override uses
   `openai-codex/gpt-6.1-terra:high`; do not select it merely to promise speed.

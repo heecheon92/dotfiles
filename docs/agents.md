@@ -203,7 +203,7 @@ omp worktree clear --dry-run
 ### 호출별 모델 선택
 
 `task.perCallModel: on`은 task 및 Eval 위임에서 호출별 `model` 선택을
-허용합니다. `task.perCallModelAllow`는 명시적 선택을 다음 아홉 선택자로
+허용합니다. `task.perCallModelAllow`는 명시적 선택을 다음 열 선택자로
 제한합니다.
 
 - `openai-codex/gpt-6.2-sol`
@@ -215,11 +215,14 @@ omp worktree clear --dry-run
 - `openai-codex/gpt-6.1-sol` (Daybreak 전용)
 - `anthropic/claude-mythos-5-2` (Mythos 전용)
 - `deploy/deepseek-ai/deepseek-v4.1-flash-1214`
+- `fireworks/deepseek-v4.1-flash-1214-ultrafast` (2026-12-28까지 사용)
 
 Astra, Opus, Fable을 새로 추가했고 Sol, Terra, Luna, Deploy DeepSeek는
 기존 항목입니다. `modelRoles`의 `astra`, `sol`, `fable`, `opus` 별칭은 이 중
 네 선택자를 정확히 가리키며 허용 권한을 부여합니다. Deploy 모델은
-`modelRoles.deepseek`의 `:high` 매핑으로 허용 권한을 부여합니다.
+`modelRoles.deepseek`의 `:high` 매핑으로, Fireworks Ultra-fast 모델은
+`modelRoles.deepseek_ultrafast`로 허용 권한을 부여합니다. 이 모델은 OMP 목록에
+없어 `models.yml`에 직접 정의했습니다.
 fallback 체인에 있는 것만으로는 호출별 선택 권한이 생기지 않습니다.
 
 고정되지 않은 에이전트에서 `model`을 생략하면 에이전트 역할과 fallback 체인을
