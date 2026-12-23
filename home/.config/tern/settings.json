@@ -28,6 +28,21 @@
       "id": "spacer"
     },
     {
+      "id": "cpu"
+    },
+    {
+      "id": "gpu"
+    },
+    {
+      "id": "disk"
+    },
+    {
+      "id": "load"
+    },
+    {
+      "id": "memory"
+    },
+    {
       "id": "network"
     },
     {
