@@ -631,6 +631,21 @@ OMP를 다시 실행해야 합니다.
 helper와 독립 installer는 skill 디렉터리에 함께 들어 있습니다.
 [독립 설치·checkpoint 사용법](../home/.agents/skills/handmade/omp-update/README.md)을 참고합니다.
 
+## OMP 압축 뒤 놓친 내용 확인: rc (시험 중)
+
+`/skill:rc`는 현재 세션의 원본 기록과 지금 상태를 비교해, 압축이나 shake 뒤에
+놓친 요청·결정과 마지막 검사 뒤에 수정된 파일을 10줄 이내로 보고합니다. 대화를
+줄이는 `/compact`·`/shake`·`/handoff`와 달리 문맥을 줄이지 않으며, 파일을 고치거나
+남은 작업을 시작하지 않습니다. 직접 실행할 때만 동작합니다.
+
+원본은 `home/.omp/agent/skills/rc`이고 Home Manager가 `~/.omp/agent/skills/rc`로
+연결합니다. OMP 세션 기록 형식에 의존하므로 다른 에이전트에는 설치하지 않습니다.
+추출 스크립트는 `PI_SESSION_FILE`만 읽고 네트워크와 모델을 쓰지 않으며, 알려진
+형태의 비밀값을 가립니다. 추출 결과는 최대 40 KB까지 문맥에 추가됩니다. 셸 명령이나
+하위 에이전트가 바꾼 파일은 수정 목록에 나오지 않습니다.
+[agy-suite](https://github.com/BBsouS/agy-suite)의 `/rc`(MIT)를 OMP에 맞게 다시
+만든 것입니다.
+
 ## OMP에서 구독과 API 크레딧 구분하기
 
 **OAuth는 로그인 방식이지 결제 수단이 아닙니다.** 아래 첫 두 행은 같은 구독 로그인으로

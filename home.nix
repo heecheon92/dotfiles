@@ -462,6 +462,10 @@ in
   home.file.".omp/agent/agents/ui-ux-implementer.md".source =
     config.lib.file.mkOutOfStoreSymlink
       "${dotfiles}/home/.omp/agent/agents/ui-ux-implementer.md";
+  # OMP-only: it reads OMP's session log, so other agents must not discover it.
+  home.file.".omp/agent/skills/rc".source =
+    config.lib.file.mkOutOfStoreSymlink
+      "${dotfiles}/home/.omp/agent/skills/rc";
   home.file.".omp/agent/extensions/model-service-tier.ts".source =
     config.lib.file.mkOutOfStoreSymlink
       "${dotfiles}/home/.omp/agent/extensions/model-service-tier.ts";
