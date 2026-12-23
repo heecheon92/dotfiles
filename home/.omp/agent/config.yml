@@ -241,6 +241,7 @@ images:
 input:
   confirmExit: double
 hideThinkingBlock: true
+thinkingTitles: true
 composer:
   shape: box
   predictions: true
