@@ -246,6 +246,9 @@ images:
   blockImages: false
 input:
   confirmExit: double
+# Enter while the agent works goes straight to it. OMP 19.8.12 changed the
+# default to "aside", where a side conversation decides what to pass on.
+steeringTarget: steer
 hideThinkingBlock: true
 thinkingTitles: true
 composer:
