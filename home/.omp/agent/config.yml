@@ -24,9 +24,9 @@ modelRoles:
   # Explicit model selection — available for deliberate per-call choices.
   deepseek: deploy/deepseek-ai/deepseek-v4.1-flash-1214:high
   # Fireworks Ultra-fast through the built-in Fireworks Nexus login: use for
-  # DeepSeek work until 2026-12-28, then remove. No fixed effort: pick :low,
-  # :high or :max when selecting it.
-  deepseek_ultrafast: fireworks-nexus/deepseek-v4.1-flash-1214-ultrafast
+  # DeepSeek work until 2026-12-28, then remove. Defaults to high; a per-call
+  # selection may use :low or :max instead.
+  deepseek_ultrafast: fireworks-nexus/deepseek-v4.1-flash-1214-ultrafast:high
   astra: openai-codex/gpt-6.3-astra:medium
   sol: openai-codex/gpt-6.2-sol:high
   fable: anthropic/claude-fable-5-2:medium

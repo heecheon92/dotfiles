@@ -223,9 +223,10 @@ Astra, Opus, Fable을 새로 추가했고 Sol, Terra, Luna, Deploy DeepSeek는
 `modelRoles.deepseek`의 `:high` 매핑으로, Fireworks Ultra-fast 모델은
 `modelRoles.deepseek_ultrafast`로 허용 권한을 부여합니다. 이 모델은 OMP에
 내장된 Fireworks Nexus 공급자를 쓰므로 각 Mac에서 `omp login`으로 Fireworks
-Nexus에 한 번 로그인해야 합니다. 카탈로그에 추론 지원 여부가 없어 OMP가 첫
-사용 때 추론 수준을 확인합니다. 역할에는 추론 수준을 고정하지 않으므로, 선택할 때
-`:low`, `:high`, `:max` 중 하나를 붙입니다.
+Nexus에 한 번 로그인해야 합니다. OMP 카탈로그가 이 모델을 추론 미지원으로
+표시해 추론 수준을 무시하므로, `models.yml`의 `modelOverrides`에 지원 수준을
+선언했습니다. 역할의 기본 추론 수준은 `:high`이며, 호출별로
+선택할 때는 작업에 따라 `:low`나 `:max`를 지정할 수 있습니다.
 fallback 체인에 있는 것만으로는 호출별 선택 권한이 생기지 않습니다.
 
 고정되지 않은 에이전트에서 `model`을 생략하면 에이전트 역할과 fallback 체인을

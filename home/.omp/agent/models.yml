@@ -17,6 +17,18 @@ providers:
             # Prefer Cerebras while allowing other OpenRouter providers as fallbacks.
             order: [cerebras]
 
+  # OMP's catalog marks the Ultra-fast model as non-reasoning, which drops the
+  # requested effort. Declare the levels its sibling deepseek-v4.1-flash has.
+  # Until 2026-12-28; see modelRoles.deepseek_ultrafast in config.yml.
+  fireworks-nexus:
+    modelOverrides:
+      deepseek-v4.1-flash-1214-ultrafast:
+        reasoning: true
+        thinking:
+          mode: effort
+          efforts: [low, high, max]
+          defaultLevel: high
+
   deploy:
     baseUrl: https://api-cdn.deploy.com/api/v1
     api: openai-completions
