@@ -132,11 +132,12 @@ in
         # Keep `cd = z` responsive without paying for zoxide's generated shell
         # integration until the first directory jump. Each stub loads zoxide
         # itself, with no separate helper, because agent harnesses that
-        # snapshot shell functions can skip `_`-prefixed helpers.
+        # snapshot shell functions can skip `_`-prefixed helpers. Without
+        # zoxide on PATH, z acts as plain `cd` so the alias never breaks it.
         z() {
           if (( ! $+commands[zoxide] )); then
-            print -u2 "zoxide is not installed on this machine"
-            return 127
+            builtin cd "$@"
+            return
           fi
           unfunction z zi 2>/dev/null
           eval "$(zoxide init zsh)" || return
