@@ -47,7 +47,7 @@ The ten defaults are:
 - `stepwise-explainer` → `handmade/stepwise-explainer`
 - `create-readme` → `external/github-awesome-copilot/create-readme`
 
-The remaining 57 skills stay available in this registry for deliberate standalone
+The remaining 152 skills stay available in this registry for deliberate standalone
 or project installation, but are not globally linked by Home Manager. Adding a
 source to the registry does not install it automatically, even after a rebuild.
 To change the default set, add or remove entries in `selectedAgentSkills`, then
@@ -66,7 +66,7 @@ nor rewrites that lock, so it cannot reintroduce a removed standalone skill.
 
 This is the human-maintained source registry for the skills checked into this
 repository, not an inventory of every skill installed on a machine. The lists
-below cover all 67 registered skills: 12 handmade and 55 externally imported.
+below cover all 162 registered skills: 12 handmade and 150 externally imported.
 
 ### Handmade skills
 
@@ -99,6 +99,7 @@ adopt changes into individual projects deliberately.
 | [Jakub Krehel's 17 skills](#jakub-krehels-interface-skills) | [`jakubkrehel/skills`](https://github.com/jakubkrehel/skills), `skills/<name>/` | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#jakub-krehel), then [review and apply](#review-and-apply-the-staged-import) |
 | [Emil Kowalski's 23 skills](#emil-kowalskis-design-and-animation-skills) | [`emilkowalski/skills`](https://github.com/emilkowalski/skills), `skills/<name>/`; linked from [the author's skill page](https://emilkowal.ski/skill) | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#emil-kowalski), then [review and apply](#review-and-apply-the-staged-import) |
 | [CloudAI-X's 13 Three.js skills](#cloudai-x-threejs-skills) | [`CloudAI-X/threejs-skills`](https://github.com/CloudAI-X/threejs-skills), `skills/<name>/` | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#cloudai-x), then [review and apply](#review-and-apply-the-staged-import) |
+| [arjun988's 95 Blender skills](#arjun988-blender-skills) | [`arjun988/blender-skills`](https://github.com/arjun988/blender-skills), `.claude/skills/<name>/` | Commit-pinned entries in `home/skills-lock.json`, except the locally fixed `blender-director` | [Stage the collection](#arjun988), then [review and apply](#review-and-apply-the-staged-import) |
 | [`diagram-design`](#diagram-design) | [`cathrynlavery/diagram-design`](https://github.com/cathrynlavery/diagram-design), `skills/diagram-design/` | Commit-pinned entry in `home/skills-lock.json` | [Stage this skill only](#cathryn-lavery), then [review and apply](#review-and-apply-the-staged-import) |
 | [`create-readme`](#create-readme) | [`github/awesome-copilot`](https://github.com/github/awesome-copilot) | Source, path, and content hash in `home/skills-lock.json`; no commit recorded | [Update this skill only](#create-readme) |
 
@@ -534,6 +535,37 @@ for React. Select the relevant [skill directory](external/cloudai-x/) for a proj
 - Rendering: `threejs-shaders`, `threejs-postprocessing`, `threejs-performance`.
 - Assets: `threejs-loaders`, `threejs-asset-pipeline`.
 
+### arjun988 Blender skills
+
+These are opt-in skills for building assets in Blender: modeling, materials,
+lighting, animation, art styles, game genres, and engine export. They are pinned to
+[`7b6c2b1`](https://github.com/arjun988/blender-skills/tree/7b6c2b12b00c9774d4e504f785db32ce9761f250).
+Start with `blender-director`, which picks the other skills for a task. The complete
+list is the [source directory](external/arjun988/) and the
+[upstream guide](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/SKILLS_GUIDE.md).
+
+Install the whole folder into a Blender project rather than globally. Many skills
+read shared files through `../references/`, so keep `references/` beside them:
+
+```bash
+mkdir -p .agents/skills
+cp -R ~/.dotfiles/home/.agents/skills/external/arjun988/. .agents/skills/
+```
+
+Use `.claude/skills` instead for Claude Code. The skills drive Blender through the
+separate [Blender MCP](https://github.com/ahujasid/blender-mcp) server, which this
+repository does not set up. `meshy-3d` sends prompts, images, or models to the paid
+Meshy service and needs `MESHY_API_KEY`.
+
+Local differences from upstream:
+
+- `blender-director/SKILL.md` drops one of two duplicate `role` keys. The Skills CLI
+  skips the upstream file because of it
+  ([issue 5](https://github.com/arjun988/blender-skills/issues/5)), so this skill has
+  no lockfile entry.
+- `references/` is upstream's shared folder, not a skill. The Skills CLI does not
+  import it.
+
 ### Updating external skills
 
 Skills CLI 1.7.0 writes to `<cwd>/.agents/skills/<name>` and keeps one
@@ -583,6 +615,20 @@ Destination: `home/.agents/skills/external/emilkowalski/<name>/`.
 
 Destination: `home/.agents/skills/external/cloudai-x/<name>/`.
 
+#### arjun988
+
+```bash
+(cd "$stage" && npx --yes skills@1.7.0 add \
+  https://github.com/arjun988/blender-skills/tree/7b6c2b12b00c9774d4e504f785db32ce9761f250 \
+  --skill '*' --agent codex --yes)
+```
+
+Destination: `home/.agents/skills/external/arjun988/<name>/`.
+The command imports 94 skills. Copy `.claude/skills/references/` and
+`.claude/skills/blender-director/` from the same revision by hand. Remove the
+`role: specialist` line from the director unless upstream has fixed it, in which case
+let the installer import it.
+
 #### Cathryn Lavery
 
 ```bash
@@ -613,8 +659,8 @@ source URL instead when a pinned revision is desired.
 1. Inspect `$stage/.agents/skills/` and the generated `$stage/skills-lock.json`.
    Confirm only the intended source's entries changed and unrelated lock entries
    remain intact. Do not merge generated lock fragments or hand-edit their hashes.
-2. For Jakub, Emil, and CloudAI-X, restore the repository-root MIT `LICENSE` from the selected
-   upstream revision into **every** staged skill directory. These redistribution
+2. For Jakub, Emil, CloudAI-X, and arjun988, restore the repository-root MIT `LICENSE` from the
+   selected upstream revision into **every** staged skill directory. These redistribution
    copies are additional to the upstream skill contents covered by the lock hash.
 3. Replace only the reviewed skill directories in the appropriate destination
    above with their staged counterparts. Replace whole skill directories rather
