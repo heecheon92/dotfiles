@@ -82,6 +82,11 @@ OMP의 API 키 명령([OMP 결제 경로별 실행 명령](#omp-결제-경로별
 일반 파일로 바뀌어 있으면 재빌드로 되돌리되, 그 전에 두 파일의 차이를 확인하세요.
 에이전트가 이 설정을 고칠 때는 링크 경로가 아니라 저장소 파일을 직접 편집합니다.
 
+상태 줄은 `home/.claude/statusline-command.sh`가 그립니다. 모델과 effort, 호스트, 폴더,
+Git 브랜치와 상태를 보여 주고, 아이콘은 `~/.config/starship.toml`에서 읽습니다.
+Home Manager가 `~/.claude/statusline-command.sh`로 링크하므로 새 Mac에서는 한 번
+재빌드해야 나타나며, 그 뒤에는 저장소 파일을 고치면 바로 반영됩니다.
+
 ### Claude Code 모드(mod)
 
 `home/.claude/mods/`에는 Claude Code 동작을 바꾸는 개인 모드를 둡니다. 설정의
