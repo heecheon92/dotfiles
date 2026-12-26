@@ -288,3 +288,5 @@ modelPresets:
       fast_task: anthropic/claude-opus-5-6:high
       docs: anthropic/claude-fable-5-2:medium
     defaultThinkingLevel: high
+compaction:
+  thresholdTokens: 400000
