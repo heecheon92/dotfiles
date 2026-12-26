@@ -5,6 +5,10 @@ source "$CONFIG_DIR/environment.sh"
 
 source "$CONFIG_DIR/colors.sh"
 
+# Unmodified icon_map.sh from sketchybar-app-font v3.0.58; keep it on the same release as the
+# font pinned in home.nix. Local names go in set_app_icon below.
+source "$CONFIG_DIR/plugins/icon_map.sh"
+
 # Do not use here-documents or here-strings in this file. macOS's bash 3.2 writes each one to
 # a new file in /private/var/tmp. This script runs all day, and that many new files in one
 # folder keep fseventsd at a full core once it falls behind.
@@ -20,6 +24,30 @@ workspace_list=$(aerospace list-workspaces --all 2>/dev/null)
 
 separator=$(printf '\034')
 windows=$(aerospace list-windows --all --format "%{workspace}${separator}%{app-name}" 2>/dev/null)
+
+# Sets icon_result. macOS reports its own apps by their Korean names on a Korean system, and
+# the published list lacks these.
+set_app_icon() {
+  case "$1" in
+    "캘린더") icon_result=":calendar:" ;;
+    "메모") icon_result=":notes:" ;;
+    "미리 알림") icon_result=":reminders:" ;;
+    "메시지") icon_result=":messages:" ;;
+    "시스템 설정") icon_result=":gear:" ;;
+    "미리보기") icon_result=":preview:" ;;
+    "텍스트 편집기") icon_result=":textedit:" ;;
+    "터미널") icon_result=":terminal:" ;;
+    "활성 상태 보기") icon_result=":activity_monitor:" ;;
+    "계산기") icon_result=":calculator:" ;;
+    "사진") icon_result=":photos:" ;;
+    "음악") icon_result=":music:" ;;
+    "지도") icon_result=":maps:" ;;
+    "암호") icon_result=":passwords:" ;;
+    "연락처") icon_result=":contacts:" ;;
+    "단축어") icon_result=":shortcuts:" ;;
+    *) __icon_map "$1" ;;
+  esac
+}
 
 item_exists() {
   sketchybar --query "$1" >/dev/null 2>&1
@@ -102,8 +130,8 @@ while IFS= read -r workspace; do
     occupied=true
     app=${window_apps[$i]}
     [ -n "$app" ] || continue
-    app_icon=$("$CONFIG_DIR/plugins/icon_map.sh" "$app")
-    icon_strip="$icon_strip $app_icon"
+    set_app_icon "$app"
+    icon_strip="$icon_strip $icon_result"
   done
 
   case "$workspace" in

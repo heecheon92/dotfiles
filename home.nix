@@ -339,11 +339,12 @@ in
   home.file.".config/sketchybar" = lib.mkIf aerospaceEnabled {
     source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/sketchybar";
   };
-  # Pin the app-glyph font only on hosts running SketchyBar.
+  # Pin the app-glyph font only on hosts running SketchyBar. Update it together with
+  # home/.config/sketchybar/plugins/icon_map.sh from the same release.
   home.file."Library/Fonts/sketchybar-app-font.ttf" = lib.mkIf aerospaceEnabled {
     source = pkgs.fetchurl {
-      url = "https://github.com/kvndrsslr/sketchybar-app-font/releases/download/v1.0.4/sketchybar-app-font.ttf";
-      hash = "sha256-kbTNCeHC6A9OtGnR/u7dtJiCJQqYWcFqyWtiayK/mNo=";
+      url = "https://github.com/kvndrsslr/sketchybar-app-font/releases/download/v3.0.58/sketchybar-app-font.ttf";
+      hash = "sha256-Cbppi7v1pAADoBx7LRFCqGkBDhiAgYGe0vRIIzSYfHo=";
     };
   };
   home.file.".config/nvim".source =

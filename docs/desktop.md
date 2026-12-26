@@ -229,8 +229,11 @@ borders style=round width=8.0 hidpi=on \
 `configuration.nix`에서 `felixkratz/formulae/sketchybar`와 공식 Homebrew cask
 `font-sf-pro`를 선언하고, Home Manager가 `home/.config/sketchybar`를
 `~/.config/sketchybar`로 링크합니다. 앱 아이콘에는
-`sketchybar-app-font` v1.0.4를 사용하며, Home Manager가 릴리스 파일과 SHA-256을
-고정해 `~/Library/Fonts/sketchybar-app-font.ttf`에 배치합니다. SketchyBar의
+`sketchybar-app-font` v3.0.58을 사용하며, Home Manager가 릴리스 파일과 SHA-256을
+고정해 `~/Library/Fonts/sketchybar-app-font.ttf`에 배치합니다. 앱 이름과 아이콘을 잇는
+`plugins/icon_map.sh`는 같은 릴리스의 파일을 수정 없이 둔 것이므로, 업데이트할 때는
+`home.nix`의 폰트와 함께 바꾸고 `./rebuild.sh` 뒤에 SketchyBar를 다시 시작합니다.
+목록에 없는 한국어 앱 이름은 `plugins/workspaces.sh`의 `set_app_icon`에 추가합니다. SketchyBar의
 텍스트에는 SF Pro 패밀리의 Regular, Bold, Semibold, Heavy, Black, Light Italic을 사용합니다.
 macOS가 Nix store를 가리키는 폰트 링크를 자동 등록하지 않아도 아이콘을 표시하도록,
 `sketchybarrc`에서 항목 생성 전에 `sketchybar --load-font`로 해당 파일을 직접 읽습니다.
@@ -250,7 +253,7 @@ AeroSpace의 상단 바깥 간격은 이 배치에 맞춰 60pt로 유지합니�
 숫자 1–9는 항상 만들며, 그 밖의 워크스페이스는 포커스되었거나 창이 있을 때만
 표시합니다. 선택한 워크스페이스는 강조하고 왼쪽 클릭은
 `aerospace workspace`로 전환합니다. macOS Spaces나 yabai의 생성·삭제 이벤트 및
-layout 상태를 흉내 내지 않고, `aerospace_workspace_change` 이벤트와 2초 간격의
+layout 상태를 흉내 내지 않고, `aerospace_workspace_change` 이벤트와 10초 간격의
 `aerospace list-workspaces`/`list-windows` 조회로 AeroSpace 상태를 반영합니다.
 
 오른쪽 CPU 표시 왼편의 모드 배지는 `main`에서는 숨기고, `resize`에서는 노란색 `RESIZE`,
