@@ -6,7 +6,7 @@ session JSONL, so messages from abandoned /tree branches are left out, and start
 after the latest /clear.
 
 Adapted for OMP from the /rc skill in https://github.com/BBsouS/agy-suite (MIT);
-see ../LICENSE.
+see LICENSE.
 """
 
 import argparse
@@ -31,6 +31,8 @@ CHECK_COMMAND = re.compile(
 CHECK_INTENT = re.compile(r"^(?:final |re-?)?(?:verif|validat|test|confirm|recheck)", re.I)
 QUOTED = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?.*?^\s*\1\s*$|'[^']*'|\"(?:\\.|[^\"\\])*\"", re.S | re.M)
 COMMIT = re.compile(r"\bgit (?:-C \S+ )?(?:commit|push)\b|\.commit\(")
+# OMP logs a file command as its expanded text, so ../rc.md is recognised by its title.
+OWN_COMMAND = re.compile(r"# Recover context Compaction and shake .*User focus:(.*)")
 SYSTEM_BLOCK = re.compile(r"<system-(reminder|notice)\b[^>]*>.*?</system-\1>", re.S)
 EDIT_HEADER = re.compile(r"^\[([^\]\n#]+)(?:#\w+)?\]", re.M)
 # The sender prefix home/AGENTS.md requires on messages between agents in Tern or tmux.
@@ -190,6 +192,9 @@ def collect(branch, cwd):
             role = message.get("role")
             if role == "user":
                 text = flat(SYSTEM_BLOCK.sub("", text_of(message.get("content"))))
+                own = OWN_COMMAND.fullmatch(text)
+                if own:
+                    text = f"/rc {own[1].strip()}".strip()
                 if text:
                     requests.append({"index": index, "when": when, "id": entry["id"],
                                      "text": text, "question": question})
@@ -225,7 +230,7 @@ def collect(branch, cwd):
                         checks[call.get("id", entry["id"])] = {
                             "index": call["index"], "when": when, "status": bash_status(message),
                             "label": cut(flat(intent or command), 160), "weak": may_hide_failure(command)}
-    if requests and re.match(r"/skill:rc\b", requests[-1]["text"]):
+    if requests and re.match(r"/rc\b", requests[-1]["text"]):
         requests.pop()  # this invocation
     return {"requests": requests, "compactions": compactions, "checks": list(checks.values()),
             "edits": edits, "commit": commit, "workers": workers}

@@ -1,7 +1,9 @@
 ---
-name: rc
-description: "Compare this OMP session's original log with the current state: requests still open, decisions dropped after compaction, and edits no check covers. Run with /skill:rc."
-disable-model-invocation: true
+# Adapted for OMP from the /rc skill in https://github.com/BBsouS/agy-suite by
+# BBsouS (MIT, see rc/LICENSE), whose idea came from 뉘신지 (shift6035).
+# rc/recover.py recognises this command in the log by its title and focus line.
+description: "Compare this session's original log with the current state: open requests, dropped decisions, unchecked edits"
+argument-hint: "[focus]"
 ---
 
 # Recover context
@@ -13,7 +15,7 @@ you currently believe with the original log. It changes nothing.
 ## 1. Extract
 
 ```sh
-python3 "<skill-dir>/scripts/recover.py"
+python3 ~/.omp/agent/commands/rc/recover.py
 ```
 
 It reads the running session through `PI_SESSION_FILE`: no model call, no
@@ -63,8 +65,6 @@ Reply in the conversation's language, in at most 10 lines:
 Leave out what is done. Say when something could not be checked. Do not start the
 open work or run new tests; wait for the user to choose.
 
-## Credits
+If the user typed a focus after the command, it follows here. Look at it first.
 
-Adapted for OMP from the `/rc` skill in
-[agy-suite](https://github.com/BBsouS/agy-suite) by BBsouS (MIT, see `LICENSE`),
-whose idea came from 뉘신지 (`shift6035`).
+User focus: $ARGUMENTS
