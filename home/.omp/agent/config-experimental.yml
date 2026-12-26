@@ -1,14 +1,14 @@
 setupVersion: 2
 modelRoles:
-  default: openai-codex/gpt-6-sol:medium
+  default: openai-codex/gpt-6.2-sol:medium
   smol: openai-codex/gpt-6-luna:high
   spark: openai-codex/gpt-6-luna:medium
-  slow: openai-codex/gpt-6-astra:xhigh
-  vision: openai-codex/gpt-6-sol:medium
-  plan: openai-codex/gpt-6-astra:xhigh
+  slow: openai-codex/gpt-6.3-astra:xhigh
+  vision: openai-codex/gpt-6.2-sol:medium
+  plan: openai-codex/gpt-6.3-astra:xhigh
   commit: openai-codex/gpt-6-luna:medium
-  task: openai-codex/gpt-6-sol:high
-  advisor: openai-codex/gpt-6-astra:high
+  task: openai-codex/gpt-6.2-sol:high
+  advisor: openai-codex/gpt-6.3-astra:high
   judge: openrouter/~typesafe/jev-latest
 cycleOrder:
   - spark
@@ -69,22 +69,22 @@ retry:
   # Claude stays the last resort after the Codex alternates (see config.yml).
   fallbackChains:
     default:
-      - openai-codex/gpt-6-sol:high
+      - openai-codex/gpt-6.2-sol:high
       - openai-codex/gpt-6-luna:high
       - anthropic/claude-opus-5-6:medium
     smol:
-      - openai-codex/gpt-6-sol:low
+      - openai-codex/gpt-6.2-sol:low
       - openai-codex/gpt-6-luna:high
       - anthropic/claude-sonnet-5-5:medium
     slow:
-      - openai-codex/gpt-6-sol:xhigh
+      - openai-codex/gpt-6.2-sol:xhigh
       - openai-codex/gpt-6-luna:max
       - anthropic/claude-opus-5-6:xhigh
     vision:
-      - openai-codex/gpt-6-sol:high
+      - openai-codex/gpt-6.2-sol:high
       - anthropic/claude-opus-5-6:medium
     plan:
-      - openai-codex/gpt-6-sol:xhigh
+      - openai-codex/gpt-6.2-sol:xhigh
       - anthropic/claude-opus-5-6:xhigh
     commit:
       - openai-codex/gpt-6-luna:low
@@ -93,7 +93,7 @@ retry:
       - openai-codex/gpt-6-luna:max
       - anthropic/claude-sonnet-5-5:high
     advisor:
-      - openai-codex/gpt-6-sol:xhigh
+      - openai-codex/gpt-6.2-sol:xhigh
       - anthropic/claude-sonnet-5-5:high
     spark:
       - openai-codex/gpt-6-luna:medium

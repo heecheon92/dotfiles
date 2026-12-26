@@ -61,12 +61,15 @@ for its own conversation. Keep the shared AGENTS.md harness-neutral.
   the product has; without one it reviews for intuitiveness. Use both agents
   when a change needs both judgements.
 
-- **Sol (task):** use the normal `task` route (`@task`, GPT-6.2 Sol high) for
-  general implementation and debugging. Omit `model` unless the assignment has a
+- **Astra (task):** use the normal `task` route (`@task`, GPT-6.3 Astra medium) for
+  general implementation and debugging. The user chose Astra here deliberately and
+  may return this role to Sol later. Omit `model` unless the assignment has a
   concrete reason to use another model.
-- **Fable:** use `@plan` (Fable high) for planning. The `plan` role is not a
+- **Sol elsewhere:** an explicit Sol selection uses `openai-codex/gpt-6.2-sol:high`,
+  for implementation when task-specific evidence favors it.
+- **Opus (plan):** use `@plan` (Opus xhigh) for planning. The `plan` role is not a
   bundled agent named `planner`; for a planning assignment delegated to `task`,
-  explicitly select `anthropic/claude-fable-5-2:high`.
+  explicitly select `anthropic/claude-opus-5-6:xhigh`.
 - **Bounded implementation:** dispatch `fast-task` without a model override by default.
   Its `@fast_task` primary is Opus high (`anthropic/claude-opus-5-6:high`). Sol
   held this role while the Codex account offered Ultrafast for it; the
@@ -78,9 +81,10 @@ for its own conversation. Keep the shared AGENTS.md harness-neutral.
   code review. Omit `model` for that default; an explicit selection uses
   `openai-codex/gpt-6.3-astra:xhigh`. The reviewer's read-only scope still applies.
   It runs at xhigh even under a high main session.
-- **Astra elsewhere:** outside review, use `openai-codex/gpt-6.3-astra:medium` only
-  as an explicit selection when task-specific evidence favors it; it draws heavily
-  on the Codex subscription. Do not automatically replace the Sol/Opus/Fable defaults.
+- **Astra elsewhere:** outside `task` and review, use `openai-codex/gpt-6.3-astra:medium`
+  only as an explicit selection when task-specific evidence favors it; it draws
+  heavily on the Codex subscription. Do not automatically replace the Opus/Fable
+  defaults of other agents.
 - **Deploy DeepSeek:** retain for explicit user requests, concrete task-specific
   reasons, and lower-priority automatic fallbacks, not as the default implementation
   or review route. Use `deploy/deepseek-ai/deepseek-v4.1-flash-1214:high` unless the

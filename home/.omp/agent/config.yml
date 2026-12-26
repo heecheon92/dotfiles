@@ -1,20 +1,23 @@
 setupVersion: 3
 modelRoleStorage: session
 modelRoles:
-  # Sol implements, Fable plans, and Astra reviews; defaults remain overridable.
+  # Astra implements and reviews, Opus plans; defaults remain overridable.
   default: anthropic/claude-opus-5-6:high
   smol: openai-codex/gpt-6-luna:high
   spark: openai-codex/gpt-6-luna:medium
   slow: openai-codex/gpt-6.3-astra:xhigh
-  vision: openai-codex/gpt-6.1-terra:medium
+  vision: openai-codex/gpt-6.3-astra:medium
   image: openai/gpt-image-2.6-sunburst
-  plan: anthropic/claude-fable-5-2:high
+  plan: anthropic/claude-opus-5-6:xhigh
   commit: openai-codex/gpt-6-luna:medium
-  # Sol high implements: Astra used too much of the Codex subscription for this
-  # high-volume role. Opus takes the bounded fast-task work.
-  task: openai-codex/gpt-6.2-sol:high
+  # Deliberately on Astra medium for now, although this high-volume role draws
+  # heavily on the Codex subscription. To roll back, restore the Sol line below
+  # and the matching notes in APPEND_SYSTEM.md and docs/agents.md. Opus takes the
+  # bounded fast-task work.
+  # task: openai-codex/gpt-6.2-sol:high
+  task: openai-codex/gpt-6.3-astra:medium
   fast_task: anthropic/claude-opus-5-6:high
-  advisor: openai-codex/gpt-6.3-astra:high
+  advisor: openai-codex/gpt-6.3-astra:xhigh
   tiny: local/lfm2.5-230m
   memory: openai-codex/gpt-6-luna
   judge: openrouter/~typesafe/jev-latest
@@ -121,7 +124,7 @@ retry:
     image: []
     # Try direct Codex/Anthropic alternatives first, then Deploy DeepSeek,
     # OpenRouter GLM, and OpenRouter DeepSeek. OpenRouter uses API credits.
-    # Main session: keep Astra as the only alternative to Fable.
+    # Main session: keep Astra as the only alternative to Opus.
     default:
       - openai-codex/gpt-6.3-astra:medium
     smol:
@@ -137,7 +140,6 @@ retry:
       - openrouter/z-ai/glm-5.3:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:max
     vision:
-      - openai-codex/gpt-6.3-astra:high
       - anthropic/claude-fable-5-2:medium
       - deploy/deepseek-ai/deepseek-v4.1-flash-1214:high
       - openrouter/z-ai/glm-5.3-flash:max
@@ -154,7 +156,6 @@ retry:
       - openrouter/deepseek/deepseek-v4.1-flash-1017:low
     task:
       - anthropic/claude-fable-5-2:high
-      - openai-codex/gpt-6.3-astra:high
       - deploy/deepseek-ai/deepseek-v4.1-flash-1214:high
       - openrouter/z-ai/glm-5.3-flash:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:high
@@ -174,7 +175,6 @@ retry:
       - openrouter/z-ai/glm-5.3-flash:max
       - openrouter/deepseek/deepseek-v4.1-flash-1017:low
     docs:
-      - anthropic/claude-fable-5-2:medium
       - anthropic/claude-opus-5-6:medium
       - openai-codex/gpt-6.3-astra:medium
 dev:

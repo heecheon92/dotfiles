@@ -121,13 +121,15 @@ Control, Claude in Chrome, computer use는 쓸 수 없습니다. 끄려면 값�
 ## OMP 모델 역할과 위임
 
 기본 대화 역할 `default`는 `anthropic/claude-opus-5-6:high`입니다.
-위임은 Sol이 구현하고, Fable이 계획하고, Astra가 리뷰하도록 나눕니다.
+위임은 Astra가 구현과 리뷰를 맡고, Opus가 계획하도록 나눕니다.
 이 분리는 사용자가 정한 출발점이며 모델의 우열이나 벤치마크 결과를 뜻하지
 않습니다. 메인 에이전트가 작업 범위와 위험도를 보고 위임 유형을 선택합니다.
 
-- `task`: `@task`, `openai-codex/gpt-6.2-sol:high`. 일반 구현과 디버깅에
+- `task`: `@task`, `openai-codex/gpt-6.3-astra:medium`. 일반 구현과 디버깅에
   사용하며, 첫 fallback은 Fable `high`입니다. Astra는 Codex 구독 사용량을 많이
-  소모해 이 역할에서 제외했습니다.
+  소모하지만 지금은 의도적으로 사용합니다. Sol로 되돌리려면 `config.yml`에 주석으로
+  남겨 둔 `openai-codex/gpt-6.2-sol:high`를 복원하고 이 문서와 `APPEND_SYSTEM.md`의
+  설명도 함께 바꾸세요.
 - `fast-task`: `@fast_task`, `anthropic/claude-opus-5-6:high`. 접근 방법과
   범위가 명확한 구현에 씁니다. Codex 요금제를 낮추면서 Sol의 Ultrafast를 쓸 수 없게 되어
   Sol 대신 Opus를 선택했습니다. `model-service-tier.ts` 훅은 `config.yml`의
@@ -136,19 +138,19 @@ Control, Claude in Chrome, computer use는 쓸 수 없습니다. 끄려면 값�
 - `reviewer`: 번들 정의의 `@slow`, `openai-codex/gpt-6.3-astra:xhigh`.
   코드 리뷰의 기본 경로이며 읽기 전용 범위는 그대로입니다.
 - `security-reviewer`: `@mythos, @daybreak, @advisor` 순서 목록. 기본은 Mythos
-  `high`이고, 실패하면 Daybreak(GPT-6.1 Sol `max`), 그다음 Astra `high`로 넘어갑니다.
+  `high`이고, 실패하면 Daybreak(GPT-6.1 Sol `max`), 그다음 Astra `xhigh`로 넘어갑니다.
 - `docs-writer`: `@docs`, Fable `medium`. 아래 문서 작성 경로처럼
   `model`을 생략해 호출합니다.
 - `ui-ux-specialist`: Fable `high`, 실패하면 Opus `xhigh`. 조사, 설계, 리뷰를 맡습니다.
 - `ui-ux-implementer`: Opus `high`, 그다음 Fable `medium`, Astra `medium`, Sol `high`
   순서. 구현을 맡습니다. 둘 다 아래 UI/UX 경로처럼 `model`을 생략해 호출합니다.
-- `plan` 역할은 Fable `high`입니다. 이 역할은 `planner`라는 번들 에이전트가
+- `plan` 역할은 Opus `xhigh`입니다. 이 역할은 `planner`라는 번들 에이전트가
   아니므로, 계획 작업을 `task`에 위임할 때는 호출에
-  `anthropic/claude-fable-5-2:high`를 명시합니다.
-- `slow`는 Astra `xhigh`, `advisor`는 Astra `high`입니다. 역할 설정만으로
+  `anthropic/claude-opus-5-6:xhigh`를 명시합니다.
+- `slow`와 `advisor`는 Astra `xhigh`입니다. 역할 설정만으로
   선택적 advisor 기능이 활성화되지는 않습니다. `scout`의 `@smol`과 `sonic`의
-  `@spark` 등 기존 경량 역할은 Luna를 유지합니다. `vision`과 `browser`는
-  Terra를 유지합니다.
+  `@spark` 등 기존 경량 역할은 Luna를 유지합니다. `vision`은 Astra `medium`이고,
+  `browser`는 Terra를 유지합니다.
 
 `agentModelOverrides`로 고정된 에이전트는 `security-reviewer`(위 순서 목록)와
 `sonic`(`@spark`)뿐입니다. 이 둘은 호출 시 `model`을 생략하세요. `task`,
@@ -160,17 +162,16 @@ Home Manager는 관리하는 에이전트 정의를 개별 파일로 연결하�
 이미 실행 중인 작업의 모델은 바뀌지 않습니다.
 
 역할 fallback은 먼저 직접 Anthropic과 OpenAI Codex 경로를 사용합니다. `default`는
-Astra `high`, `smol`은 Terra `medium` 다음 Fable `low`, `slow`는
-Fable `xhigh`, `plan`은 Astra `high`, `vision`은 Astra `high` 다음
-Fable `medium`입니다.
+Astra `medium`, `smol`은 Terra `medium` 다음 Fable `low`, `slow`는
+Fable `xhigh`, `plan`은 Astra `high`, `vision`은 Fable `medium`입니다.
 `commit`과 `spark`는 Fable `low`, `task`는 Fable `high`, `fast_task`는
-Fable `medium`, `advisor`는 Fable `high`, `docs`는 Fable `medium` → Opus `medium` →
-Astra `medium` 순으로 대체합니다. `default`의 유일한 대체 모델은 Astra `high`입니다. 기존 DeepSeek·GLM
+Fable `medium`, `advisor`는 Fable `high`, `docs`는 Opus `medium` →
+Astra `medium` 순으로 대체합니다. `default`의 유일한 대체 모델은 Astra `medium`입니다. 기존 DeepSeek·GLM
 체인을 사용하는 다른 역할은 직접 경로 뒤에 Deploy DeepSeek → OpenRouter GLM →
 OpenRouter DeepSeek 순으로 시도합니다. OpenRouter 요청은 API 크레딧을 사용합니다.
 `docs`와 빈 `image` 체인에도 이 경로를 추가하지 않았습니다.
 OpenRouter `judge`(`openrouter/~typesafe/jev-latest`)
-역할은 유지합니다. opt-in prewalk는 `@task`(Sol `high`)로 인계합니다. 이 설정은 인증이나 계정 선택을 바꾸지 않으며,
+역할은 유지합니다. opt-in prewalk는 `@task`(Astra `medium`)로 인계합니다. 이 설정은 인증이나 계정 선택을 바꾸지 않으며,
 각 모델의 계정 권한이나 과금 여부는 이 문서에서 확인하지 않았습니다.
 
 `task.eager: preferred`는 메인 에이전트가 위임을 선호하도록 지시합니다.
@@ -274,13 +275,14 @@ Anthropic 로그인으로 `claude-mythos-5-2`와 `claude-mythos-5-1`이 응답�
 다음과 같습니다.
 
 - 확신이 없으면 선택한 에이전트의 기본 역할을 쓰고 `model`을 생략합니다.
-  구현·디버깅은 `task`(Sol `high`), 범위가 명확한 구현은 `fast-task`
+  구현·디버깅은 `task`(Astra `medium`), 범위가 명확한 구현은 `fast-task`
   (Opus `high`), 코드 리뷰는 `reviewer`(Astra `xhigh`)입니다.
-- 계획은 `@plan`(Fable `high`)을 씁니다. `task`에 위임하는 계획 작업에는
-  `anthropic/claude-fable-5-2:high`를 명시합니다.
-- 리뷰 이외의 Astra(`openai-codex/gpt-6.3-astra:medium`)와 `fast-task` 이외의 Opus(`anthropic/claude-opus-5-6:high`)는
+- 계획은 `@plan`(Opus `xhigh`)을 씁니다. `task`에 위임하는 계획 작업에는
+  `anthropic/claude-opus-5-6:xhigh`를 명시합니다.
+- Sol(`openai-codex/gpt-6.2-sol:high`), `task`·리뷰 이외의 Astra(`openai-codex/gpt-6.3-astra:medium`),
+  `fast-task`·계획 이외의 Opus(`anthropic/claude-opus-5-6:high`)는
   코딩 작업이나 독립적인 두 번째 접근이 필요하고 작업별 근거가 있을 때만 명시적으로 선택하는 대안입니다.
-  Sol·Opus·Fable 기본값을 자동으로 대체하지 않습니다. Astra는 Codex 구독 사용량을 많이 소모합니다.
+  다른 에이전트의 Opus·Fable 기본값을 자동으로 대체하지 않습니다. Astra는 Codex 구독 사용량을 많이 소모합니다.
 - Deploy DeepSeek는 사용자의 명시적 요청이나 구체적인 작업별 이유가 있을 때
   선택하며, 낮은 우선순위의 자동 fallback에도 유지합니다. 기본 구현·리뷰 경로가 아닙니다.
 - Terra는 시각 추론과 컴퓨터 사용 작업에, Luna는 `scout`와 `sonic`에 유지합니다.
@@ -300,7 +302,7 @@ Anthropic 로그인으로 `claude-mythos-5-2`와 `claude-mythos-5-1`이 응답�
 오버레이가 선택을 제한하면 권한을 넓히지 않고 기존 경로를 따릅니다.
 
 `@deepseek`는 기존 `high` 매핑을 유지합니다. opt-in prewalk의 인계 대상은
-`@task`(Sol `high`)이며, `/prewalk restart`의 계획 역할은 `@plan`(Fable `high`)입니다.
+`@task`(Astra `medium`)이며, `/prewalk restart`의 계획 역할은 `@plan`(Opus `xhigh`)입니다.
 이 기본값은 사용자가 선호하는 역할 분담이며 벤치마크 순위나 측정한 속도를
 근거로 하지 않습니다. 모델 카탈로그 가격은 공급자별 추정치이며 Codex 구독의
 실제 청구액이 아닙니다.
