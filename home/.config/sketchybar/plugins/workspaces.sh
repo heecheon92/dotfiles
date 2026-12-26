@@ -5,6 +5,11 @@ source "$CONFIG_DIR/environment.sh"
 
 source "$CONFIG_DIR/colors.sh"
 
+# Do not use here-documents or here-strings in this file. macOS's bash 3.2 writes each one to
+# a new file in /private/var/tmp. This script runs all day, and that many new files in one
+# folder keep fseventsd at a full core once it falls behind.
+newline=$'\n'
+
 focused=${FOCUSED_WORKSPACE:-}
 if [ -z "$focused" ]; then
   focused=$(aerospace list-workspaces --focused 2>/dev/null)
@@ -21,12 +26,9 @@ item_exists() {
 }
 
 workspace_is_current() {
-  target=$1
-  while IFS= read -r candidate; do
-    [ "$candidate" = "$target" ] && return 0
-  done <<EOF
-$workspace_list
-EOF
+  case "$newline$workspace_list$newline" in
+    *"$newline$1$newline"*) return 0 ;;
+  esac
   return 1
 }
 
@@ -80,9 +82,14 @@ while IFS= read -r item; do
     sketchybar --remove "$item"
     topology_changed=true
   fi
-done <<EOF
-$existing_items
-EOF
+done < <(printf '%s\n' "$existing_items")
+
+window_workspaces=()
+window_apps=()
+while IFS="$separator" read -r window_workspace app; do
+  window_workspaces+=("$window_workspace")
+  window_apps+=("$app")
+done < <(printf '%s\n' "$windows")
 
 args=()
 while IFS= read -r workspace; do
@@ -90,15 +97,14 @@ while IFS= read -r workspace; do
 
   occupied=false
   icon_strip=" "
-  while IFS="$separator" read -r window_workspace app; do
-    [ "$window_workspace" = "$workspace" ] || continue
+  for i in "${!window_workspaces[@]}"; do
+    [ "${window_workspaces[$i]}" = "$workspace" ] || continue
     occupied=true
+    app=${window_apps[$i]}
     [ -n "$app" ] || continue
     app_icon=$("$CONFIG_DIR/plugins/icon_map.sh" "$app")
     icon_strip="$icon_strip $app_icon"
-  done <<EOF
-$windows
-EOF
+  done
 
   case "$workspace" in
     [1-9]) drawing=on ;;
@@ -138,9 +144,7 @@ EOF
       label.drawing="$label_drawing"
       label.width="$label_width")
   fi
-done <<EOF
-$workspace_list
-EOF
+done < <(printf '%s\n' "$workspace_list")
 
 [ "${#args[@]}" -gt 0 ] && sketchybar --animate tanh 20 "${args[@]}"
 

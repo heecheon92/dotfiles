@@ -274,6 +274,12 @@ macOS 입력 소스 변경 알림을 구독하고, C helper의 Carbon API로 실
 따라서 새 Mac에는 Xcode Command Line Tools가 필요하지만 helper 바이너리를
 저장소에 커밋할 필요는 없습니다.
 
+자주 실행되는 플러그인에는 here-document(`<<EOF`)와 here-string(`<<<`)을 쓰지 않습니다.
+macOS의 `/bin/bash` 3.2는 이것마다 `/private/var/tmp`에 새 파일을 만들고, 한 폴더에 새
+파일이 계속 생기면 밀린 `fseventsd`가 CPU 코어 하나를 계속 씁니다. 대신
+`done < <(printf '%s\n' "$list")`처럼 파이프로 읽습니다. `workspaces.sh`는
+이벤트가 올 때와 10초마다 실행됩니다.
+
 다음 연동은 선택 사항이며 이 SketchyBar 설정이 패키지나 자격 증명을 설치하지
 않습니다.
 

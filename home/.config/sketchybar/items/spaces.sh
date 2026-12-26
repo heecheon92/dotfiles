@@ -65,7 +65,8 @@ separator=(
 
 workspace_controller=(
   drawing=off
-  update_freq=2
+  # The events below cover most changes; moving a window to another workspace waits for this.
+  update_freq=10
   updates=on
   script="$PLUGIN_DIR/workspaces.sh"
 )
