@@ -111,6 +111,19 @@ Code Mode로 시작한 세션은 Code Mode가 켜진 상태에서만 이어서 �
 Control, Claude in Chrome, computer use는 쓸 수 없습니다. 끄려면 값을 `"0"`으로
 바꾸거나 해당 줄을 지운 뒤 새 세션을 시작합니다.
 
+## AeroSpace 호스트 전용 에이전트 규칙
+
+브라우저 시험이 비밀번호 칸에 포커스를 주면 화면 없는 브라우저라도 macOS 보안
+입력이 켜져 AeroSpace의 Option 단축키가 멈춥니다. 이를 피하게 하는 규칙은
+`home/.agents/rules/aerospace-secure-input.md`에 있고, Home Manager는
+`desktopProfile`이 `aerospace`인 호스트에서만 `~/.claude/rules/`와
+`~/.omp/agent/rules/`에 연결합니다. 공유 `home/AGENTS.md`에는 넣지 않습니다.
+
+처음 한 번은 `./rebuild.sh`로 링크를 만들고 새 세션을 시작하세요. Codex, Gemini,
+OpenCode는 공유 `home/AGENTS.md`만 읽으므로 이 규칙이 적용되지 않습니다.
+`CLAUDE_CONFIG_DIR`로 다른 Claude 설정 폴더를 쓴다면 그 폴더의 `rules`도
+`~/.claude/rules`로 직접 연결해야 합니다.
+
 ## 공유 에이전트 스킬
 
 이 저장소에서 관리하는 에이전트 스킬 목록과 개별 설치 방법은

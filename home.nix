@@ -384,6 +384,17 @@ in
         "${neovideScratchCenter}/bin/neovide-scratch-center" "${pkgs.neovim}/bin/nvim"
     '';
   };
+  # Agent rule for AeroSpace hosts only: Secure Input blocks its Option
+  # shortcuts. Claude Code and OMP load extra rule files; the others read only
+  # the shared AGENTS.md.
+  home.file.".claude/rules/aerospace-secure-input.md" = lib.mkIf aerospaceEnabled {
+    source = config.lib.file.mkOutOfStoreSymlink
+      "${dotfiles}/home/.agents/rules/aerospace-secure-input.md";
+  };
+  home.file.".omp/agent/rules/aerospace-secure-input.md" = lib.mkIf aerospaceEnabled {
+    source = config.lib.file.mkOutOfStoreSymlink
+      "${dotfiles}/home/.agents/rules/aerospace-secure-input.md";
+  };
   home.file.".codex/AGENTS.md".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
   home.file.".claude/CLAUDE.md".source =
