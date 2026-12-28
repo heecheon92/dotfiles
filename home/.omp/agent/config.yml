@@ -240,11 +240,11 @@ images:
   blockImages: false
 input:
   confirmExit: double
-# Trying "aside": Enter while the agent works opens a side conversation that
-# decides what to pass on; press Enter twice quickly to reach the agent directly.
+# Enter while the agent works goes straight to it; use /btw for side questions.
+# Keep "steer": agents in other Tern tabs prompt OMP by typing into its pane, and
+# "aside" would let a side conversation answer them without telling the main agent.
 # Set explicitly because OMP's default has flipped (19.8.15 still uses "steer").
-# To go back, use "steer".
-steeringTarget: aside
+steeringTarget: steer
 hideThinkingBlock: true
 thinkingTitles: true
 composer:
