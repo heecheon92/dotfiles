@@ -86,5 +86,8 @@
   "theme": "Dark",
   "hibernate": {
     "enabled": false
-  }
+  },
+  "agent_inspector": true,
+  "command_blocks": true,
+  "tabs_resizable": true
 }

@@ -135,6 +135,8 @@ tern-config-sync --prefer-local /font_family --prefer-shared /cursor/trail --app
 | `/git/path_tree` | Git 변경 목록을 폴더 트리로 표시 |
 | `/agents/auto_acp`, `/agents/summon_needs_attention` | |
 | `/hibernate/enabled` | 유휴 패인 최대 절전(실험 기능). 대기 시간과 메모리 기준은 기본값을 쓰며 아직 동기화하지 않음 |
+| `/agent_inspector` | 포커스된 omp 채팅의 서브에이전트를 보여 주는 오른쪽 Agent Inspector 패널 |
+| `/command_blocks`, `/tabs_resizable` | |
 | `/keybinds/<단축키>` | 단축키마다 따로 동기화. 값은 `new_session` 같은 기본 제공 동작 이름 또는 그런 이름의 배열 |
 
 단축키 pointer는 RFC 6901 표기를 따르므로 키 이름의 `/`는 `~1`, `~`는 `~0`으로

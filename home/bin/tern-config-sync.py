@@ -168,6 +168,9 @@ RULES = {
     "/agents/auto_acp": lambda v: type(v) is bool,
     "/agents/summon_needs_attention": lambda v: type(v) is bool,
     "/hibernate/enabled": lambda v: type(v) is bool,
+    "/agent_inspector": lambda v: type(v) is bool,
+    "/command_blocks": lambda v: type(v) is bool,
+    "/tabs_resizable": lambda v: type(v) is bool,
 }
 # Formerly synced pointers that Tern now keeps as view state in state.json
 # (0.9.61). A baseline written before their removal may still track them; it
