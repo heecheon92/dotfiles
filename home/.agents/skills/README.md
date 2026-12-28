@@ -34,7 +34,7 @@ activation.
 Dotfiles is the source registry; the `selectedAgentSkills` map in
 [`home.nix`](../../../home.nix) is the explicit default installation allowlist.
 Each entry maps a flat runtime skill name to its relative grouped source path.
-The ten defaults are:
+The eleven defaults are:
 
 - `chatgpt-review` → `handmade/chatgpt-review`
 - `lantern` → `handmade/lantern`
@@ -45,6 +45,7 @@ The ten defaults are:
 - `mermaid` → `handmade/mermaid`
 - `termaid` → `handmade/termaid`
 - `stepwise-explainer` → `handmade/stepwise-explainer`
+- `llm-api-deals` → `handmade/llm-api-deals`
 - `create-readme` → `external/github-awesome-copilot/create-readme`
 
 The remaining 152 skills stay available in this registry for deliberate standalone
@@ -66,7 +67,7 @@ nor rewrites that lock, so it cannot reintroduce a removed standalone skill.
 
 This is the human-maintained source registry for the skills checked into this
 repository, not an inventory of every skill installed on a machine. The lists
-below cover all 162 registered skills: 12 handmade and 150 externally imported.
+below cover all 163 registered skills: 13 handmade and 150 externally imported.
 
 ### Handmade skills
 
@@ -84,6 +85,7 @@ or documentation inside a handmade skill are not its installation source.
 - [`documentation-lifecycle`](./handmade/documentation-lifecycle/SKILL.md)
 - [`stepwise-explainer`](./handmade/stepwise-explainer/SKILL.md)
 - [`commit-message`](./handmade/commit-message/SKILL.md)
+- [`llm-api-deals`](./handmade/llm-api-deals/SKILL.md)
 - [`frontend-patterns`](./handmade/nextjs-react/frontend-patterns/SKILL.md)
 - [`react-ui-ux`](./handmade/nextjs-react/react-ui-ux/SKILL.md)
 
@@ -259,6 +261,21 @@ in the lockfile.
 
 ```text
 Use commit-message to write the message for the staged changes.
+```
+
+### llm-api-deals
+
+Searches for free credits, recurring free tiers, and cheap plans on public LLM
+APIs that are useful in AI coding agents. Every offer is checked against the
+provider's own pricing, terms, and API pages, and the report holds at most 3-5
+results sorted into try now, keep what you have, or hold off on paying. It only
+researches: signing up, paying, calling an API, or changing settings needs
+separate approval. Each run first works out which open-weight models are strongest
+at that moment, so the model names in the skill are only examples. The lead sites
+are listed by name and need updating as they age.
+
+```text
+Use llm-api-deals to check for new offers since the last report.
 ```
 
 ### stepwise-explainer

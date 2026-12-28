@@ -13,6 +13,7 @@ let
     mermaid = "handmade/mermaid";
     termaid = "handmade/termaid";
     stepwise-explainer = "handmade/stepwise-explainer";
+    llm-api-deals = "handmade/llm-api-deals";
     create-readme = "external/github-awesome-copilot/create-readme";
   };
   aerospaceEnabled = desktopProfile == "aerospace";
