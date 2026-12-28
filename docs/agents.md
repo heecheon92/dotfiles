@@ -174,12 +174,20 @@ Home Manager는 관리하는 에이전트 정의를 개별 파일로 연결하�
 기존 실행의 도구 설명에 새 에이전트가 보이지 않으면 OMP를 다시 실행하세요.
 이미 실행 중인 작업의 모델은 바뀌지 않습니다.
 
+평소에는 `omp`로 Opus `high`에서 시작하고, 메인 모델만 Astra `medium`으로 바꾸려면
+`omp --preset astra`로 시작하거나 열린 세션에서 `/modelpreset switch astra`를
+실행하세요. `/modelpreset clear`는 기본 모델로 되돌립니다. `config.yml`의 `astra`
+프리셋은 `default`만 지정하고, 나머지 역할은 `modelRoles`를 그대로 따릅니다.
+`/modelpreset save astra`로 저장하면 현재 역할 전체가 복사되어 이후 `modelRoles`
+변경이 반영되지 않으므로, 이 프리셋은 파일에서 직접 고치세요.
+
 역할 fallback은 먼저 직접 Anthropic과 OpenAI Codex 경로를 사용합니다. `default`는
-Astra `medium`, `smol`은 Terra `medium` 다음 Fable `low`, `slow`는
+Astra `medium` 다음 Opus `high`, `smol`은 Terra `medium` 다음 Fable `low`, `slow`는
 Fable `xhigh`, `plan`은 Astra `high`, `vision`은 Fable `medium`입니다.
 `commit`과 `spark`는 Fable `low`, `task`는 Fable `high`, `fast_task`는
 Fable `medium`, `advisor`는 Fable `high`, `docs`는 Opus `medium` →
-Astra `medium` 순으로 대체합니다. `default`의 유일한 대체 모델은 Astra `medium`입니다. 기존 DeepSeek·GLM
+Astra `medium` 순으로 대체합니다. `default` 체인의 Opus `high`는 메인 모델이 이미
+Astra인 `astra` 프리셋 세션을 위한 대체 모델입니다. 기존 DeepSeek·GLM
 체인을 사용하는 다른 역할은 직접 경로 뒤에 Deploy DeepSeek → OpenRouter GLM →
 OpenRouter DeepSeek 순으로 시도합니다. OpenRouter 요청은 API 크레딧을 사용합니다.
 `docs`와 빈 `image` 체인에도 이 경로를 추가하지 않았습니다.
