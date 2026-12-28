@@ -85,7 +85,7 @@
   "pane_gap": 10,
   "theme": "Dark",
   "hibernate": {
-    "enabled": false
+    "enabled": true
   },
   "agent_inspector": true,
   "command_blocks": true,
