@@ -168,6 +168,9 @@ RULES = {
     "/agents/auto_acp": lambda v: type(v) is bool,
     "/agents/summon_needs_attention": lambda v: type(v) is bool,
     "/hibernate/enabled": lambda v: type(v) is bool,
+    # Minutes; 0 means never, and Tern caps both at a week.
+    "/hibernate/idle_minutes": lambda v: type(v) is int and 0 <= v <= 10080,
+    "/hibernate/visible_idle_minutes": lambda v: type(v) is int and 0 <= v <= 10080,
     "/agent_inspector": lambda v: type(v) is bool,
     "/command_blocks": lambda v: type(v) is bool,
     "/tabs_resizable": lambda v: type(v) is bool,

@@ -134,7 +134,8 @@ tern-config-sync --prefer-local /font_family --prefer-shared /cursor/trail --app
 | `/git/external_editor` | `nvim`처럼 실행 파일 이름만. 경로나 인자가 붙은 명령은 제외 |
 | `/git/path_tree` | Git 변경 목록을 폴더 트리로 표시 |
 | `/agents/auto_acp`, `/agents/summon_needs_attention` | |
-| `/hibernate/enabled` | 유휴 패인 최대 절전(Tern 1.0.6부터 기본으로 켜짐). 대기 시간과 메모리 기준은 기본값을 쓰며 아직 동기화하지 않음 |
+| `/hibernate/enabled` | 유휴 패인 최대 절전(Tern 1.0.6부터 기본으로 켜짐). 메모리 기준은 기본값을 쓰며 동기화하지 않음 |
+| `/hibernate/idle_minutes`, `/hibernate/visible_idle_minutes` | 최대 절전까지의 대기 시간(분), 0–10080 정수. 0은 사용 안 함. 앞은 보이지 않는 패인(현재 60), 뒤는 보이지만 포커스가 없는 패인(현재 90) |
 | `/agent_inspector` | 포커스된 omp 채팅의 서브에이전트를 보여 주는 오른쪽 Agent Inspector 패널 |
 | `/command_blocks`, `/tabs_resizable` | |
 | `/keybinds/<단축키>` | 단축키마다 따로 동기화. 값은 `new_session` 같은 기본 제공 동작 이름 또는 그런 이름의 배열 |

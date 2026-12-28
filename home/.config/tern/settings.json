@@ -85,7 +85,9 @@
   "pane_gap": 10,
   "theme": "Dark",
   "hibernate": {
-    "enabled": true
+    "enabled": true,
+    "idle_minutes": 60,
+    "visible_idle_minutes": 90
   },
   "agent_inspector": true,
   "command_blocks": true,
