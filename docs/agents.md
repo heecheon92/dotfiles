@@ -82,6 +82,10 @@ OMP의 API 키 명령([OMP 결제 경로별 실행 명령](#omp-결제-경로별
 일반 파일로 바뀌어 있으면 재빌드로 되돌리되, 그 전에 두 파일의 차이를 확인하세요.
 에이전트가 이 설정을 고칠 때는 링크 경로가 아니라 저장소 파일을 직접 편집합니다.
 
+`cleanupPeriodDays`는 대화 기록을 보관하는 기간입니다. 기본값인 30일 대신 180일로
+두어 에이전트가 지난 세션을 더 오래 참고할 수 있게 합니다. 보관 기간이 길수록
+`~/.claude/projects`가 차지하는 디스크 공간도 늘어납니다.
+
 상태 줄은 `home/.claude/statusline-command.sh`가 그립니다. 모델과 effort, 호스트, 폴더,
 Git 브랜치와 상태를 보여 주고, 아이콘은 `~/.config/starship.toml`에서 읽습니다.
 Home Manager가 `~/.claude/statusline-command.sh`로 링크하므로 새 Mac에서는 한 번

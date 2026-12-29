@@ -34,6 +34,7 @@
   "inputNeededNotifEnabled": false,
   "agentPushNotifEnabled": true,
   "autoUpdatesChannel": "latest",
+  "cleanupPeriodDays": 180,
   "statusLine": {
     "type": "command",
     "command": "bash ~/.claude/statusline-command.sh"
