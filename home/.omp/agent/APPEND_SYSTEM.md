@@ -2,6 +2,22 @@
 
 In OMP, read the shared browser preference's skill at `skill://ego-browser`.
 
+# Image model selection
+
+Both models cost the same per token on the OpenAI API key; choose by the need
+and pass the full selector as `model` on every image request. An explicit user
+choice wins.
+
+- **Sunburst** (`openai/gpt-image-2.6-sunburst`, the default): final images,
+  infographics, dense text or layout, and edits where everything else must stay
+  the same.
+- **Flare** (`openai/gpt-image-2.6-flare`): first drafts, several variations,
+  thumbnails, simple backgrounds, or when the user wants it quickly.
+- Quality, not the model, sets the price. Use `quality: "low"` for drafts (in
+  `media.image`, inside `extra`) and higher only for the final image.
+- Say which model made the image. If one fails, report it instead of silently
+  switching to the other or to another provider.
+
 # Autonomous subagent model selection
 
 These instructions govern the main OMP agent's delegation choices, not the model

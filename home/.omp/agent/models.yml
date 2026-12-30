@@ -8,6 +8,11 @@ providers:
         api: openai-images
         kind: image
         input: [text, image]
+      - id: gpt-image-2.6-flare
+        name: GPT Image 2.6 Flare
+        api: openai-images
+        kind: image
+        input: [text, image]
 
   openrouter:
     modelOverrides:

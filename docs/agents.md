@@ -564,6 +564,12 @@ Sunburst는 별도 역할입니다. 이 역할 변경은 컴퓨터 조작을 수
 키 값은 저장소에 넣지 않습니다.
 [공식 모델 문서](https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst)를 참고하세요.
 
+같은 경로로 `openai/gpt-image-2.6-flare`도 등록되어 있습니다. 기본값은 Sunburst이고,
+에이전트는 `APPEND_SYSTEM.md`의 기준에 따라 요청마다 모델을 고릅니다. 초안, 여러
+시안, 썸네일처럼 속도가 중요하면 Flare를, 최종본, 글자가 많은 인포그래픽, 정밀한
+편집에는 Sunburst를 사용합니다. "Flare로 초안"처럼 직접 지정할 수도 있습니다.
+두 모델의 토큰 단가는 같으며, 이미지당 비용은 주로 `quality`와 크기에 따라 달라집니다.
+
 `retry.fallbackChains.image: []`는 이미지 역할의 기본 대체 모델 체인을 끕니다.
 일반 대화 역할의 fallback 설정은 바꾸지 않습니다. 빈 이미지 fallback 체인은
 현재 대화 모델의 이미지 후보까지 차단하지 않으므로, 반드시 Sunburst만
