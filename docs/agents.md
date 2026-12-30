@@ -548,8 +548,8 @@ OMP 18.18.7부터 `codexResets.autoRedeem5h`와 `autoRedeemWeekly`를 각각
 
 ## OMP 이미지 분석
 
-기본 설정의 `modelRoles.vision`은 `openai-codex/gpt-6.1-terra:medium`입니다.
-별도 이미지 분석 호출에 Terra를 사용하며, 기본 대화 모델 Opus와 이미지 생성 모델
+기본 설정의 `modelRoles.vision`은 `openai-codex/gpt-6.3-astra:medium`입니다.
+별도 이미지 분석 호출에 Astra를 사용하며, 기본 대화 모델 Opus와 이미지 생성 모델
 Sunburst는 별도 역할입니다. 이 역할 변경은 컴퓨터 조작을 수행하는 주 에이전트나
 위임 에이전트의 모델을 바꾸지 않습니다.
 
