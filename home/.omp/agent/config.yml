@@ -273,7 +273,7 @@ claudeResets:
   autoRedeem5h: unset
   autoRedeemWeekly: unset
   autoRedeemFable: unset
-generate_image:
+media:
   enabled: true
 # Keys may stay in the shell environment. "on" replaces their values with
 # placeholders before anything is sent to a model; "auto" does not read the

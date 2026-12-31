@@ -555,8 +555,10 @@ Sunburst는 별도 역할입니다. 이 역할 변경은 컴퓨터 조작을 수
 
 ## OMP 이미지 생성
 
-`home/.omp/agent/config.yml`은 `generate_image.enabled: true`와
-`modelRoles.image: openai/gpt-image-2.6-sunburst`를 설정합니다.
+`home/.omp/agent/config.yml`은 `media.enabled: true`와
+`modelRoles.image: openai/gpt-image-2.6-sunburst`를 설정합니다. OMP 19.9.0부터
+이미지·음성 생성은 `eval`의 `media`로 실행하며, 이전 `generate_image` 도구와
+`generate_image.enabled` 설정은 없어졌습니다.
 `home/.omp/agent/models.yml`은 이 모델을 `openai-images` 이미지 모델로
 등록하여 OpenAI의 `/v1/images/generations` 및 `/v1/images/edits` 경로를
 사용합니다. Codex 구독이나 OpenRouter가 아니라 `OPENAI_API_KEY`를 사용하는
@@ -573,8 +575,8 @@ Sunburst는 별도 역할입니다. 이 역할 변경은 컴퓨터 조작을 수
 `retry.fallbackChains.image: []`는 이미지 역할의 기본 대체 모델 체인을 끕니다.
 일반 대화 역할의 fallback 설정은 바꾸지 않습니다. 빈 이미지 fallback 체인은
 현재 대화 모델의 이미지 후보까지 차단하지 않으므로, 반드시 Sunburst만
-사용해야 하는 요청은 이미지 도구에 `model: openai/gpt-image-2.6-sunburst`를
-명시하세요. 명시적 도구 모델 선택은 그 모델만 시도합니다.
+사용해야 하는 요청은 `media.image`에 `model: openai/gpt-image-2.6-sunburst`를
+명시하세요. 요청에 명시한 모델만 시도합니다.
 기존 설정 연결을 사용하므로 Nix 재빌드는 필요하지 않으며,
 설정을 확실히 반영하려면 OMP를 새로 시작하세요.
 
