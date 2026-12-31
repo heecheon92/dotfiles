@@ -86,5 +86,6 @@
   "theme": "Dark",
   "agent_inspector": true,
   "command_blocks": true,
-  "tabs_resizable": true
+  "tabs_resizable": true,
+  "font_size": 12
 }
