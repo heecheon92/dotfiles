@@ -58,7 +58,6 @@
   "surface_chat": "Reader",
   "surface_tab_width": 4,
   "git": {
-    "external_editor": "nvim",
     "path_tree": true
   },
   "agents": {

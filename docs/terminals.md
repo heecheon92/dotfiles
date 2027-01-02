@@ -131,7 +131,7 @@ tern-config-sync --prefer-local /font_family --prefer-shared /cursor/trail --app
 | `/pane_gap` | 패인 카드 사이 간격(px), 0–255 정수 |
 | `/widgets` | `{ "id": "…" }`처럼 `id`만 가진 항목의 배열. 배열 전체가 한 값 |
 | `/surface_tab_width` | 코드의 탭 간격(칸 수)이며 창 크기가 아님 |
-| `/git/external_editor` | `nvim`처럼 실행 파일 이름만. 경로나 인자가 붙은 명령은 제외 |
+| `/git/external_editor` | `code`처럼 자체 창을 여는 편집기의 실행 파일 이름만. 경로나 인자가 붙은 명령은 제외. `nvim` 같은 터미널 편집기는 Tern에서 창 없이 실행되므로 쓰지 않음 |
 | `/git/path_tree` | Git 변경 목록을 폴더 트리로 표시 |
 | `/agents/auto_acp`, `/agents/summon_needs_attention` | |
 | `/hibernate/enabled` | 유휴 패인 최대 절전. 공유 설정에 값을 두지 않고 Tern 기본값(켜짐)을 사용. 메모리 기준은 동기화하지 않음 |
