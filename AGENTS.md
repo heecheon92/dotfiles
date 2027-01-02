@@ -11,6 +11,19 @@
   needs to change with an explicitly requested behavior change.
 - Do not treat comment removal or formatting churn as automatic cleanup.
 
+## Shell functions and Claude Code
+
+- Never start the name of a Zsh helper with a single `_` if a command wrapper
+  such as `node`, `pnpm`, `conda` or `z` calls it. Claude Code copies shell
+  functions into its own shells but skips those names, so the wrapper breaks
+  there while it still works in a normal terminal. Completion functions such as
+  `_fnm` are fine.
+- After changing a shell function, run the copied-shell check in
+  [the Zsh guide](ZSH_PERFORMANCE.md#required-validation-after-a-change). A test
+  in a normal terminal does not show this problem.
+- If a wrapper fails in an agent's shell, fix the wrapper here instead of working
+  around it with `unset -f` or a full path in every command.
+
 ## Tern settings sync
 
 Tern's live `~/Library/Application Support/Tern/settings.json` is a per-machine

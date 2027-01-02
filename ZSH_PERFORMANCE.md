@@ -125,7 +125,9 @@ correctly in a background child process. Use command wrappers instead:
 
 Do not start a helper's name with `_`. Claude Code copies shell functions into
 the shells it starts but skips names with a single leading underscore, so a
-wrapper such as `node` would fail with `command not found` for its helper.
+wrapper such as `node` would fail with `command not found` for its helper. In a
+pipe such as `pnpm test | tail` the command can then look successful although it
+never ran. Running Claude Code sessions keep their old copy until restarted.
 
 The normal FNM loader retains lightweight guard wrappers after initialization.
 They make a missing FNM-managed Node version fail clearly instead of silently
@@ -285,6 +287,16 @@ Then use a fresh login shell to exercise the affected behavior, not just syntax:
   and the new shell activates the intended environment afterward. Confirm
   the shell never falls through to a system Node when no FNM-managed version
   is active.
+- If a shell function changed, run it the way Claude Code does, with functions
+  copied into a new shell and names starting with a single `_` left out. Add any
+  other command you changed. Each one must print a version, not
+  `command not found`:
+
+  ```bash
+  zsh -ic 'for f in ${(k)functions}; do [[ $f == _[^_]* ]] || typeset -f $f; done' |
+    zsh -fc 'source /dev/stdin; node --version; pnpm --version; conda --version'
+  ```
+
 - If OMP inputs changed, verify the first `omp` refreshes the stale cache and a
   subsequent shell sees the refreshed completion file.
 - Compare the median startup time against the pre-change measurement.
