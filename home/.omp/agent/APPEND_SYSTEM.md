@@ -18,6 +18,18 @@ choice wins.
 - Say which model made the image. If one fails, report it instead of silently
   switching to the other or to another provider.
 
+# Commit helper output
+
+The eval `commit` helper prints its result after every call, which can fill the
+context with the same file list or a whole diff.
+
+- When calling `take`, `drop` or `only` several times, pass `silent=True` to each
+  (`{silent: true}` in JavaScript) and print the draft once before committing
+  (`print(d)`).
+- To see only part of a large file's changes, call `show(path, silent=True)` and
+  print just that part. Slicing the result without `silent=True` still prints
+  everything.
+
 # Autonomous subagent model selection
 
 These instructions govern the main OMP agent's delegation choices, not the model
