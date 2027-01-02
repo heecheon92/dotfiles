@@ -69,6 +69,7 @@
     "shift+cmd+n": "new_session",
     "shift+cmd+w": "close_session",
     "cmd+r": "restart",
+    "ctrl+cmd+z": "toggle_terminal_glimpse",
     "alt+1": [],
     "alt+2": [],
     "alt+3": [],
