@@ -99,9 +99,9 @@ adopt changes into individual projects deliberately.
 | Skills | Upstream source | Import record | Update procedure |
 | --- | --- | --- | --- |
 | [Jakub Krehel's 17 skills](#jakub-krehels-interface-skills) | [`jakubkrehel/skills`](https://github.com/jakubkrehel/skills), `skills/<name>/` | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#jakub-krehel), then [review and apply](#review-and-apply-the-staged-import) |
-| [Emil Kowalski's 23 skills](#emil-kowalskis-design-and-animation-skills) | [`emilkowalski/skills`](https://github.com/emilkowalski/skills), `skills/<name>/`; linked from [the author's skill page](https://emilkowal.ski/skill) | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#emil-kowalski), then [review and apply](#review-and-apply-the-staged-import) |
-| [CloudAI-X's 13 Three.js skills](#cloudai-x-threejs-skills) | [`CloudAI-X/threejs-skills`](https://github.com/CloudAI-X/threejs-skills), `skills/<name>/` | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#cloudai-x), then [review and apply](#review-and-apply-the-staged-import) |
-| [arjun988's 95 Blender skills](#arjun988-blender-skills) | [`arjun988/blender-skills`](https://github.com/arjun988/blender-skills), `.claude/skills/<name>/` | Commit-pinned entries in `home/skills-lock.json`, except the locally fixed `blender-director` | [Stage the collection](#arjun988), then [review and apply](#review-and-apply-the-staged-import) |
+| [Emil Kowalski's 18 skills](#emil-kowalskis-design-and-animation-skills) | [`emilkowalski/skills`](https://github.com/emilkowalski/skills), `skills/<name>/`; linked from [the author's skill page](https://emilkowal.ski/skill) | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#emil-kowalski), then [review and apply](#review-and-apply-the-staged-import) |
+| [CloudAI-X's 18 Three.js skills](#cloudai-x-threejs-skills) | [`CloudAI-X/threejs-skills`](https://github.com/CloudAI-X/threejs-skills), `skills/<name>/` | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#cloudai-x), then [review and apply](#review-and-apply-the-staged-import) |
+| [arjun988's 95 Blender skills](#arjun988-blender-skills) | [`arjun988/blender-skills`](https://github.com/arjun988/blender-skills), `.claude/skills/<name>/` | Commit-pinned entries in `home/skills-lock.json` | [Stage the collection](#arjun988), then [review and apply](#review-and-apply-the-staged-import) |
 | [`diagram-design`](#diagram-design) | [`cathrynlavery/diagram-design`](https://github.com/cathrynlavery/diagram-design), `skills/diagram-design/` | Commit-pinned entry in `home/skills-lock.json` | [Stage this skill only](#cathryn-lavery), then [review and apply](#review-and-apply-the-staged-import) |
 | [`create-readme`](#create-readme) | [`github/awesome-copilot`](https://github.com/github/awesome-copilot) | Source, path, and content hash in `home/skills-lock.json`; no commit recorded | [Update this skill only](#create-readme) |
 
@@ -448,7 +448,7 @@ Other harnesses can install/copy the entire directory through their own skill me
 ### diagram-design
 
 Vendored from [`cathrynlavery/diagram-design`](https://github.com/cathrynlavery/diagram-design)
-at [`28471cd234817497e551aac4bbbdd4120ea800ef`](https://github.com/cathrynlavery/diagram-design/tree/28471cd234817497e551aac4bbbdd4120ea800ef).
+at [`d11bed3ec1e1da14d7c35999b493090a4f28f69a`](https://github.com/cathrynlavery/diagram-design/tree/d11bed3ec1e1da14d7c35999b493090a4f28f69a).
 Creates self-contained HTML/SVG diagrams with editorial styling, including
 architecture, flowcharts, sequence diagrams, and data visualizations.
 
@@ -462,7 +462,7 @@ invoked; registering this source does not execute those workflows.
 ### Jakub Krehel's interface skills
 
 Vendored from [`jakubkrehel/skills`](https://github.com/jakubkrehel/skills) at
-[`f8457b0f6c786ae1342d20ecd85ef8e332d652a2`](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2).
+[`e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c`](https://github.com/jakubkrehel/skills/tree/e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c).
 The collection includes:
 
 - `better-interface`: combined interface review using the focused `better-*` skills, motion included.
@@ -488,32 +488,33 @@ The collection includes:
 The [public skill page](https://emilkowal.ski/skill) points to a repository now
 named [`emilkowalski/skills`](https://github.com/emilkowalski/skills).
 This copy is pinned to
-[`ea0f5d899893ac08b4ca2e6d7742366844f86882`](https://github.com/emilkowalski/skills/tree/ea0f5d899893ac08b4ca2e6d7742366844f86882)
-and contains all 23 public skills at that revision:
+[`f5ea3bc7340940483154e298c5c30905bad43b94`](https://github.com/emilkowalski/skills/tree/f5ea3bc7340940483154e298c5c30905bad43b94)
+and contains all 18 public skills at that revision:
 
-- `emil-design-eng`: design-engineering and animation guidance.
-- `animate`: implement web animations with deliberate timing and easing.
+- `emil-design-eng`: build and polish UI motion and interface details; includes the former `animate`.
 - `animate-expo`: React Native and Expo motion, gestures, and haptics.
-- `animation-performance`: diagnose animation bottlenecks and improve frame performance.
 - `animation-vocabulary`: describe motion precisely when directing an agent.
 - `apple-design`: Apple interface and motion principles adapted for the web.
 - `ask-emil`: choose the appropriate skill for a design or animation task.
 - `ask-sonner`: Sonner toast setup, styling, and troubleshooting.
 - `break-ui`: stress-test interfaces with difficult content and data.
 - `choreograph`: coordinate timing and motion across multiple elements.
-- `find-animation-opportunities`: identify useful motion without over-animating.
+- `find-me-a-prompt`: pick and run a prompt from Emil's published collection that fits the project (explicit invocation only).
 - `fix-layout-shift`: find and fix layout shifts, with before and after videos of each fix (uses `ffmpeg`).
 - `gestures`: implement drag, swipe, and sheet interactions.
-- `improve-animations`: audit motion and produce prioritized implementation plans.
-- `interrupt-ui`: make animations interruptible, finding and fixing ones that jump, restart, ignore clicks, or block the page.
+- `improve-animations`: work on existing motion in six ways: `review`, `audit`, `find`, `remove`, `interrupt`, and `performance`.
 - `learn-taste`: propose reusable rules from the user's design corrections and write only approved rules.
 - `mobile-native`: improve the native feel of mobile web interfaces.
 - `pick-ui-library`: choose appropriate UI libraries instead of unnecessary custom implementations.
 - `prototype`: compare distinct UI implementations through a visual picker.
-- `remove-animations`: identify and remove unnecessary motion.
-- `review-animations`: review existing motion against explicit standards.
 - `ui-research`: research how leading products and components solve a UI problem, then recommend one approach with exact values.
 - `write-swift`: modern Swift types, concurrency, performance, and testing.
+
+Upstream merged six skills in December 2026. `animate` became part of
+`emil-design-eng`; `review-animations`, `find-animation-opportunities`,
+`remove-animations`, `interrupt-ui`, and `animation-performance` became part of
+`improve-animations`. Projects with their own older copies keep the old names until
+they are updated.
 
 ### Activating the upstream collections
 
@@ -538,28 +539,29 @@ Upstream explicit-invocation metadata is preserved. Some skills intentionally
 create temporary preview routes, write implementation plans, or suggest project
 dependency installation when invoked; importing them does none of those things.
 Harnesses differ in how they enforce invocation metadata. In particular,
-`animate` suggests calling `pick-ui-library`, but the latter is explicit-only:
+`emil-design-eng` suggests reading `pick-ui-library`, but the latter is explicit-only:
 do not treat a cross-skill suggestion as permission to bypass that restriction.
 
 ### CloudAI-X Three.js skills
 
-These are opt-in references for Three.js r186, not a Three.js installation.
+These are opt-in references for Three.js r188, not a Three.js installation.
 Start with `threejs-fundamentals` for a new scene or `threejs-react-three-fiber`
 for React. Select the relevant [skill directory](external/cloudai-x/) for a project:
 
-- Scene content: `threejs-geometry`, `threejs-materials`, `threejs-lighting`, `threejs-textures`.
-- Motion and input: `threejs-animation`, `threejs-interaction`.
+- Scene content: `threejs-geometry`, `threejs-materials`, `threejs-lighting`, `threejs-textures`, `threejs-labels`.
+- Motion and input: `threejs-animation`, `threejs-interaction`, `threejs-physics`, `threejs-webxr`.
+- Sound: `threejs-audio`.
 - Rendering: `threejs-shaders`, `threejs-postprocessing`, `threejs-performance`.
-- Assets: `threejs-loaders`, `threejs-asset-pipeline`.
+- Assets: `threejs-loaders`, `threejs-asset-pipeline`, `threejs-exporters`.
 
 ### arjun988 Blender skills
 
 These are opt-in skills for building assets in Blender: modeling, materials,
 lighting, animation, art styles, game genres, and engine export. They are pinned to
-[`7b6c2b1`](https://github.com/arjun988/blender-skills/tree/7b6c2b12b00c9774d4e504f785db32ce9761f250).
+[`7867ac6`](https://github.com/arjun988/blender-skills/tree/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c).
 Start with `blender-director`, which picks the other skills for a task. The complete
 list is the [source directory](external/arjun988/) and the
-[upstream guide](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/SKILLS_GUIDE.md).
+[upstream guide](https://github.com/arjun988/blender-skills/blob/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c/SKILLS_GUIDE.md).
 
 Install the whole folder into a Blender project rather than globally. Many skills
 read shared files through `../references/`, so keep `references/` beside them:
@@ -574,14 +576,8 @@ separate [Blender MCP](https://github.com/ahujasid/blender-mcp) server, which th
 repository does not set up. `meshy-3d` sends prompts, images, or models to the paid
 Meshy service and needs `MESHY_API_KEY`.
 
-Local differences from upstream:
-
-- `blender-director/SKILL.md` drops one of two duplicate `role` keys. The Skills CLI
-  skips the upstream file because of it
-  ([issue 5](https://github.com/arjun988/blender-skills/issues/5)), so this skill has
-  no lockfile entry.
-- `references/` is upstream's shared folder, not a skill. The Skills CLI does not
-  import it.
+There are no local changes to the skills. `references/` is upstream's shared folder,
+not a skill, and the Skills CLI does not import it.
 
 ### Updating external skills
 
@@ -606,7 +602,7 @@ reimport the currently recorded revisions, not the latest versions.
 
 ```bash
 (cd "$stage" && npx --yes skills@1.7.0 add \
-  https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2 \
+  https://github.com/jakubkrehel/skills/tree/e52d6b0e8a73d7ada534e7db0130e9b2a3c4256c \
   --skill '*' --agent codex --yes)
 ```
 
@@ -616,7 +612,7 @@ Destination: `home/.agents/skills/external/jakubkrehel/<name>/`.
 
 ```bash
 (cd "$stage" && npx --yes skills@1.7.0 add \
-  https://github.com/emilkowalski/skills/tree/ea0f5d899893ac08b4ca2e6d7742366844f86882 \
+  https://github.com/emilkowalski/skills/tree/f5ea3bc7340940483154e298c5c30905bad43b94 \
   --skill '*' --agent codex --yes)
 ```
 
@@ -626,7 +622,7 @@ Destination: `home/.agents/skills/external/emilkowalski/<name>/`.
 
 ```bash
 (cd "$stage" && npx --yes skills@1.7.0 add \
-  https://github.com/CloudAI-X/threejs-skills/tree/0e181866f095b5f06d005133876e926515390d95 \
+  https://github.com/CloudAI-X/threejs-skills/tree/9dd1234d3a3bbc23be6d0d46bce63c2962b940c6 \
   --skill '*' --agent codex --yes)
 ```
 
@@ -636,21 +632,19 @@ Destination: `home/.agents/skills/external/cloudai-x/<name>/`.
 
 ```bash
 (cd "$stage" && npx --yes skills@1.7.0 add \
-  https://github.com/arjun988/blender-skills/tree/7b6c2b12b00c9774d4e504f785db32ce9761f250 \
+  https://github.com/arjun988/blender-skills/tree/7867ac6d76b274f6b7fce65d53d996e4aed3ef2c \
   --skill '*' --agent codex --yes)
 ```
 
 Destination: `home/.agents/skills/external/arjun988/<name>/`.
-The command imports 94 skills. Copy `.claude/skills/references/` and
-`.claude/skills/blender-director/` from the same revision by hand. Remove the
-`role: specialist` line from the director unless upstream has fixed it, in which case
-let the installer import it.
+The command imports all 95 skills. Copy `.claude/skills/references/` from the same
+revision by hand, with the upstream `LICENSE`.
 
 #### Cathryn Lavery
 
 ```bash
 (cd "$stage" && npx --yes skills@1.7.0 add \
-  https://github.com/cathrynlavery/diagram-design/tree/28471cd234817497e551aac4bbbdd4120ea800ef \
+  https://github.com/cathrynlavery/diagram-design/tree/d11bed3ec1e1da14d7c35999b493090a4f28f69a \
   --skill diagram-design --agent codex --yes)
 ```
 
