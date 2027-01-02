@@ -188,7 +188,7 @@ in
           [[ -r "$_OMP_COMPLETION_CACHE" ]] && source "$_OMP_COMPLETION_CACHE"
 
           if (( _OMP_COMPLETION_STALE )); then
-            _omp_completion_refresh() {
+            omp_completion_refresh() {
               local completionTmp
               mkdir -p "$_OMP_COMPLETION_DIR"
               completionTmp="$_OMP_COMPLETION_CACHE.tmp.$$"
@@ -200,13 +200,16 @@ in
               fi
               unset _OMP_COMPLETION_DIR _OMP_COMPLETION_CACHE
               unset _OMP_COMPLETION_BINARY _OMP_COMPLETION_STALE
-              unfunction _omp_completion_refresh
+              unfunction omp_completion_refresh
             }
+            # Claude Code copies these functions but not the variables. Its
+            # shells need no completions, so they only run the command.
             omp() {
-              local ompBinary="$_OMP_COMPLETION_BINARY"
               unfunction omp
-              _omp_completion_refresh
-              "$ompBinary" "$@"
+              if [[ -n "''${_OMP_COMPLETION_BINARY-}" ]]; then
+                omp_completion_refresh
+              fi
+              command omp "$@"
             }
           else
             unset _OMP_COMPLETION_DIR _OMP_COMPLETION_CACHE

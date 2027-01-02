@@ -129,6 +129,9 @@ wrapper such as `node` would fail with `command not found` for its helper. In a
 pipe such as `pnpm test | tail` the command can then look successful although it
 never ran. Running Claude Code sessions keep their old copy until restarted.
 
+Shell variables that are not exported are not copied either. A wrapper must still
+run its command without them, as `omp` does by skipping its completion refresh.
+
 The normal FNM loader retains lightweight guard wrappers after initialization.
 They make a missing FNM-managed Node version fail clearly instead of silently
 using Homebrew Node. FNM's generated `chpwd` hook calls the real binary through
