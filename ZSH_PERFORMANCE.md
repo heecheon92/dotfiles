@@ -123,6 +123,10 @@ correctly in a background child process. Use command wrappers instead:
 4. Redispatch the same command and arguments exactly once.
 5. Return the real command's status.
 
+Do not start a helper's name with `_`. Claude Code copies shell functions into
+the shells it starts but skips names with a single leading underscore, so a
+wrapper such as `node` would fail with `command not found` for its helper.
+
 The normal FNM loader retains lightweight guard wrappers after initialization.
 They make a missing FNM-managed Node version fail clearly instead of silently
 using Homebrew Node. FNM's generated `chpwd` hook calls the real binary through

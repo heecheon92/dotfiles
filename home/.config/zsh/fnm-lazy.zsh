@@ -18,7 +18,9 @@ fi
 unset FNM_MULTISHELL_PATH NVM_BIN NVM_INC
 export PATH
 
-_fnm_lazy_find_binary() {
+# Helper names must not start with `_`. Claude Code copies shell functions into
+# its own shells but skips those, which leaves `node` without its helper.
+fnm_lazy_find_binary() {
   local candidate
 
   if [[ -n "$FNM_LAZY_BINARY" && -x "$FNM_LAZY_BINARY" ]]; then
@@ -40,9 +42,9 @@ _fnm_lazy_find_binary() {
   return 127
 }
 
-_fnm_lazy_load() {
+fnm_lazy_load() {
   (( FNM_LAZY_LOADED )) && return 0
-  _fnm_lazy_find_binary || return
+  fnm_lazy_find_binary || return
 
   local environment
   if ! environment="$("$FNM_LAZY_BINARY" env \
@@ -58,11 +60,11 @@ _fnm_lazy_load() {
   unset environment
 }
 
-_fnm_lazy_dispatch() {
+fnm_lazy_dispatch() {
   local command_name="$1"
   shift
 
-  _fnm_lazy_load || return
+  fnm_lazy_load || return
 
   if [[ "$command_name" != fnm \
     && ( -z ${FNM_MULTISHELL_PATH:-} \
@@ -76,6 +78,6 @@ _fnm_lazy_dispatch() {
 }
 
 for command_name in "${FNM_LAZY_COMMANDS[@]}"; do
-  eval "${command_name}() { _fnm_lazy_dispatch ${command_name} \"\$@\"; }"
+  eval "${command_name}() { fnm_lazy_dispatch ${command_name} \"\$@\"; }"
 done
 unset command_name

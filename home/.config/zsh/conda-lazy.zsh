@@ -14,7 +14,9 @@ unset CONDA_DEFAULT_ENV CONDA_PREFIX CONDA_PROMPT_MODIFIER CONDA_SHLVL
 unset _CE_CONDA _CE_M CONDA_EXE CONDA_PYTHON_EXE
 export PATH
 
-_conda_lazy_find_exe() {
+# Helper names must not start with `_`, because Claude Code skips those when it
+# copies shell functions into its own shells.
+conda_lazy_find_exe() {
   local candidate
 
   if [[ -n "$CONDA_LAZY_EXE" && -x "$CONDA_LAZY_EXE" ]]; then
@@ -39,7 +41,7 @@ _conda_lazy_find_exe() {
 }
 
 conda() {
-  _conda_lazy_find_exe || return
+  conda_lazy_find_exe || return
 
   local hook
   if ! hook="$("$CONDA_LAZY_EXE" shell.zsh hook 2>/dev/null)"; then
