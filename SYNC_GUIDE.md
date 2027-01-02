@@ -14,8 +14,8 @@ git pull -> validate -> darwin-rebuild switch
 
 | Flake profile | Machine | User | Desktop profile | Homebrew installation |
 | --- | --- | --- | --- | --- |
-| `Mac-mini` | Company Mac | `heecheonpark` | `aerospace` | Normal installation; nix-homebrew disabled |
-| `MacBook-Pro` | Personal Mac | `heecheonpark` | `hammerspoon` | Normal installation; nix-homebrew disabled |
+| `Mac-mini` | Company Mac | `heecheonpark` | `aerospace` | Normal installation |
+| `MacBook-Pro` | Personal Mac | `heecheonpark` | `hammerspoon` | Normal installation |
 
 Do not run `./rebuild.sh` on another Mac until `flake.nix` contains a separate
 profile matching that Mac's `LocalHostName`.
@@ -60,10 +60,8 @@ remote-desktop software.
    company secrets.
 3. Keep `homebrew.onActivation.cleanup = "none"` until every package to preserve
    has intentionally been declared.
-4. Keep `manageHomebrewInstallation = false` on both Macs. Setting it to `true`
-   replaces the existing Homebrew with one pinned by Nix.
-5. Review `git diff` before every commit.
-6. Do not apply the company profile to the home Mac or the home profile to the
+4. Review `git diff` before every commit.
+5. Do not apply the company profile to the home Mac or the home profile to the
    company Mac.
 
 ## First-time repository publication
@@ -122,9 +120,8 @@ Ask Codex to add a separate host profile. A useful prompt is:
 > Inspect this Mac and the dotfiles repository. Add a home-machine
 > `darwinConfiguration` matching this Mac's LocalHostName without changing the
 > company profile. Keep shared configuration reusable, choose exactly one
-> supported `desktopProfile` for this Mac, keep `manageHomebrewInstallation = false`,
-> preserve existing Homebrew packages, run read-only validation,
-> and show me the changes before activation.
+> supported `desktopProfile` for this Mac, preserve existing Homebrew packages,
+> run read-only validation, and show me the changes before activation.
 
 After installing Nix as described below, confirm the new profile exists:
 
@@ -437,15 +434,10 @@ bookkeeping.
 
 ## Homebrew policy
 
-`nix-homebrew` and nix-darwin's Homebrew module have different jobs:
-
-- `nix-homebrew` installs and pins Homebrew itself.
-- `homebrew.*` declares formulae and casks installed through Homebrew.
-
-Policy on both Macs:
+Homebrew itself is a normal installation on both Macs, outside Nix. The
+`homebrew.*` options only declare formulae and casks to install through it:
 
 ```nix
-manageHomebrewInstallation = false;
 homebrew.onActivation.cleanup = "none";
 ```
 
@@ -456,16 +448,13 @@ allowing declared packages to be added. Homebrew updates itself through
 On a new Mac, install Homebrew with the [official installer](https://brew.sh)
 before the first rebuild.
 
-`MacBook-Pro` used nix-homebrew until January 2027. Its pinned Homebrew fell
-behind the cask catalogue, which is not pinned, and could no longer read newer
-casks.
+Do not pin Homebrew through Nix, for example with nix-homebrew. `MacBook-Pro` did
+until January 2027, and its pinned Homebrew fell behind the cask catalogue, which
+is not pinned, and could no longer read newer casks.
 
 Never change cleanup to `"uninstall"` or `"zap"` until all packages that should
 remain installed are listed. `"zap"` can remove unlisted applications and their
 associated files.
-
-Reference:
-[nix-homebrew](https://github.com/zhaofengli/nix-homebrew)
 
 ## Rollback
 

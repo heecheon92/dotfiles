@@ -1,4 +1,4 @@
-{ desktopProfile, lib, manageHomebrewInstallation, migrateHomebrewInstallation, pkgs, user, ... }:
+{ desktopProfile, lib, pkgs, user, ... }:
 
 let
   isAerospace = desktopProfile == "aerospace";
@@ -57,14 +57,9 @@ lib.mkMerge [
     pkgs.callPackage ./packages/aerospace.nix { }
   );
 
-  nix-homebrew = {
-    # Both Macs use a normal Homebrew installation that updates itself. A pinned
-    # Homebrew falls behind the cask catalogue, which is not pinned, and then
-    # fails to read newer casks.
-    enable = manageHomebrewInstallation;
-    inherit user;
-    autoMigrate = migrateHomebrewInstallation;
-  };
+  # Declares packages only. Homebrew itself is installed separately and updates
+  # itself: a version pinned in Nix falls behind the cask catalogue, which is not
+  # pinned, and then fails to read newer casks.
   homebrew = {
     enable = true;
     # Keep existing packages while this configuration is being built out.

@@ -10,21 +10,19 @@
 
     home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
-    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
   };
 
-  outputs = inputs@{ self, nix-darwin, nix-homebrew, home-manager, nixpkgs }:
+  outputs = inputs@{ self, nix-darwin, home-manager, nixpkgs }:
     let
       user = "heecheonpark";
       mkDarwinConfiguration =
-        { desktopProfile, manageHomebrewInstallation, migrateHomebrewInstallation ? false }:
+        { desktopProfile }:
         nix-darwin.lib.darwinSystem {
           specialArgs = {
-            inherit desktopProfile user manageHomebrewInstallation migrateHomebrewInstallation;
+            inherit desktopProfile user;
           };
           modules = [
             ./configuration.nix
-            nix-homebrew.darwinModules.nix-homebrew
             home-manager.darwinModules.home-manager
             ({ pkgs, ... }: {
               home-manager.useGlobalPkgs = true;
@@ -50,11 +48,9 @@
     {
       darwinConfigurations."Mac-mini" = mkDarwinConfiguration {
         desktopProfile = "aerospace";
-        manageHomebrewInstallation = false;
       };
       darwinConfigurations."MacBook-Pro" = mkDarwinConfiguration {
         desktopProfile = "hammerspoon";
-        manageHomebrewInstallation = false;
       };
     };
 }
