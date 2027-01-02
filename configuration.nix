@@ -58,8 +58,9 @@ lib.mkMerge [
   );
 
   nix-homebrew = {
-    # The company Mac keeps its externally managed Homebrew installation. The
-    # personal Mac adopts its existing installation into nix-homebrew once.
+    # Both Macs use a normal Homebrew installation that updates itself. A pinned
+    # Homebrew falls behind the cask catalogue, which is not pinned, and then
+    # fails to read newer casks.
     enable = manageHomebrewInstallation;
     inherit user;
     autoMigrate = migrateHomebrewInstallation;

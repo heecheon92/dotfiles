@@ -54,8 +54,7 @@
       };
       darwinConfigurations."MacBook-Pro" = mkDarwinConfiguration {
         desktopProfile = "hammerspoon";
-        manageHomebrewInstallation = true;
-        migrateHomebrewInstallation = true;
+        manageHomebrewInstallation = false;
       };
     };
 }
